@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halfmoon Crumb Bakehouse</title>
+<meta name="description" content="Sourdough, croissants, cinnamon buns and coffee on Orchard Row. Sample site for a fictional business.">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ffc6d1;--pink-dk:#ff9fb3;--butter:#ffd34d;--choc:#3b2015;--cocoa:#6b4436;--cherry:#d92f47;--cherry-dk:#b42238;--white:#ffffff;--crust:#c8843f;--line:#f0d9cf;--soft:#fff3f5}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--choc);font:400 17px/1.55 Figtree,"Trebuchet MS",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-weight:400;line-height:1.02;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(36px,4.6vw,56px)}
+h3{font-size:26px}
+p{margin:0}
+a{color:inherit}
+.in{max-width:1200px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border-radius:99px;font:700 17px/1 Figtree,sans-serif;text-decoration:none;border:2.5px solid var(--cherry);background:var(--cherry);color:#fff;cursor:pointer}
+.btn:hover{background:var(--cherry-dk);border-color:var(--cherry-dk)}
+.btn.alt{background:var(--white);color:var(--choc);border-color:var(--choc)}
+.btn.alt:hover{background:var(--choc);color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--choc);outline-offset:3px}
+header{background:var(--white)}
+header .in{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font:400 26px/1 "Bagel Fat One","Trebuchet MS",sans-serif}
+.pill{font-size:13px;line-height:1;padding:6px 11px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--cocoa);white-space:nowrap}
+nav{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:16px;align-items:center}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+nav .tel{background:var(--choc);color:#fff;padding:9px 16px;border-radius:99px}
+.awning{height:52px;background:radial-gradient(circle at 22px 34px,var(--butter) 0 21px,transparent 22px) 0 0/88px 52px,radial-gradient(circle at 66px 34px,#fff 0 21px,transparent 22px) 0 0/88px 52px,linear-gradient(var(--pink),var(--pink)) 0 34px/100% 18px no-repeat,repeating-linear-gradient(90deg,var(--butter) 0 44px,#fff 44px 88px) 0 0/100% 34px no-repeat;background-color:var(--pink)}
+.hero{background:var(--pink)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding-top:clamp(24px,4vw,48px)}
+.hero h1{font-size:clamp(48px,7vw,92px);max-width:11ch}
+.hero .lede{font-size:19px;max-width:28em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.shelf{position:relative;height:clamp(230px,26vw,330px);margin-top:clamp(20px,3vw,36px)}
+.shelf svg{position:absolute;inset:0;width:100%;height:100%}
+.steam{animation:rise 3.2s ease-in-out infinite}
+.steam.b{animation-delay:1.6s}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.steam{animation:none;opacity:.8}html{scroll-behavior:auto}}
+.bake{background:var(--butter)}
+.bake .in{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:16px 28px;align-items:center;padding-block:22px}
+.bake h2{font-size:28px}
+.slot{display:flex;gap:12px;align-items:baseline}
+.slot b{font:400 30px/1 "Bagel Fat One",sans-serif;white-space:nowrap;padding-right:6px}
+.slot span{font-weight:600;font-size:16px;line-height:1.3}
+section{padding-block:clamp(48px,7vw,96px)}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap;margin-bottom:32px}
+.sechead p{max-width:30em;color:var(--cocoa)}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.box{background:var(--white);border:2.5px solid var(--choc);border-radius:22px;padding:24px 22px 12px;position:relative}
+.box h3{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.box h3 svg{flex:none}
+.box:nth-child(1){background:#fff7e0}
+.box:nth-child(2){background:var(--soft)}
+.box:nth-child(3){background:#f3f0ff}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-top:1.5px dashed rgba(59,32,21,.25)}
+.it b{font-weight:700;font-size:17px}
+.it .p{font-weight:700;font-size:17px;white-space:nowrap;background:var(--butter);padding:2px 10px;border-radius:99px;align-self:start;transform:rotate(-3deg)}
+.it small{font-size:14px;color:var(--cocoa);grid-column:1}
+.extra{font-size:15px;color:var(--cocoa);padding:10px 0 8px;border-top:1.5px dashed rgba(59,32,21,.25)}
+.cakes{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 28px;align-items:center;background:var(--choc);color:#fff;border-radius:22px;padding:22px 26px}
+.cakes h3{font-size:30px;color:var(--pink)}
+.cakes ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:16px}
+.cakes li b{white-space:nowrap;color:var(--butter)}
+.cakes .btn{background:var(--pink);border-color:var(--pink);color:var(--choc)}
+.cakes .btn:hover{background:#fff;border-color:#fff}
+.visit{background:var(--soft)}
+.visit .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:stretch}
+.hours{background:var(--butter);border-radius:22px;padding:26px 26px 20px;border:2.5px solid var(--choc)}
+.hours h2{font-size:40px;margin-bottom:6px}
+.now{display:inline-block;font-weight:700;font-size:15px;background:var(--white);border-radius:99px;padding:4px 12px;margin:6px 0 10px}
+.hours table{width:100%;border-collapse:collapse;font-size:17px}
+.hours td{padding:9px 4px;border-bottom:1.5px dashed rgba(59,32,21,.3)}
+.hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hours tr:last-child td{border-bottom:0}
+.hours tr.today td{font-weight:800}
+.hours tr.today td:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--cherry);margin-right:8px;vertical-align:1px}
+.hours .fine{font-size:15px;margin-top:10px}
+.mapcard{background:var(--white);border-radius:22px;border:2.5px solid var(--choc);overflow:hidden;display:flex;flex-direction:column}
+.mapcard svg{display:block;width:100%;flex:1 1 auto;height:auto;min-height:300px}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:18px 22px;border-top:2.5px solid var(--choc);font-size:16px}
+.where b{display:block;font-size:17px}
+.order .in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);align-items:start}
+.order .side p{margin-top:16px;color:var(--cocoa);max-width:26em}
+.order .side ul{margin:18px 0 0;padding-left:20px;color:var(--cocoa)}
+.order .side li+li{margin-top:6px}
+.order .side .ph{margin-top:22px;font-weight:700;font-size:18px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;background:var(--soft);padding:clamp(20px,3vw,32px);border-radius:22px;border:2.5px solid var(--choc)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.full{grid-column:1/-1}
+input,select,textarea{font:400 16px/1.4 Figtree,sans-serif;padding:12px 14px;border:2px solid #b99a8e;border-radius:14px;background:#fff;color:var(--choc);width:100%}
+textarea{min-height:96px;resize:vertical}
+form .btn{justify-self:start}
+.done{grid-column:1/-1;background:#fff;border:2px dashed var(--cherry);padding:14px 16px;border-radius:14px;font-size:16px;font-weight:500}
+footer{background:var(--choc);color:#f6dfe5;padding-block:44px 32px;font-size:16px}
+footer .in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:24px}
+footer b{color:#fff;display:block;margin-bottom:6px}
+footer .brand b{font-size:26px;color:var(--pink);margin:0}
+footer .small{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.18);padding-top:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:#e5c9d0}
+.callbar{display:none}
+@media (max-width:960px){.menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.menu .box:nth-child(3){grid-column:1/-1}.bake .in{grid-template-columns:repeat(3,minmax(0,1fr))}.bake h2{grid-column:1/-1}.cakes{grid-template-columns:minmax(0,1fr)}.cakes .btn{justify-self:start}footer .in{grid-template-columns:repeat(3,minmax(0,1fr))}footer .in>div:first-child{grid-column:1/-1}}
+@media (max-width:820px){.hero .top{grid-template-columns:minmax(0,1fr)}.visit .in,.order .in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){nav a:not(.tel){display:none}.menu{grid-template-columns:minmax(0,1fr)}.bake .in{grid-template-columns:minmax(0,1fr)}.callbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px));background:var(--choc)}.callbar .btn{min-height:48px;font-size:16px;padding:10px}.callbar .alt{border-color:#fff}body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}footer .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:600px){.shelf{height:180px}}
+@media (max-width:520px){.mapcard svg{flex:none;height:300px;min-height:0}body{font-size:16px}.hero .lede{font-size:17px}form{grid-template-columns:minmax(0,1fr)}nav .tel{display:none}.where{grid-template-columns:minmax(0,1fr)}.awning{height:40px;background-size:64px 40px,64px 40px,100% 14px,100% 26px;background-position:0 0,0 0,0 26px,0 0;background-image:radial-gradient(circle at 16px 26px,var(--butter) 0 15px,transparent 16px),radial-gradient(circle at 48px 26px,#fff 0 15px,transparent 16px),linear-gradient(var(--pink),var(--pink)),repeating-linear-gradient(90deg,var(--butter) 0 32px,#fff 32px 64px)}footer .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <a class="brand" href="#top">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#3b2015"/><path d="M21 6a11 11 0 1 0 0 22 13 13 0 0 1 0-22z" fill="#ffd34d"/><circle cx="12" cy="13" r="1.6" fill="#3b2015"/><circle cx="10" cy="19" r="1.3" fill="#3b2015"/><circle cx="15" cy="22" r="1.4" fill="#3b2015"/></svg>
+      <b>Halfmoon Crumb</b>
+    </a>
+    <span class="pill">Sample site &middot; fictional business</span>
+    <nav aria-label="Sections">
+      <a href="#menu">Menu</a>
+      <a href="#visit">Hours &amp; map</a>
+      <a href="#order">Cakes</a>
+      <a class="tel" href="tel:5550163">555-0163</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="hero">
+    <div class="in top">
+      <h1>Warm bread by 7 every morning.</h1>
+      <div>
+        <p class="lede">A small bakehouse and coffee bar on Orchard Row. Sourdough, croissants and cinnamon buns, baked in the back and sold out front until they run out.</p>
+        <div class="acts">
+          <a class="btn" href="tel:5550163">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>
+            Call to order 555-0163
+          </a>
+          <a class="btn alt" href="#menu">See the menu</a>
+        </div>
+      </div>
+    </div>
+    <div class="shelf" aria-hidden="true">
+      <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="crust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a4e"/><stop offset="1" stop-color="#b06b2c"/></linearGradient>
+          <linearGradient id="flake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0ad55"/><stop offset="1" stop-color="#c77a2c"/></linearGradient>
+          <linearGradient id="jar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient>
+        </defs>
+        <rect x="0" y="262" width="1200" height="58" fill="#8a5a3c"/>
+        <rect x="0" y="262" width="1200" height="10" fill="#a8714c"/>
+        <path d="M0 290h1200M0 306h1200" stroke="#7a4d31" stroke-width="2"/>
+        <g fill="#3b2015" opacity=".14"><ellipse cx="170" cy="262" rx="110" ry="9"/><ellipse cx="370" cy="262" rx="88" ry="9"/><ellipse cx="530" cy="262" rx="66" ry="8"/><ellipse cx="680" cy="262" rx="90" ry="9"/><ellipse cx="860" cy="262" rx="90" ry="9"/><ellipse cx="1020" cy="262" rx="56" ry="8"/><ellipse cx="1130" cy="262" rx="52" ry="8"/></g>
+        <g transform="translate(70 0)">
+          <g transform="rotate(-14 96 170)"><rect x="80" y="40" width="34" height="190" rx="17" fill="url(#crust)"/><path d="M88 70l18-8M88 100l18-8M88 130l18-8M88 160l18-8" stroke="#f3cf8e" stroke-width="5" stroke-linecap="round"/></g>
+          <g transform="rotate(4 150 170)"><rect x="134" y="26" width="34" height="200" rx="17" fill="url(#crust)"/><path d="M142 56l18-8M142 86l18-8M142 116l18-8M142 146l18-8" stroke="#f3cf8e" stroke-width="5" stroke-linecap="round"/></g>
+          <g transform="rotate(16 190 170)"><rect x="176" y="50" width="32" height="180" rx="16" fill="url(#crust)"/><path d="M184 80l16-8M184 110l16-8M184 140l16-8" stroke="#f3cf8e" stroke-width="5" stroke-linecap="round"/></g>
+          <path d="M40 160h200l-22 102H62z" fill="#c98b4a"/>
+          <path d="M40 160h200l-4 18H44z" fill="#a8703a"/>
+          <g stroke="#a8703a" stroke-width="3"><path d="M54 196h172M58 220h164M62 244h156"/></g>
+          <g stroke="#e1a868" stroke-width="3"><path d="M80 178v84M120 178v84M160 178v84M200 178v84"/></g>
+        </g>
+        <g transform="translate(370 262)">
+          <path d="M-84 0c0-70 38-104 84-104S84-70 84 0z" fill="url(#crust)"/>
+          <path d="M-56-70c18-14 38-20 56-20M-30-20c10-30 20-50 30-60M30-20c-10-30-20-50-30-60" stroke="#f3dcb6" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <g fill="#fff" opacity=".55"><circle cx="-20" cy="-82" r="3"/><circle cx="10" cy="-90" r="2.5"/><circle cx="30" cy="-76" r="3"/><circle cx="-40" cy="-60" r="2"/><circle cx="-4" cy="-66" r="2"/></g>
+        </g>
+        <g transform="translate(530 262)">
+          <g><circle cx="-34" cy="-34" r="32" fill="#d28a45"/><path d="M-34-34m-6 0a6 6 0 1 1 12 0a12 12 0 1 1-24 0a18 18 0 1 1 36 0a24 24 0 1 1-48 2" stroke="#9b5a22" stroke-width="4" fill="none"/></g>
+          <g><circle cx="32" cy="-34" r="32" fill="#d28a45"/><path d="M32-34m-6 0a6 6 0 1 1 12 0a12 12 0 1 1-24 0a18 18 0 1 1 36 0a24 24 0 1 1-48 2" stroke="#9b5a22" stroke-width="4" fill="none"/></g>
+          <g><circle cx="0" cy="-88" r="32" fill="#dc9550"/><path d="M0-88m-6 0a6 6 0 1 1 12 0a12 12 0 1 1-24 0a18 18 0 1 1 36 0a24 24 0 1 1-48 2" stroke="#9b5a22" stroke-width="4" fill="none"/></g>
+          <path d="M-58-50c14 10 22-8 36 2s22-8 34 2s20-6 30 0M-24-104c10 8 18-6 28 2s14-4 22 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(680 262)">
+          <path d="M-62 0h124l-10-10H-52z" fill="#fff"/>
+          <rect x="-8" y="-42" width="16" height="34" fill="#fff"/>
+          <ellipse cx="0" cy="-44" rx="92" ry="10" fill="#fff"/>
+          <rect x="-76" y="-150" width="152" height="104" rx="8" fill="#f6d7a7"/>
+          <rect x="-76" y="-116" width="152" height="10" fill="#ff8fa3"/>
+          <rect x="-76" y="-82" width="152" height="10" fill="#ff8fa3"/>
+          <path d="M-80-150h160v18c-10 0-10 20-20 20s-10-14-20-14-10 24-20 24-10-18-20-18-10 14-20 14-10-22-20-22-10 16-20 16-10-20-20-20-10 14-20 14z" fill="#ff8fa3"/>
+          <rect x="-80" y="-160" width="160" height="16" rx="8" fill="#ffb3c2"/>
+          <circle cx="0" cy="-174" r="13" fill="#d92f47"/>
+          <path d="M0-186c4-14 12-20 22-22" stroke="#4f7a2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <g fill="#fff"><circle cx="-50" cy="-166" r="5"/><circle cx="-24" cy="-168" r="5"/><circle cx="26" cy="-168" r="5"/><circle cx="52" cy="-166" r="5"/></g>
+        </g>
+        <g transform="translate(860 262)">
+          <g transform="translate(-40 -6)">
+            <path d="M-62 0c-6-26 8-48 22-58 10 8 4 30 18 44l-6 14z" fill="url(#flake)"/>
+            <path d="M62 0c6-26-8-48-22-58-10 8-4 30-18 44l6 14z" fill="url(#flake)"/>
+            <path d="M-34-62c14-20 54-20 68 0l-8 62h-52z" fill="url(#flake)"/>
+            <path d="M-18-74l6 74M0-78v78M18-74l-6 74" stroke="#a65d1c" stroke-width="3.5"/>
+          </g>
+          <g transform="translate(50 -2) scale(.85)">
+            <path d="M-62 0c-6-26 8-48 22-58 10 8 4 30 18 44l-6 14z" fill="url(#flake)"/>
+            <path d="M62 0c6-26-8-48-22-58-10 8-4 30-18 44l6 14z" fill="url(#flake)"/>
+            <path d="M-34-62c14-20 54-20 68 0l-8 62h-52z" fill="url(#flake)"/>
+            <path d="M-18-74l6 74M0-78v78M18-74l-6 74" stroke="#a65d1c" stroke-width="3.5"/>
+          </g>
+        </g>
+        <g transform="translate(1020 262)">
+          <ellipse cx="0" cy="-6" rx="56" ry="9" fill="#fff"/>
+          <path d="M-38-90h76l-8 80h-60z" fill="#fff"/>
+          <rect x="-36" y="-66" width="72" height="16" fill="#3b2015"/>
+          <path d="M38-74c26 0 26 34 0 34" stroke="#fff" stroke-width="9" fill="none"/>
+          <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">
+            <path class="steam" d="M-14-104c-10-12 10-18 0-32"/>
+            <path class="steam b" d="M12-104c-10-12 10-18 0-32"/>
+          </g>
+        </g>
+        <g transform="translate(1130 262)">
+          <rect x="-44" y="-132" width="88" height="130" rx="16" fill="url(#jar)" stroke="#fff" stroke-width="4"/>
+          <rect x="-38" y="-150" width="76" height="20" rx="6" fill="#d92f47"/>
+          <g><circle cx="-14" cy="-26" r="22" fill="#c98b4a"/><circle cx="18" cy="-30" r="20" fill="#d6984f"/><circle cx="0" cy="-64" r="22" fill="#c98b4a"/><circle cx="20" cy="-96" r="16" fill="#d6984f"/></g>
+          <g fill="#3b2015"><circle cx="-18" cy="-30" r="3"/><circle cx="-8" cy="-20" r="3"/><circle cx="20" cy="-34" r="3"/><circle cx="4" cy="-70" r="3"/><circle cx="-6" cy="-58" r="3"/><circle cx="22" cy="-98" r="2.5"/></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="bake">
+    <div class="in">
+      <h2>Out of the oven</h2>
+      <p class="slot"><b>7:00</b><span>Sourdough, rye and sandwich loaves</span></p>
+      <p class="slot"><b>8:30</b><span>Croissants and cinnamon buns</span></p>
+      <p class="slot"><b>11:00</b><span>Second bake: baguettes and cookies</span></p>
+    </div>
+  </div>
+
+  <section id="menu">
+    <div class="in">
+      <div class="sechead">
+        <h2>The menu</h2>
+        <p>Everything is baked here each morning. Call ahead and we will put your order aside under your name.</p>
+      </div>
+      <div class="menu">
+        <div class="box">
+          <h3><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24c0-12 6-18 14-18s14 6 14 18z" fill="#c8843f"/><path d="M10 16c3-3 5-4 7-4M14 22c2-5 3-7 3-10M20 22c-2-5-3-7-3-10" stroke="#f3dcb6" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="2" y="24" width="30" height="4" rx="2" fill="#3b2015"/></svg>Bread</h3>
+          <div class="it"><b>Country sourdough</b><span class="p">$9</span><small>Long-fermented, dark crackly crust</small></div>
+          <div class="it"><b>Seeded rye</b><span class="p">$8</span><small>Sunflower, flax and caraway</small></div>
+          <div class="it"><b>Baguette</b><span class="p">$4</span><small>From the 11:00 bake</small></div>
+          <div class="it"><b>Sandwich loaf</b><span class="p">$7</span><small>Soft white or whole wheat, sliced on request</small></div>
+          <div class="it"><b>Rosemary focaccia</b><span class="p">$6</span><small>Olive oil, sea salt, by the slab</small></div>
+        </div>
+        <div class="box">
+          <h3><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 26c-1-8 3-14 7-17 3 3 1 9 5 13l-2 4z" fill="#e39b45"/><path d="M31 26c1-8-3-14-7-17-3 3-1 9-5 13l2 4z" fill="#e39b45"/><path d="M10 9c4-6 10-6 14 0l-2 17h-10z" fill="#e39b45"/><path d="M14 7l2 19M20 7l-2 19" stroke="#a65d1c" stroke-width="1.8"/></svg>Pastry</h3>
+          <div class="it"><b>Butter croissant</b><span class="p">$4.25</span><small>Three days from dough to oven</small></div>
+          <div class="it"><b>Almond croissant</b><span class="p">$5.25</span><small>Frangipane and toasted almonds</small></div>
+          <div class="it"><b>Pain au chocolat</b><span class="p">$4.75</span><small>Two bars of dark chocolate</small></div>
+          <div class="it"><b>Cinnamon bun</b><span class="p">$4.75</span><small>Cardamom dough, cream cheese glaze</small></div>
+          <div class="it"><b>Seasonal galette</b><span class="p">$5.50</span><small>Whatever fruit is good this week</small></div>
+          <div class="it"><b>Brown butter cookie</b><span class="p">$3</span><small>Chocolate chunks, flaky salt</small></div>
+        </div>
+        <div class="box">
+          <h3><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M6 12h18l-2 16H8z" fill="#fff" stroke="#3b2015" stroke-width="2.2"/><path d="M24 15c5 0 5 7 0 7" stroke="#3b2015" stroke-width="2.2" fill="none"/><path d="M12 9c-2-2 2-3 0-6M18 9c-2-2 2-3 0-6" stroke="#3b2015" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Coffee &amp; drinks</h3>
+          <div class="it"><b>Drip coffee</b><span class="p">$3</span><small>Free refill if you stay</small></div>
+          <div class="it"><b>Americano</b><span class="p">$3.50</span><small>Double shot</small></div>
+          <div class="it"><b>Cappuccino</b><span class="p">$4.50</span><small>Six ounces, dry foam</small></div>
+          <div class="it"><b>Latte</b><span class="p">$4.75</span><small>Hot or iced</small></div>
+          <div class="it"><b>Chai latte</b><span class="p">$4.75</span><small>House-brewed spice mix</small></div>
+          <div class="it"><b>Hot chocolate</b><span class="p">$4</span><small>Made with real chocolate</small></div>
+          <p class="extra">Oat or almond milk +$0.75</p>
+        </div>
+      </div>
+      <div class="cakes">
+        <h3>Cakes to order</h3>
+        <ul>
+          <li>6-inch, serves 8 <b>$38</b></li>
+          <li>8-inch, serves 14 <b>$52</b></li>
+          <li>Pastry box of 12 <b>$42</b></li>
+          <li>Two days' notice</li>
+        </ul>
+        <a class="btn" href="#order">Order a cake</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="in">
+      <div class="hours">
+        <h2>Hours</h2>
+        <p class="now" id="now">Tue to Sun, mornings</p>
+        <table id="hours">
+          <tbody>
+            <tr data-d="1"><td>Monday</td><td>Closed</td></tr>
+            <tr data-d="2"><td>Tuesday</td><td>7 AM &ndash; 3 PM</td></tr>
+            <tr data-d="3"><td>Wednesday</td><td>7 AM &ndash; 3 PM</td></tr>
+            <tr data-d="4"><td>Thursday</td><td>7 AM &ndash; 3 PM</td></tr>
+            <tr data-d="5"><td>Friday</td><td>7 AM &ndash; 3 PM</td></tr>
+            <tr data-d="6"><td>Saturday</td><td>7 AM &ndash; 2 PM</td></tr>
+            <tr data-d="0"><td>Sunday</td><td>8 AM &ndash; 1 PM</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">Pastries often sell out by noon on weekends. Call and we will hold some for you.</p>
+      </div>
+      <div class="mapcard">
+        <svg viewBox="0 0 680 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map: Halfmoon Crumb is at 112 Orchard Row, facing Brindlewood Park, with a free parking lot just off Wren Street.">
+          <rect width="680" height="380" fill="#fff3f5"/>
+          <rect x="0" y="220" width="680" height="160" fill="#dff0d0"/>
+          <path d="M0 196h680" stroke="#fff" stroke-width="52"/>
+          <path d="M0 170h382M418 170h262M0 222h680" stroke="#f0c9d2" stroke-width="3"/>
+          <path d="M400 0v170" stroke="#fff" stroke-width="36"/>
+          <path d="M382 0v170M418 0v170" stroke="#f0c9d2" stroke-width="3"/>
+          <g fill="#ffd9e0"><rect x="24" y="24" width="120" height="120" rx="14"/><rect x="164" y="24" width="96" height="120" rx="14"/><rect x="432" y="24" width="104" height="54" rx="14"/><rect x="556" y="24" width="104" height="120" rx="14"/></g>
+          <rect x="432" y="90" width="104" height="54" rx="10" fill="#e9e0f7"/>
+          <g stroke="#ffffff" stroke-width="2"><path d="M452 92v14M472 92v14M492 92v14M512 92v14"/></g>
+          <text x="484" y="132" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="19" font-weight="700" fill="#4a3a6b">Parking</text>
+          <rect x="276" y="44" width="92" height="100" rx="14" fill="#ffd34d" stroke="#3b2015" stroke-width="3"/>
+          <path d="M276 72h92" stroke="#3b2015" stroke-width="3"/>
+          <g fill="#d92f47"><path d="M276 58h18v14h-18zM312 58h18v14h-18zM348 58h20v14h-20z"/></g>
+          <rect x="310" y="104" width="24" height="40" rx="4" fill="#3b2015"/>
+          <circle cx="322" cy="88" r="10" fill="#3b2015"/><path d="M325 80a8 8 0 1 0 0 16 10 10 0 0 1 0-16z" fill="#ffd34d"/>
+          <path d="M322 146v22" stroke="#3b2015" stroke-width="3"/>
+          <circle cx="80" cy="282" r="26" fill="#86c06a"/><circle cx="168" cy="322" r="22" fill="#7ab35e"/><circle cx="210" cy="262" r="26" fill="#86c06a"/>
+          <circle cx="590" cy="300" r="26" fill="#7ab35e"/><circle cx="640" cy="252" r="20" fill="#86c06a"/>
+          <g fill="#d92f47"><circle cx="72" cy="276" r="4"/><circle cx="90" cy="288" r="4"/><circle cx="204" cy="254" r="4"/><circle cx="220" cy="270" r="4"/><circle cx="586" cy="292" r="4"/></g>
+          <path d="M530 380c-6-40-40-60-48-90s4-50-6-68" stroke="#c9a77f" stroke-width="10" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>
+          <text x="340" y="346" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="21" font-weight="700" fill="#2f5a22">Brindlewood Park</text>
+          <text x="148" y="204" font-family="Figtree,Arial,sans-serif" font-size="21" font-weight="700" fill="#3b2015">Orchard Row</text>
+          <text transform="translate(407 156) rotate(-90)" font-family="Figtree,Arial,sans-serif" font-size="19" font-weight="700" fill="#6b4436">Wren St</text>
+          <rect x="252" y="236" width="140" height="36" rx="18" fill="#3b2015"/>
+          <path d="M314 238l8-10 8 10z" fill="#3b2015"/>
+          <text x="322" y="260" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="19" font-weight="700" fill="#fff">We are here</text>
+        </svg>
+        <div class="where">
+          <p><b>112 Orchard Row</b>Brindlewood, facing the park</p>
+          <p><b>Parking</b>Free lot behind us on Wren Street</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="order" id="order">
+    <div class="in">
+      <div class="side">
+        <h2>Order a cake or a big box</h2>
+        <p>Birthdays, office mornings, the weekend crowd. Tell us what you need and when, and we will call you back to confirm the details and price.</p>
+        <ul>
+          <li>Two days' notice for cakes and pastry boxes</li>
+          <li>Flavors: vanilla bean, chocolate, lemon, carrot</li>
+          <li>Pay when you pick up</li>
+        </ul>
+        <p class="ph">Or call <a href="tel:5550163">555-0163</a></p>
+      </div>
+      <form id="orderform" novalidate>
+        <label>Your name<input id="o-name" name="name" autocomplete="name" required></label>
+        <label>Phone<input id="o-phone" name="phone" type="tel" autocomplete="tel" required></label>
+        <label>What would you like?
+          <select id="o-kind" name="kind">
+            <option>6-inch cake, serves 8 ($38)</option>
+            <option>8-inch cake, serves 14 ($52)</option>
+            <option>Pastry box of 12 ($42)</option>
+            <option>Bread for an event</option>
+          </select>
+        </label>
+        <label>Flavor
+          <select id="o-flavor" name="flavor">
+            <option>Vanilla bean</option>
+            <option>Chocolate</option>
+            <option>Lemon</option>
+            <option>Carrot</option>
+            <option>Not sure yet</option>
+          </select>
+        </label>
+        <label>Pickup date<input id="o-date" name="date" type="date" required></label>
+        <label>Writing on the cake (optional)<input id="o-writing" name="writing" placeholder="Happy birthday, Sam"></label>
+        <label class="full">Anything else? (optional)<textarea id="o-notes" name="notes" placeholder="Allergies, colors, how many people"></textarea></label>
+        <button class="btn" type="submit">Send order request</button>
+        <p class="done" id="o-done" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div>
+      <a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffc6d1"/><path d="M21 6a11 11 0 1 0 0 22 13 13 0 0 1 0-22z" fill="#ffd34d"/></svg><b>Halfmoon Crumb</b></a>
+      <p style="margin-top:10px">Bakehouse and coffee bar on Orchard Row.</p>
+    </div>
+    <div><b>Visit</b>112 Orchard Row<br>Brindlewood</div>
+    <div><b>Call</b><a href="tel:5550163">555-0163</a></div>
+    <div><b>Open</b>Tue&ndash;Sun mornings<br>Closed Mondays</div>
+    <div class="small"><span>Sample site for a fictional business. Name, number and address are made up.</span><a href="../index.html">Made by Launchday Sites</a></div>
+  </div>
+</footer>
+
+<div class="callbar">
+  <a class="btn" href="tel:5550163">Call 555-0163</a>
+  <a class="btn alt" href="#menu">Menu</a>
+</div>
+
+<script>
+{
+  const hours={0:[8,13],1:null,2:[7,15],3:[7,15],4:[7,15],5:[7,15],6:[7,14]};
+  const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const fmt=h=>{const p=h>=12?"PM":"AM";const v=h%12===0?12:h%12;return v+" "+p};
+  const now=new Date();
+  const d=now.getDay();
+  const t=now.getHours()+now.getMinutes()/60;
+  const row=document.querySelector('#hours tr[data-d="'+d+'"]');
+  if(row)row.classList.add("today");
+  const nowEl=document.getElementById("now");
+  const today=hours[d];
+  if(today&&t>=today[0]&&t<today[1]){
+    nowEl.textContent="Open now, until "+fmt(today[1]);
+  }else{
+    let k=today&&t<today[0]?0:1;
+    while(!hours[(d+k)%7])k++;
+    const nd=(d+k)%7;
+    nowEl.textContent="Closed now, opens "+(k===0?"today":k===1?"tomorrow":names[nd])+" at "+fmt(hours[nd][0]);
+  }
+  const date=document.getElementById("o-date");
+  const min=new Date(now.getFullYear(),now.getMonth(),now.getDate()+2);
+  const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  date.min=iso(min);
+  date.value=iso(min);
+  const form=document.getElementById("orderform");
+  const done=document.getElementById("o-done");
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    for(const id of ["o-name","o-phone","o-date"]){
+      const el=document.getElementById(id);
+      if(!el.value.trim()){el.focus();el.setCustomValidity("Please fill this in");el.reportValidity();el.setCustomValidity("");return}
+    }
+    const kind=document.getElementById("o-kind").value;
+    const flavor=document.getElementById("o-flavor").value;
+    const when=new Date(date.value+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+    done.textContent="This is a demo form, so nothing was sent. On the live site, the bakery would get your request ("+kind+", "+flavor.toLowerCase()+") for pickup on "+when+" and call you to confirm.";
+    done.hidden=false;
+  });
+}
+</script>
+</body>
+</html>

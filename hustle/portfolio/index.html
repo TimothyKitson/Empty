@@ -1,0 +1,453 @@
+<title>Launchday Sites</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mute:light-dark(#474d63,#a9b0c7);--zone:light-dark(#eef2ff,#10162c);--panel:light-dark(#ffffff,#0e1428);--line:light-dark(#d3d9ef,#28304f);--blue:light-dark(#1240e0,#5b80ff);--strip:light-dark(#1240e0,#1838b4);--chip:light-dark(#e3e9ff,#1a2347);--ok:light-dark(#0c7a45,#4fd38f);--shade:light-dark(#c9d2f3,#222b4c);--btn:light-dark(#1240e0,#3559e8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5.4vw,64px)}
+h2{font-size:clamp(30px,3.6vw,44px)}
+h3{font-size:21px;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;border:2px solid var(--btn);background:var(--btn);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{background:var(--strip);color:#fff;padding-block:12px}
+.top .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px/1 "Space Grotesk",sans-serif;letter-spacing:-.01em;text-decoration:none;color:#fff}
+.logo svg{flex:none}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px;font-weight:500}
+.links a{text-decoration:none;opacity:.92}
+.links a:hover{text-decoration:underline;opacity:1}
+.short{display:none}
+.top .cta{background:#fff;color:#0b2fae;border-color:#fff;min-height:40px;padding:8px 16px;font-size:15px}
+.hero{padding-bottom:28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.hero h1{max-width:13ch}
+.lede{font-size:19px;color:var(--mute);max-width:36em;margin-top:20px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;align-items:center}
+.mailnote{font-size:15px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.facts div{padding:14px 12px 4px 0;border-right:1px solid var(--line)}
+.facts div+div{padding-left:14px}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font:600 clamp(28px,3vw,38px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.facts span{display:block;font-size:14px;color:var(--mute);margin-top:8px;line-height:1.35}
+.stage{background:var(--zone);padding-block:clamp(28px,4vw,48px)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:center;grid-template-areas:"src track phone ok"}
+.cap{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:10px}
+.src{grid-area:src}
+.trk{grid-area:track}
+.ph{grid-area:phone}
+.okc{grid-area:ok}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mapthumb{display:block;width:100%;height:96px;border-radius:8px;background:var(--chip)}
+.lname{font-weight:700;font-size:17px;margin-top:12px}
+.lmeta{font-size:14px;color:var(--mute);line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--chip)}
+.chips .none{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
+.ruler{position:relative;padding-top:6px}
+.rlabel{font:600 18px/1.25 "Space Grotesk",sans-serif;margin-bottom:14px}
+.bar{position:relative;height:10px;border-radius:99px;background:var(--shade);overflow:hidden}
+.bar i{position:absolute;inset:0;width:100%;background:var(--blue);border-radius:99px;transform-origin:left;animation:fill 2.4s cubic-bezier(.4,0,.2,1) .3s both}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}
+.tasks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:16px;color:var(--ink)}
+.tasks span{display:inline-flex;align-items:center;gap:6px}
+.tasks span::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--blue)}
+.phone{width:var(--pw,196px);aspect-ratio:9/18.5;border-radius:30px;background:#0b0d14;padding:8px;border:1px solid var(--line)}
+.phone svg{display:block;width:100%;height:100%;border-radius:23px}
+.okc .card{padding:18px}
+.okc h3{font-size:19px}
+.okc ul{list-style:none;margin:12px 0 16px;padding:0;font-size:15px}
+.okc li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.okc li svg{flex:none;color:var(--ok)}
+.okrow{display:flex;gap:8px;flex-wrap:wrap}
+.okrow span{font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line)}
+.okrow .yes{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#04170d)}
+.paynote{font-size:14px;color:var(--mute);margin-top:12px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:clamp(24px,3vw,40px)}
+.head p{color:var(--mute);max-width:34em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.step{padding:22px 24px 8px 0;border-right:1px solid var(--line);display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.step+.step{padding-left:24px}
+.step:last-child{border-right:0}
+.step svg{color:var(--blue)}
+.when{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.step h3{margin-bottom:8px}
+.step p{color:var(--mute);font-size:16px}
+.work{background:var(--zone)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.shot:hover{border-color:var(--blue);transform:translateY(-2px)}
+.shot .frame{border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:5px;padding:9px 12px;background:var(--chip)}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--shade)}
+.shot svg.pv{display:block;width:100%;aspect-ratio:16/10;height:auto}
+.shot .txt{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.shot .kind{font-size:14px;color:var(--mute)}
+.shot .feat{font-size:15px;color:var(--mute)}
+.shot .go{margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue);font-size:16px}
+.sample{margin-top:20px;font-size:15px;color:var(--mute)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.plan{border:1px solid var(--line);border-radius:16px;padding:clamp(20px,2.6vw,32px);background:var(--panel);display:flex;flex-direction:column}
+.plan.big{border:2px solid var(--blue)}
+.plan .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.price{font:600 clamp(44px,5vw,60px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.price small{font:500 16px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-left:6px}
+.plan .for{color:var(--mute);margin-top:10px;font-size:16px}
+.plan ul{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.plan li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.plan li svg{margin-top:3px;color:var(--blue)}
+.plan .plus{font-weight:600;font-size:15px;margin-top:20px;color:var(--ink)}
+.plan .plus+ul{margin-top:8px}
+.care{margin-top:clamp(16px,2vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,2.6vw,28px);background:var(--zone)}
+.care .price{font-size:clamp(34px,3.6vw,44px)}
+.care ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.care li{border-left:2px solid var(--blue);padding-left:12px;font-size:16px}
+.care li b{display:block}
+.care li span{color:var(--mute);font-size:15px}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-top:22px;font-size:16px}
+.terms p{display:flex;gap:10px}
+.terms svg{flex:none;margin-top:4px;color:var(--blue)}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);border-top:2px solid var(--ink)}
+.faq div{padding:22px 0;border-bottom:1px solid var(--line)}
+.faq h3{font-size:20px;margin-bottom:8px}
+.faq p{color:var(--mute);font-size:16px}
+.contact{background:var(--strip);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.contact p{opacity:.9;margin-top:14px;max-width:34em}
+.mailbox{background:#fff;color:#0b0d14;border-radius:16px;padding:24px}
+.mailbox .lab{font-size:14px;color:#474d63}
+.mailbox .addr{font:600 clamp(24px,3vw,32px)/1.15 "Space Grotesk",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere;margin:6px 0 16px}
+.mailbox .btn{background:#1240e0;border-color:#1240e0}
+.mailbox ul{margin:16px 0 0;padding-left:20px;font-size:15px;color:#474d63}
+footer{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:max(28px,env(safe-area-inset-bottom,0px));font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:1060px){.flow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"track track" "src phone" "ok phone";align-items:start}.trk{margin-bottom:8px}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero h1{max-width:16ch}.shots{grid-template-columns:minmax(0,1fr)}.shot{flex-direction:row}.shot .frame{flex:0 0 46%;border-bottom:0;border-right:1px solid var(--line)}.care{grid-template-columns:minmax(0,1fr)}.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.links{display:none}.top .cta{margin-left:auto}.head{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.step,.step+.step{padding:20px 0;border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:600px){.plans{grid-template-columns:minmax(0,1fr)}.faq{grid-template-columns:minmax(0,1fr)}.terms{grid-template-columns:minmax(0,1fr)}.care ul{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){body{font-size:16px}.lede{font-size:17px}.flow{grid-template-areas:"track track" "src phone" "ok ok";--pw:138px;gap:14px}.phone{border-radius:24px;padding:6px}.phone svg{border-radius:19px}.src .card{padding:12px}.mapthumb{height:64px}.lname{font-size:16px}.shot{flex-direction:column}.shot .frame{border-right:0;border-bottom:1px solid var(--line)}.facts b{font-size:26px}.top .cta{padding:8px 12px}.top .wrap{gap:12px}.long{display:none}.short{display:inline}}
+@media (max-width:380px){.logo span{display:none}}
+</style>
+
+<header class="top band">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Launchday Sites home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="#fff"/><path d="M9 21V9h3v9h8v3z" fill="#1240e0"/><circle cx="21" cy="11" r="2.6" fill="#1240e0"/></svg>
+      <span>Launchday Sites</span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#work">Work</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn cta" href="#contact"><span class="long">Get a free preview</span><span class="short">Free preview</span></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="band hero">
+    <div class="wrap">
+      <div>
+        <h1>A proper website for your business, live in 48 hours.</h1>
+        <p class="lede">We build modern, mobile-friendly websites for local businesses. Send us your current site or listing, and you get a finished preview within 48 hours. You only pay after you approve it.</p>
+        <div class="acts">
+          <a class="btn" href="mailto:hello@example.com">Email hello@example.com</a>
+          <a class="btn ghost" href="#pricing">See pricing</a>
+        </div>
+      </div>
+      <div class="facts" aria-label="The offer in short">
+        <div><b>$249</b><span>one-page site, one-time</span></div>
+        <div><b>48 h</b><span>to your free preview</span></div>
+        <div><b>$0</b><span>until you approve it</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band stage" aria-label="From your listing to your new site">
+    <div class="wrap flow">
+      <div class="src">
+        <p class="cap">What you send</p>
+        <div class="card">
+          <svg class="mapthumb" viewBox="0 0 240 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="240" height="96" fill="var(--chip)"/>
+            <path d="M0 62h240M0 22h240M70 0v96M168 0v96" stroke="var(--panel)" stroke-width="9"/>
+            <path d="M0 62h240" stroke="var(--shade)" stroke-width="3"/>
+            <rect x="182" y="32" width="40" height="22" rx="3" fill="var(--shade)"/>
+            <rect x="12" y="30" width="46" height="24" rx="3" fill="var(--shade)"/>
+            <path d="M118 22c-9 0-15 6-15 14 0 10 15 24 15 24s15-14 15-24c0-8-6-14-15-14z" fill="var(--blue)"/>
+            <circle cx="118" cy="36" r="5" fill="var(--panel)"/>
+          </svg>
+          <p class="lname">Kettle Lane Barbers</p>
+          <p class="lmeta">Barber shop<br>41 Kettle Lane</p>
+          <div class="chips"><span>Call</span><span>Directions</span><span class="none">No website</span></div>
+        </div>
+      </div>
+
+      <div class="trk ruler">
+        <p class="rlabel">We design, write and build it</p>
+        <div class="bar"><i></i></div>
+        <div class="ticks"><span>0 h</span><span>12 h</span><span>24 h</span><span>36 h</span><span>48 h</span></div>
+        <div class="tasks"><span>Layout</span><span>Copy</span><span>Prices and hours</span><span>Map</span><span>Contact form</span></div>
+      </div>
+
+      <div class="ph">
+        <p class="cap">Your preview</p>
+        <div class="phone">
+          <svg viewBox="0 0 180 352" preserveAspectRatio="xMidYMin slice" aria-label="Phone showing the finished barbershop site" role="img">
+            <rect width="180" height="352" fill="#16171b"/>
+            <rect x="14" y="16" width="10" height="16" rx="2" fill="#d62f2a"/>
+            <rect x="30" y="20" width="62" height="8" rx="2" fill="#fff"/>
+            <rect x="146" y="18" width="20" height="3" fill="#fff"/><rect x="146" y="24" width="20" height="3" fill="#fff"/><rect x="146" y="30" width="20" height="3" fill="#fff"/>
+            <rect x="14" y="58" width="104" height="18" rx="2" fill="#fff"/>
+            <rect x="14" y="82" width="86" height="18" rx="2" fill="#fff"/>
+            <rect x="14" y="106" width="70" height="18" rx="2" fill="#fff"/>
+            <rect x="14" y="136" width="96" height="6" rx="2" fill="#9a9ca3"/>
+            <rect x="14" y="148" width="80" height="6" rx="2" fill="#9a9ca3"/>
+            <rect x="14" y="168" width="74" height="26" rx="4" fill="#d62f2a"/>
+            <rect x="94" y="168" width="58" height="26" rx="4" fill="none" stroke="#fff" stroke-width="2"/>
+            <rect x="136" y="56" width="24" height="96" rx="12" fill="#fff"/>
+            <clipPath id="pc"><rect x="136" y="56" width="24" height="96" rx="12"/></clipPath>
+            <g clip-path="url(#pc)"><path d="M130 70l36-20v12l-36 20zM130 98l36-20v12l-36 20zM130 126l36-20v12l-36 20zM130 154l36-20v12l-36 20z" fill="#d62f2a"/><path d="M130 84l36-20v6l-36 20zM130 112l36-20v6l-36 20zM130 140l36-20v6l-36 20z" fill="#1f4fbf"/></g>
+            <rect x="0" y="214" width="180" height="138" fill="#fff"/>
+            <rect x="14" y="230" width="70" height="10" rx="2" fill="#16171b"/>
+            <g fill="#16171b"><rect x="14" y="256" width="78" height="6" rx="2"/><rect x="146" y="254" width="20" height="9" rx="2"/><rect x="14" y="280" width="64" height="6" rx="2"/><rect x="146" y="278" width="20" height="9" rx="2"/><rect x="14" y="304" width="86" height="6" rx="2"/><rect x="146" y="302" width="20" height="9" rx="2"/></g>
+            <path d="M14 270h152M14 294h152M14 318h152" stroke="#e4e2de" stroke-width="1.5"/>
+            <rect x="0" y="330" width="180" height="22" fill="#d62f2a"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="okc">
+        <p class="cap">You decide</p>
+        <div class="card">
+          <h3>Preview ready</h3>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Works on phones</li>
+            <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Tap to call, map, hours</li>
+            <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your prices, your words</li>
+          </ul>
+          <div class="okrow"><span>Ask for changes</span><span class="yes">Approve</span></div>
+          <p class="paynote">Pay only after you approve. Then we take it live.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="wrap">
+      <div class="head">
+        <h2>How it works</h2>
+        <p>Three steps, and nothing to pay until the last one.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="8" width="40" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 11l18 13 18-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
+          <div><p class="when">Today</p><h3>Send your current site or Google listing</h3><p>A link is enough. Add your logo, photos or a price list if you have them handy.</p></div>
+        </div>
+        <div class="step">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 11v11l7 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div><p class="when">Within 48 hours</p><h3>Get a free preview</h3><p>A finished, working site at a private link. Open it on your phone, show it around, tell us what to change.</p></div>
+        </div>
+        <div class="step">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><p class="when">When you are happy</p><h3>Approve it and pay, we take it live</h3><p>We connect your domain, set up hosting and hand you the keys. Not happy? You pay nothing.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band work" id="work">
+    <div class="wrap">
+      <div class="head">
+        <h2>Recent work</h2>
+        <p>Three sites built the same way we would build yours: one page each, made for phones first, with prices, hours, a map and a way to get in touch.</p>
+      </div>
+      <div class="shots">
+        <a class="shot" href="demos/barber.html">
+          <div class="frame">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <svg class="pv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="320" height="200" fill="#16171b"/>
+              <rect x="0" y="0" width="320" height="22" fill="#0e0f12"/>
+              <rect x="14" y="7" width="8" height="9" rx="1" fill="#d62f2a"/><rect x="26" y="9" width="48" height="5" rx="1" fill="#fff"/>
+              <rect x="22" y="44" width="150" height="20" rx="2" fill="#fff"/>
+              <rect x="22" y="70" width="128" height="20" rx="2" fill="#fff"/>
+              <rect x="22" y="104" width="120" height="5" rx="2" fill="#8d9096"/>
+              <rect x="22" y="114" width="100" height="5" rx="2" fill="#8d9096"/>
+              <rect x="22" y="130" width="62" height="20" rx="3" fill="#d62f2a"/>
+              <rect x="90" y="130" width="54" height="20" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/>
+              <g transform="translate(206 34)"><rect x="0" y="0" width="56" height="92" rx="6" fill="#2a2c31"/><rect x="6" y="92" width="44" height="12" fill="#3a3c42"/><rect x="22" y="104" width="12" height="22" fill="#8d9096"/><rect x="8" y="124" width="40" height="6" rx="3" fill="#8d9096"/><rect x="-8" y="60" width="72" height="10" rx="5" fill="#d62f2a"/></g>
+              <g transform="translate(282 30)"><rect x="0" y="0" width="16" height="96" rx="8" fill="#fff"/><path d="M0 12l16-9v8L0 20zM0 36l16-9v8L0 44zM0 60l16-9v8L0 68zM0 84l16-9v8L0 92z" fill="#d62f2a"/></g>
+              <g fill="#fff"><rect x="0" y="166" width="320" height="34"/></g>
+              <g fill="#16171b"><rect x="0" y="166" width="17" height="17"/><rect x="34" y="166" width="17" height="17"/><rect x="68" y="166" width="17" height="17"/><rect x="102" y="166" width="17" height="17"/><rect x="136" y="166" width="17" height="17"/><rect x="170" y="166" width="17" height="17"/><rect x="204" y="166" width="17" height="17"/><rect x="238" y="166" width="17" height="17"/><rect x="272" y="166" width="17" height="17"/><rect x="306" y="166" width="17" height="17"/><rect x="17" y="183" width="17" height="17"/><rect x="51" y="183" width="17" height="17"/><rect x="85" y="183" width="17" height="17"/><rect x="119" y="183" width="17" height="17"/><rect x="153" y="183" width="17" height="17"/><rect x="187" y="183" width="17" height="17"/><rect x="221" y="183" width="17" height="17"/><rect x="255" y="183" width="17" height="17"/><rect x="289" y="183" width="17" height="17"/></g>
+            </svg>
+          </div>
+          <div class="txt">
+            <h3>Kettle Lane Barbers</h3>
+            <p class="kind">Neighborhood barbershop, Starter build</p>
+            <p class="feat">Price board, chair booking request, today's hours highlighted, sticky call button.</p>
+            <span class="go">Open the barber demo &rarr;</span>
+          </div>
+        </a>
+
+        <a class="shot" href="demos/bakery.html">
+          <div class="frame">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <svg class="pv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="320" height="200" fill="#ffc6d1"/>
+              <g fill="#ffd34d"><path d="M0 0h40v16a20 12 0 0 1-40 0z"/><path d="M80 0h40v16a20 12 0 0 1-40 0z"/><path d="M160 0h40v16a20 12 0 0 1-40 0z"/><path d="M240 0h40v16a20 12 0 0 1-40 0z"/></g>
+              <g fill="#fff"><path d="M40 0h40v16a20 12 0 0 1-40 0z"/><path d="M120 0h40v16a20 12 0 0 1-40 0z"/><path d="M200 0h40v16a20 12 0 0 1-40 0z"/><path d="M280 0h40v16a20 12 0 0 1-40 0z"/></g>
+              <rect x="22" y="48" width="140" height="18" rx="9" fill="#3b2015"/>
+              <rect x="22" y="72" width="112" height="18" rx="9" fill="#3b2015"/>
+              <rect x="22" y="102" width="118" height="5" rx="2" fill="#7a5244"/>
+              <rect x="22" y="112" width="96" height="5" rx="2" fill="#7a5244"/>
+              <rect x="22" y="128" width="70" height="20" rx="10" fill="#e0344b"/>
+              <rect x="180" y="120" width="128" height="8" rx="2" fill="#8a5a3c"/>
+              <ellipse cx="208" cy="106" rx="24" ry="15" fill="#c8843f"/><path d="M194 102l10-6M206 104l10-6" stroke="#f0c07a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M240 118c4-22 40-22 44 0z" fill="#e39b45"/><path d="M252 112l4-12M264 112v-14M276 112l-4-12" stroke="#b86a22" stroke-width="2.5"/>
+              <rect x="292" y="94" width="22" height="26" rx="3" fill="#fff"/><path d="M296 86c3-5-3-7 0-12M306 86c3-5-3-7 0-12" stroke="#3b2015" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <rect x="0" y="160" width="320" height="40" fill="#ffd34d"/>
+              <g fill="#fff"><rect x="22" y="172" width="80" height="16" rx="8"/><rect x="118" y="172" width="80" height="16" rx="8"/><rect x="214" y="172" width="80" height="16" rx="8"/></g>
+            </svg>
+          </div>
+          <div class="txt">
+            <h3>Halfmoon Crumb Bakehouse</h3>
+            <p class="kind">Bakery and coffee bar, Starter build</p>
+            <p class="feat">Full menu with prices, bake times, custom cake order form, walking map.</p>
+            <span class="go">Open the bakery demo &rarr;</span>
+          </div>
+        </a>
+
+        <a class="shot" href="demos/landscaping.html">
+          <div class="frame">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <svg class="pv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="320" height="200" fill="#cfeaff"/>
+              <circle cx="286" cy="34" r="18" fill="#ffc93c"/>
+              <rect x="20" y="28" width="132" height="18" rx="2" fill="#123d2b"/>
+              <rect x="20" y="52" width="108" height="18" rx="2" fill="#123d2b"/>
+              <rect x="20" y="80" width="64" height="18" rx="3" fill="#ffc93c"/>
+              <path d="M0 132c80-22 200-26 320-10v78H0z" fill="#3f9a45"/>
+              <path d="M0 150c90-20 210-22 320-8v58H0z" fill="#4fb054"/>
+              <g stroke="#43a149" stroke-width="10"><path d="M30 200l40-50M90 200l34-56M150 200l26-58M210 200l18-58M270 200l10-56"/></g>
+              <g transform="translate(196 84)"><rect x="0" y="22" width="70" height="44" fill="#f4efe6"/><path d="M-6 24L35 0l41 24z" fill="#b5523b"/><rect x="28" y="40" width="14" height="26" fill="#123d2b"/><rect x="8" y="34" width="12" height="11" fill="#7fb6de"/><rect x="50" y="34" width="12" height="11" fill="#7fb6de"/></g>
+              <circle cx="172" cy="118" r="22" fill="#2b7a3a"/><rect x="169" y="128" width="6" height="22" fill="#5b3a26"/>
+              <circle cx="296" cy="116" r="18" fill="#2b7a3a"/><rect x="293" y="124" width="6" height="20" fill="#5b3a26"/>
+            </svg>
+          </div>
+          <div class="txt">
+            <h3>Thistledown Lawn &amp; Garden</h3>
+            <p class="kind">Lawn care and landscaping, Business build</p>
+            <p class="feat">Services with starting prices, season plan, service area map, detailed quote form.</p>
+            <span class="go">Open the landscaping demo &rarr;</span>
+          </div>
+        </a>
+      </div>
+      <p class="sample">These are sample builds for fictional businesses. The names, phone numbers and addresses are made up.</p>
+    </div>
+  </section>
+
+  <section class="band" id="pricing">
+    <div class="wrap">
+      <div class="head">
+        <h2>Pricing</h2>
+        <p>One-time prices, quoted up front. You see the finished site before you pay anything.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <div class="row"><h3>Starter</h3><p class="price">$249<small>one-time</small></p></div>
+          <p class="for">A one-page site with everything a customer looks for.</p>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>One-page site, mobile-ready</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Click-to-call button</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map and directions</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Opening hours</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact form</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Set up on free hosting</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Live in 48 hours</li>
+          </ul>
+        </div>
+        <div class="plan big">
+          <div class="row"><h3>Business</h3><p class="price">$449<small>one-time</small></p></div>
+          <p class="for">For businesses that take bookings or quote jobs.</p>
+          <p class="plus">Everything in Starter, plus</p>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 5 pages</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Booking or quote request form</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Google Business Profile cleanup</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Basic on-page SEO</li>
+            <li><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>2 rounds of edits</li>
+          </ul>
+        </div>
+      </div>
+      <div class="care">
+        <div>
+          <h3>Care plan, optional</h3>
+          <p class="price">$25<small>per month</small></p>
+        </div>
+        <ul>
+          <li><b>Hosting</b><span>We keep the site running.</span></li>
+          <li><b>SSL</b><span>The padlock in the address bar.</span></li>
+          <li><b>Unlimited small edits</b><span>New prices, hours, text or photos.</span></li>
+        </ul>
+      </div>
+      <div class="terms">
+        <p><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 5v5M9 12.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Your domain name costs about $12 a year. You pay for it directly, in your name, and we set it up.</span></p>
+        <p><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 5v5M9 12.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Nothing is due until you have seen the finished site and approved it.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="wrap">
+      <div class="head"><h2>Questions owners ask</h2></div>
+      <div class="faq">
+        <div><h3>Who owns the site?</h3><p>You do. The domain is registered in your name, and if you ever want to move the site elsewhere, we hand over everything.</p></div>
+        <div><h3>What if I don't like it?</h3><p>Then you pay nothing. Tell us what feels off and we will rework it, or simply walk away. There is no deposit to lose.</p></div>
+        <div><h3>What do I need to provide?</h3><p>A link to your current site or Google listing is enough to start. Your logo, a few photos and an up-to-date price list help, but we can work without them.</p></div>
+        <div><h3>Can you fix my existing site?</h3><p>Often, yes. Send us the link and we will tell you whether a fix or a fresh build makes more sense, and what it costs, before any work starts.</p></div>
+        <div><h3>What does hosting cost?</h3><p>Starter and Business sites go on free hosting, so the only running cost is your domain at about $12 a year. The Care plan at $25 a month is there if you want us to look after hosting, SSL and edits for you.</p></div>
+        <div><h3>How do I ask for changes?</h3><p>Reply to the preview email with what you want different. Business includes 2 rounds of edits; Care plan members get unlimited small edits.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band contact" id="contact">
+    <div class="wrap">
+      <div>
+        <h2>Send us your link. We will send you a preview.</h2>
+        <p>Email the address of your current website or your Google listing. Within 48 hours you get a finished preview to look at, free.</p>
+      </div>
+      <div class="mailbox">
+        <p class="lab">Email us at</p>
+        <p class="addr">hello@example.com</p>
+        <a class="btn" href="mailto:hello@example.com?subject=Free%20preview">Write an email</a>
+        <ul>
+          <li>Your business name and town</li>
+          <li>A link to your site or listing</li>
+          <li>Anything you want on the site</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Launchday Sites, websites for local businesses</span>
+    <span>hello@example.com</span>
+  </div>
+</footer>
