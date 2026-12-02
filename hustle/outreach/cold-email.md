@@ -6,7 +6,7 @@ Footer for every email (required by law):
 
 ```
 {Your name}
-Launchday Sites
+Websitely
 {Your mailing address}
 If you'd rather not hear from me, reply "no thanks" and I won't email again.
 ```
