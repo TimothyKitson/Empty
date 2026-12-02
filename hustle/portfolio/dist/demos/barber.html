@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kettle Lane Barbers</title>
+<meta name="description" content="Cuts, fades, beard trims and hot towel shaves at 41 Kettle Lane. Walk in or book a chair. Sample site for a fictional business.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15161a;--black:#0f1013;--wall:#22252b;--paper:#ffffff;--grey:#eeeff1;--line:#dcdde1;--mute:#575a63;--red:#d62f2a;--red-dk:#a8221e;--blue:#1f4fbf;--chrome:#c4c7ce}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:1;letter-spacing:.005em;margin:0}
+h2{font-size:clamp(40px,5.5vw,64px)}
+h3{font-size:26px}
+p{margin:0}
+a{color:inherit}
+.in{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:4px;font:700 17px/1 Archivo,sans-serif;text-decoration:none;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+.btn:hover{background:var(--red-dk);border-color:var(--red-dk)}
+.btn.line{background:transparent;border-color:#fff;color:#fff}
+.btn.line:hover{background:#fff;color:var(--ink)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--black);color:#fff}
+header .in{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.pill{font-size:13px;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.35);color:#d9dadd;white-space:nowrap}
+nav{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:16px;align-items:center}
+nav a{text-decoration:none}
+nav a:hover{color:#ff8a85}
+nav .tel{color:#fff;background:var(--red);padding:9px 14px;border-radius:4px}
+.hero{background:var(--wall);color:#fff;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:end}
+.copy{padding-block:clamp(40px,6vw,88px)}
+.hero h1{font-size:clamp(64px,9vw,124px);line-height:.92}
+.hero h1 span{display:block}
+.lede{font-size:19px;color:#d3d5da;max-width:30em;margin-top:22px}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-weight:600;font-size:16px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:4px}
+.status i{width:10px;height:10px;border-radius:50%;background:#45c46b;flex:none}
+.status.shut i{background:#ff6b62}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.scene{position:relative;align-self:stretch;min-height:440px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.pole{animation:spin 2.6s linear infinite}
+@keyframes spin{from{transform:translateY(0)}to{transform:translateY(-48px)}}
+@media (prefers-reduced-motion:reduce){.pole{animation:none}html{scroll-behavior:auto}}
+.floor{height:44px;background:repeating-conic-gradient(#f3f3f3 0 25%,#15161a 0 50%) 0 0/44px 44px}
+.facts{background:var(--grey)}
+.facts .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.facts p{padding:18px 18px 18px 0;font-weight:600;font-size:16px;display:flex;gap:12px;align-items:center}
+.facts p+p{padding-left:18px;border-left:1px solid var(--line)}
+.facts svg{flex:none}
+section{padding-block:clamp(48px,7vw,96px)}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;margin-bottom:32px}
+.sechead p{color:var(--mute);max-width:30em}
+.board{background:var(--ink);color:#fff;border-radius:6px;padding:clamp(22px,3.4vw,44px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(28px,5vw,72px);border:6px solid #2b2d33;outline:2px solid #9a7b52;outline-offset:-12px}
+.board h3{color:#ff8a85;margin-bottom:6px;font-size:28px}
+.item{display:grid;grid-template-columns:auto minmax(12px,1fr) auto;align-items:baseline;gap:10px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.item b{font-weight:600;font-size:18px}
+.item i{border-bottom:2px dotted rgba(255,255,255,.35);transform:translateY(-5px)}
+.item em{font:400 26px/1 Anton,Impact,sans-serif;font-style:normal;white-space:nowrap}
+.item small{grid-column:1/-1;font-size:14px;color:#b5b8bf;margin-top:-2px}
+.note{margin-top:16px;font-size:15px;color:var(--mute)}
+.find{background:var(--grey)}
+.find .in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:start}
+.hours{width:100%;border-collapse:collapse;margin-top:20px;font-size:17px}
+.hours td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hours tr.today td{background:var(--ink);color:#fff;font-weight:700}
+.hours tr.today td:first-child::after{content:"Today";margin-left:10px;font-size:13px;font-weight:600;background:var(--red);padding:3px 8px;border-radius:3px}
+.addr{margin-top:28px;font-size:17px}
+.addr b{display:block;font-size:19px}
+.addr p+p{margin-top:10px}
+.map{background:#fff;border-radius:6px;border:1px solid var(--line);overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+@media (max-width:520px){.map svg{height:300px}}
+.mapcap{display:flex;flex-wrap:wrap;gap:8px 20px;padding:14px 18px;font-size:15px;color:var(--mute);border-top:1px solid var(--line)}
+.book .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,64px);align-items:start}
+.book .side p{color:var(--mute);margin-top:16px;max-width:26em}
+.book .side .callout{margin-top:24px;padding:18px;border-left:4px solid var(--red);background:var(--grey);color:var(--ink)}
+.callout b{display:block;font:400 30px/1.1 Anton,Impact,sans-serif;margin-top:4px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:clamp(20px,3vw,32px);border:2px solid var(--ink);border-radius:6px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.full{grid-column:1/-1}
+input,select,textarea{font:400 16px/1.4 Archivo,sans-serif;padding:12px;border:1.5px solid #9fa2aa;border-radius:4px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+form .btn{justify-self:start}
+.done{grid-column:1/-1;background:#eef7f0;border:1.5px solid #2f8a4c;color:#14381f;padding:14px 16px;border-radius:4px;font-size:16px}
+footer{background:var(--black);color:#c9cbd0;padding-block:40px;font-size:16px}
+footer .in{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:24px}
+footer b{color:#fff;display:block;margin-bottom:6px}
+footer .brand b{font-size:22px;margin:0}
+footer .small{grid-column:1/-1;border-top:1px solid #2d2f35;padding-top:18px;font-size:14px;color:#a3a6ad;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.callbar{display:none}
+@media (max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.copy{padding-bottom:0}.scene{min-height:clamp(300px,70vw,430px);width:100%;max-width:560px;margin-inline:auto}.find .in,.book .in{grid-template-columns:minmax(0,1fr)}footer .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .in>div:first-child{grid-column:1/-1}}
+@media (max-width:720px){nav a:not(.tel){display:none}.board{grid-template-columns:minmax(0,1fr)}.facts .in{grid-template-columns:minmax(0,1fr)}.facts p,.facts p+p{padding:12px 0;border-left:0;border-bottom:1px solid var(--line)}.facts p:last-child{border-bottom:0}.callbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px));background:var(--black);border-top:1px solid #2d2f35}.callbar .btn{min-height:48px;font-size:16px;padding:10px}body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:520px){body{font-size:16px}.lede{font-size:17px}form{grid-template-columns:minmax(0,1fr)}nav .tel{display:none}.item b{font-size:17px}footer .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <a class="brand" href="#top">
+      <svg width="16" height="34" viewBox="0 0 16 34" aria-hidden="true"><rect x="1" y="0" width="14" height="4" rx="2" fill="#c4c7ce"/><rect x="2" y="4" width="12" height="26" rx="2" fill="#fff"/><path d="M2 10l12-5v4L2 14zM2 20l12-5v4L2 24z" fill="#d62f2a"/><path d="M2 15l12-5v2L2 17zM2 25l12-5v2L2 27z" fill="#1f4fbf"/><rect x="1" y="30" width="14" height="4" rx="2" fill="#c4c7ce"/></svg>
+      <b>Kettle Lane Barbers</b>
+    </a>
+    <span class="pill">Sample site &middot; fictional business</span>
+    <nav aria-label="Sections">
+      <a href="#prices">Prices</a>
+      <a href="#find">Hours &amp; map</a>
+      <a href="#book">Book</a>
+      <a class="tel" href="tel:5550142">555-0142</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="in">
+      <div class="copy">
+        <h1><span>Sharp cuts</span><span>on Kettle</span><span>Lane.</span></h1>
+        <p class="lede">Fades, classic cuts, beard work and hot towel shaves. Three chairs, no fuss. Walk in, or book a chair and skip the wait.</p>
+        <p class="status" id="status"><i></i><span id="statustext">Tue to Fri 9 AM to 7 PM, Sat 8 AM to 4 PM, Sun 10 AM to 2 PM</span></p>
+        <div class="acts">
+          <a class="btn" href="tel:5550142">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>
+            Call 555-0142
+          </a>
+          <a class="btn line" href="#book">Book a chair</a>
+        </div>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 -120 560 640" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4a5c"/><stop offset="1" stop-color="#232a35"/></linearGradient>
+            <linearGradient id="chr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e929a"/><stop offset=".45" stop-color="#eef0f3"/><stop offset="1" stop-color="#8e929a"/></linearGradient>
+            <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0413a"/><stop offset="1" stop-color="#b3261f"/></linearGradient>
+            <clipPath id="tube"><rect x="470" y="96" width="40" height="176" rx="20"/></clipPath>
+          </defs>
+          <rect x="0" y="-120" width="560" height="500" fill="#22252b"/>
+                    <rect x="64" y="330" width="300" height="190" fill="#2c2f36"/>
+          <rect x="56" y="322" width="316" height="12" rx="3" fill="#3a3d45"/>
+          <path d="M80 360h116M80 420h116" stroke="#24272d" stroke-width="3"/>
+          <circle cx="210" cy="150" r="104" fill="#9a7b52"/>
+          <circle cx="210" cy="150" r="92" fill="url(#glass)"/>
+          <path d="M150 96l42-26M140 130l84-52" stroke="#6a7c90" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+          <rect x="120" y="262" width="180" height="10" rx="3" fill="#9a7b52"/>
+          <g>
+            <rect x="136" y="226" width="18" height="36" rx="4" fill="#3d7ec9"/><rect x="141" y="216" width="8" height="12" fill="#c4c7ce"/>
+            <rect x="166" y="234" width="24" height="28" rx="6" fill="#e8e3d8"/><rect x="172" y="226" width="12" height="9" fill="#15161a"/>
+            <rect x="200" y="220" width="14" height="42" rx="4" fill="#2f8a4c"/><rect x="203" y="210" width="8" height="12" fill="#15161a"/>
+            <path d="M232 262v-26h40v26z" fill="#c4c7ce"/><path d="M238 236l4-16h20l4 16z" fill="#8e929a"/>
+          </g>
+          <rect x="482" y="80" width="16" height="12" fill="#8e929a"/>
+          <rect x="466" y="88" width="48" height="12" rx="6" fill="url(#chr)"/>
+          <rect x="470" y="96" width="40" height="176" rx="20" fill="#fff"/>
+          <g clip-path="url(#tube)"><g class="pole">
+            <path d="M460 120l60-34v14l-60 34zM460 168l60-34v14l-60 34zM460 216l60-34v14l-60 34zM460 264l60-34v14l-60 34zM460 312l60-34v14l-60 34z" fill="#d62f2a"/>
+            <path d="M460 142l60-34v8l-60 34zM460 190l60-34v8l-60 34zM460 238l60-34v8l-60 34zM460 286l60-34v8l-60 34z" fill="#1f4fbf"/>
+          </g>
+          <rect x="496" y="96" width="14" height="176" fill="#000" opacity=".12"/>
+          <rect x="476" y="96" width="6" height="176" fill="#fff" opacity=".5"/></g>
+          <rect x="466" y="268" width="48" height="12" rx="6" fill="url(#chr)"/>
+          <ellipse cx="300" cy="512" rx="160" ry="16" fill="#000" opacity=".35"/>
+          <rect x="286" y="416" width="28" height="92" fill="url(#chr)"/>
+          <ellipse cx="300" cy="506" rx="96" ry="14" fill="url(#chr)"/>
+          <rect x="270" y="400" width="60" height="22" rx="6" fill="#3a3d45"/>
+          <rect x="140" y="452" width="96" height="12" rx="4" fill="url(#chr)"/>
+          <path d="M226 458l40-48" stroke="#9ea2aa" stroke-width="10" stroke-linecap="round"/>
+          <rect x="356" y="196" width="76" height="196" rx="22" fill="url(#leather)"/>
+          <rect x="356" y="196" width="76" height="196" rx="22" fill="none" stroke="#8f1d18" stroke-width="3"/>
+          <path d="M372 220v150M394 216v158M416 220v150" stroke="#a8221e" stroke-width="3"/>
+          <rect x="376" y="150" width="50" height="34" rx="12" fill="url(#leather)"/>
+          <rect x="396" y="182" width="10" height="16" fill="#9ea2aa"/>
+          <rect x="196" y="350" width="226" height="62" rx="20" fill="url(#leather)"/>
+          <rect x="196" y="350" width="226" height="18" rx="9" fill="#ec5a52"/>
+          <rect x="190" y="322" width="190" height="18" rx="9" fill="#5a3b26"/>
+          <rect x="198" y="324" width="174" height="5" rx="2" fill="#7a5436"/>
+          <rect x="214" y="338" width="10" height="16" fill="#9ea2aa"/>
+          <rect x="350" y="338" width="10" height="16" fill="#9ea2aa"/>
+          <rect x="68" y="278" width="44" height="44" rx="6" fill="#2f8a4c" opacity=".9"/>
+          <rect x="64" y="270" width="52" height="10" rx="3" fill="#15161a"/>
+          <path d="M74 304c5-8 8-8 12 0s8 8 12 0" stroke="#dfe9e1" stroke-width="3" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="floor" aria-hidden="true"></div>
+
+  <div class="facts">
+    <div class="in">
+      <p><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#d62f2a" stroke-width="2.4"/><path d="M13 7v6l4 3" stroke="#d62f2a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Walk-ins welcome all day</p>
+      <p><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="6" width="22" height="15" rx="3" fill="none" stroke="#d62f2a" stroke-width="2.4"/><path d="M2 11h22" stroke="#d62f2a" stroke-width="2.4"/></svg>Card, cash and tap to pay</p>
+      <p><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="8" r="4" fill="none" stroke="#d62f2a" stroke-width="2.4"/><circle cx="18" cy="11" r="3" fill="none" stroke="#d62f2a" stroke-width="2.4"/><path d="M2 23c0-5 3-8 7-8s7 3 7 8M15 23c0-4 1-7 3-7s5 2 5 7" fill="none" stroke="#d62f2a" stroke-width="2.4"/></svg>Kids cuts from $20</p>
+    </div>
+  </div>
+
+  <section id="prices">
+    <div class="in">
+      <div class="sechead">
+        <h2>The price board</h2>
+        <p>Every cut includes a wash, a hot towel finish and a neck shave. Prices include tax.</p>
+      </div>
+      <div class="board">
+        <div>
+          <h3>Cuts</h3>
+          <div class="item"><b>Classic cut</b><i></i><em>$28</em><small>Scissor or clipper, about 30 min</small></div>
+          <div class="item"><b>Skin fade</b><i></i><em>$34</em><small>Taken down to the skin, about 40 min</small></div>
+          <div class="item"><b>Buzz cut</b><i></i><em>$20</em><small>One guard all over, about 20 min</small></div>
+          <div class="item"><b>Long hair cut</b><i></i><em>$38</em><small>Past the collar, about 45 min</small></div>
+          <div class="item"><b>Kids cut</b><i></i><em>$20</em><small>Ages 12 and under, about 25 min</small></div>
+          <div class="item"><b>Seniors cut</b><i></i><em>$22</em><small>Ages 65 and over, Tuesday to Thursday</small></div>
+        </div>
+        <div>
+          <h3>Beard &amp; shave</h3>
+          <div class="item"><b>Beard trim &amp; line-up</b><i></i><em>$18</em><small>Shape, edge and hot towel, about 20 min</small></div>
+          <div class="item"><b>Hot towel shave</b><i></i><em>$36</em><small>Straight razor, two towels, about 40 min</small></div>
+          <div class="item"><b>Head shave</b><i></i><em>$30</em><small>Razor finish, about 30 min</small></div>
+          <div class="item"><b>Cut + beard</b><i></i><em>$44</em><small>Any cut with a full beard trim, about 50 min</small></div>
+          <div class="item"><b>Eyebrow tidy</b><i></i><em>$8</em><small>Add on to any service</small></div>
+          <div class="item"><b>Grey blending</b><i></i><em>$25</em><small>Add on, about 20 min</small></div>
+        </div>
+      </div>
+      <p class="note">Running late? Call ahead and we will hold your chair for 10 minutes.</p>
+    </div>
+  </section>
+
+  <section class="find" id="find">
+    <div class="in">
+      <div>
+        <h2>Hours</h2>
+        <table class="hours" id="hours">
+          <tbody>
+            <tr data-d="1"><td>Monday</td><td>Closed</td></tr>
+            <tr data-d="2"><td>Tuesday</td><td>9 AM &ndash; 7 PM</td></tr>
+            <tr data-d="3"><td>Wednesday</td><td>9 AM &ndash; 7 PM</td></tr>
+            <tr data-d="4"><td>Thursday</td><td>9 AM &ndash; 7 PM</td></tr>
+            <tr data-d="5"><td>Friday</td><td>9 AM &ndash; 7 PM</td></tr>
+            <tr data-d="6"><td>Saturday</td><td>8 AM &ndash; 4 PM</td></tr>
+            <tr data-d="0"><td>Sunday</td><td>10 AM &ndash; 2 PM</td></tr>
+          </tbody>
+        </table>
+        <div class="addr">
+          <p><b>41 Kettle Lane, Fenwick Crossing</b>On the corner of Ash Street, across from the library. Red door, striped pole.</p>
+          <p>Phone: <a href="tel:5550142">555-0142</a></p>
+          <p>Free street parking on Ash Street. A short walk from Fenwick Crossing station along Mill Road.</p>
+        </div>
+      </div>
+      <div>
+        <h2 style="margin-bottom:20px">Find us</h2>
+        <div class="map">
+          <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map: Kettle Lane Barbers is on the corner of Kettle Lane and Ash Street, across from the library, a short walk from the station.">
+            <rect width="640" height="440" fill="#f4f4f2"/>
+            <g fill="#e3e4e7">
+              <rect x="20" y="20" width="150" height="116" rx="6"/><rect x="200" y="20" width="200" height="116" rx="6"/><rect x="430" y="20" width="150" height="116" rx="6"/>
+              <rect x="20" y="204" width="150" height="90" rx="6"/><rect x="430" y="204" width="150" height="90" rx="6"/>
+              <rect x="20" y="346" width="150" height="80" rx="6"/><rect x="200" y="346" width="200" height="80" rx="6"/><rect x="430" y="346" width="150" height="80" rx="6"/>
+            </g>
+            <rect x="200" y="204" width="200" height="90" rx="6" fill="#d5e3cf"/>
+            <g fill="#bfd3b6"><circle cx="236" cy="236" r="14"/><circle cx="266" cy="266" r="11"/><circle cx="356" cy="236" r="13"/><circle cx="334" cy="270" r="10"/></g>
+            <path d="M0 170h600" stroke="#fff" stroke-width="44"/>
+            <path d="M0 320h600" stroke="#fff" stroke-width="30"/>
+            <path d="M185 0v440M415 0v440" stroke="#fff" stroke-width="30"/>
+            <path d="M0 148h600M0 192h600" stroke="#d62f2a" stroke-width="3"/>
+            <path d="M606 0v440" stroke="#8d9096" stroke-width="8"/>
+            <path d="M606 0v440" stroke="#f4f4f2" stroke-width="2" stroke-dasharray="10 10"/>
+            <path d="M556 384h46" stroke="#8d9096" stroke-width="4"/>
+            <rect x="446" y="364" width="110" height="40" rx="6" fill="#15161a"/>
+            <text x="501" y="391" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="20" font-weight="700" fill="#fff">Station</text>
+            <rect x="244" y="54" width="112" height="44" rx="4" fill="#cfd0d4"/>
+            <text x="300" y="83" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="21" font-weight="600" fill="#3b3e45">Library</text>
+            <text x="505" y="84" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="21" font-weight="600" fill="#575a63">Old mill</text>
+            <text x="300" y="256" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="21" font-weight="600" fill="#3f6a35">The green</text>
+            <text x="480" y="178" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="22" font-weight="700" fill="#15161a">Kettle Lane</text>
+            <text x="440" y="327" font-family="Archivo,Arial,sans-serif" font-size="20" font-weight="600" fill="#575a63">Mill Road</text>
+            <text transform="translate(192 298) rotate(-90)" font-family="Archivo,Arial,sans-serif" font-size="20" font-weight="600" fill="#575a63">Ash Street</text>
+            <g transform="translate(218 166)">
+              <ellipse cx="0" cy="4" rx="14" ry="5" fill="#000" opacity=".2"/>
+              <path d="M0 0c-14-18-24-28-24-42a24 24 0 0 1 48 0c0 14-10 24-24 42z" fill="#d62f2a"/>
+              <circle cx="0" cy="-42" r="9" fill="#fff"/>
+            </g>
+            <rect x="248" y="102" width="216" height="38" rx="4" fill="#15161a"/>
+            <path d="M250 122l-10 18 22-10z" fill="#15161a"/>
+            <text x="356" y="128" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="20" font-weight="700" fill="#fff">Kettle Lane Barbers</text>
+          </svg>
+          <div class="mapcap"><span>41 Kettle Lane at Ash Street</span><span>Station at the end of Mill Road</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="book" id="book">
+    <div class="in">
+      <div class="side">
+        <h2>Book a chair</h2>
+        <p>Pick a service and a time that suits you. We text back within the hour during opening times to confirm.</p>
+        <div class="callout">Rather talk to a person?<b><a href="tel:5550142">Call 555-0142</a></b></div>
+      </div>
+      <form id="bookform" novalidate>
+        <label>Your name<input id="b-name" name="name" autocomplete="name" required></label>
+        <label>Mobile number<input id="b-phone" name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="full">Service
+          <select id="b-service" name="service">
+            <option>Classic cut ($28)</option>
+            <option>Skin fade ($34)</option>
+            <option>Buzz cut ($20)</option>
+            <option>Long hair cut ($38)</option>
+            <option>Kids cut ($20)</option>
+            <option>Beard trim &amp; line-up ($18)</option>
+            <option>Hot towel shave ($36)</option>
+            <option>Cut + beard ($44)</option>
+          </select>
+        </label>
+        <label>Day<select id="b-day" name="day"></select></label>
+        <label>Time
+          <select id="b-time" name="time">
+            <option>Morning</option>
+            <option>Midday</option>
+            <option>Afternoon</option>
+            <option>After 5 PM</option>
+          </select>
+        </label>
+        <label class="full">Anything we should know? (optional)<textarea id="b-notes" name="notes" placeholder="e.g. a photo you'd like to show us, or a barber you prefer"></textarea></label>
+        <button class="btn" type="submit">Request this time</button>
+        <p class="done" id="b-done" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div>
+      <a class="brand" href="#top"><svg width="14" height="30" viewBox="0 0 16 34" aria-hidden="true"><rect x="1" y="0" width="14" height="4" rx="2" fill="#c4c7ce"/><rect x="2" y="4" width="12" height="26" rx="2" fill="#fff"/><path d="M2 10l12-5v4L2 14zM2 20l12-5v4L2 24z" fill="#d62f2a"/><rect x="1" y="30" width="14" height="4" rx="2" fill="#c4c7ce"/></svg><b>Kettle Lane Barbers</b></a>
+      <p style="margin-top:10px">Cuts, fades and shaves on Kettle Lane.</p>
+    </div>
+    <div><b>Visit</b>41 Kettle Lane<br>Fenwick Crossing</div>
+    <div><b>Call</b><a href="tel:5550142">555-0142</a><br>Tue&ndash;Sun, closed Mondays</div>
+    <div class="small"><span>Sample site for a fictional business. Name, number and address are made up.</span><a href="../index.html">Made by Websitely</a></div>
+  </div>
+</footer>
+
+<div class="callbar">
+  <a class="btn" href="tel:5550142">Call 555-0142</a>
+  <a class="btn line" href="#book">Book</a>
+</div>
+
+<script>
+{
+  const hours={0:[10,14],1:null,2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[8,16]};
+  const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const fmt=h=>{const p=h>=12?"PM":"AM";const v=h%12===0?12:h%12;return v+" "+p};
+  const now=new Date();
+  const d=now.getDay();
+  const t=now.getHours()+now.getMinutes()/60;
+  const row=document.querySelector('#hours tr[data-d="'+d+'"]');
+  if(row)row.classList.add("today");
+  const st=document.getElementById("status");
+  const tx=document.getElementById("statustext");
+  const today=hours[d];
+  if(today&&t>=today[0]&&t<today[1]){
+    tx.textContent="Open now until "+fmt(today[1]);
+  }else{
+    let k=today&&t<today[0]?0:1;
+    while(!hours[(d+k)%7])k++;
+    const nd=(d+k)%7;
+    const when=k===0?"today":k===1?"tomorrow":names[nd];
+    tx.textContent="Closed now, opens "+when+" at "+fmt(hours[nd][0]);
+    st.classList.add("shut");
+  }
+  const sel=document.getElementById("b-day");
+  for(let k=0,n=0;n<6&&k<10;k++){
+    const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k);
+    if(!hours[dt.getDay()])continue;
+    const o=document.createElement("option");
+    o.textContent=(k===0?"Today, ":k===1?"Tomorrow, ":"")+dt.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+    sel.appendChild(o);
+    n++;
+  }
+  const form=document.getElementById("bookform");
+  const done=document.getElementById("b-done");
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const name=document.getElementById("b-name");
+    const phone=document.getElementById("b-phone");
+    if(!name.value.trim()){name.focus();name.setCustomValidity("Please add your name");name.reportValidity();name.setCustomValidity("");return}
+    if(!phone.value.trim()){phone.focus();phone.setCustomValidity("Please add a number we can text");phone.reportValidity();phone.setCustomValidity("");return}
+    const svc=document.getElementById("b-service").value;
+    const day=document.getElementById("b-day").value;
+    const time=document.getElementById("b-time").value;
+    done.textContent="This is a demo form, so nothing was sent. On the live site, the shop would get your request for "+svc+", "+day+", "+time.toLowerCase()+", and text you to confirm.";
+    done.hidden=false;
+  });
+}
+</script>
+</body>
+</html>
