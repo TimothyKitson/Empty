@@ -63,8 +63,8 @@ Here's the preview for {Business}: {preview link}
 
 It works on phones and computers, so try it on both. Anything you want changed (colors, wording, photos, services), just tell me and I'll update it.
 
-If you'd like it live, it's $249 one-time: {Stripe link}
-Once that's in, I'll get it connected to your domain within a day. Hosting is free. If you'd like me to handle updates going forward, that's $25/month, totally optional.
+If you'd like it live, it's $249 for the finished website, or $299 if you'd like me to handle the whole setup and take it live for you. You can pay by Zelle to timothy@crosspointenglewood.com.
+Once that's in, I'll connect it to your domain within a day. Hosting is free.
 
 ## 6. They paid
 
