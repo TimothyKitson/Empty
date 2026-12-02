@@ -1,0 +1,3 @@
+score,name,category,city,state,website,final_url,status,https,viewport,copyright_year,builder,load_s,emails,phone,issues
+7,Guillermo's Salon,hairdresser,Sarasota Florida,Florida,https://www.guillermossalon.com,https://www.guillermossalon.com/,200,True,False,2012,WordPress,1.9,info@guillermossalon.com; jtfordham@gmail.com,+1-941-365-0300,not mobile-friendly (no responsive layout); footer still says 2012
+6,Shoreline Ebikes,bicycle shop,Sarasota Florida,Florida,https://shorelineebikes.com,https://shorelineebikes.com/,521,True,True,,,0.6,info@shorelineebikes.com,+1-941-259-8350,website returns an error (521)
