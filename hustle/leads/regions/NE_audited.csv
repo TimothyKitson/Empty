@@ -1,0 +1,192 @@
+score,name,category,city,state,website,final_url,status,https,viewport,copyright_year,builder,load_s,emails,phone,issues
+10,Jenkin's Quality Barbecue,restaurant,Jacksonville Florida,Florida,https://jenkinsqualitybarbecue.com/locations/downtown-location,https://jenkinsqualitybarbecue.com/locations/downtown-location,404,True,False,,,0.3,info@jenkinsqualitybarbecue.com,+1 904-353-6388,website returns an error (404); not mobile-friendly (no responsive layout)
+10,Orthodontics and Dentistry for Kids,dentist,Jacksonville Florida,Florida,https://ortho4kids.com/,https://forsale.godaddy.com/forsale/ortho4kids.com?traffic_id=GoDaddy_DLS&traffic_type=TDFS&utm_campaign=TDFS_GoDaddy_DLS&utm_medium=sn_affiliate_click&utm_source=TDFS,403,True,False,,GoDaddy builder,0.9,,+1-904-645-9555,website returns an error (403); not mobile-friendly (no responsive layout)
+10,Ray Ware Hardware,hardware store,Jacksonville Florida,Florida,https://www.rayware.com/index.html,https://www.rayware.com/index.html,403,True,False,,,0.8,,+1-904-389-6659,website returns an error (403); not mobile-friendly (no responsive layout)
+10,CVS Pharmacy,pharmacy,St. Augustine Florida,Florida,https://www.cvs.com/store-locator/saint-augustine-fl-pharmacies/2703-n-ponce-deleon-blvd-saint-augustine-fl-32084/storeid=3591,https://www.cvs.com/store-locator/saint-augustine-fl-pharmacies/2703-n-ponce-deleon-blvd-saint-augustine-fl-32084/storeid=3591,403,True,False,,,0.4,,,website returns an error (403); not mobile-friendly (no responsive layout)
+10,Mo's Garage,hairdresser,Gainesville Florida,Florida,http://mosgaragesalonexperience.com/,http://mosgaragesalonexperience.com/,503,False,False,,,12.8,,+1-352-451-7041,"website returns an error (503); no HTTPS, so browsers label it 'Not secure'; slow to load (13s)"
+9,Chans Chinese Food,restaurant,Jacksonville Florida,Florida,http://chanschinesefood.shop,http://chanschinesefood.shop/,200,False,True,,,0.7,,+1-904-358-2808,"domain looks parked or under construction; no HTTPS, so browsers label it 'Not secure'"
+9,Olio Restaurant,restaurant,Jacksonville Florida,Florida,http://www.oliomarket.com/#fooddifferent,http://www.oliomarket.com/#fooddifferent,523,False,True,,,2.3,,+1 904-356-7100,"website returns an error (523); no HTTPS, so browsers label it 'Not secure'"
+9,The Manatee Cafe,cafe,St. Augustine Florida,Florida,https://www.manateecafe.com/,https://www.manateecafe.com/,200,True,False,2010,,1.4,shefay@shefay.com,+1 904 826 0210,not mobile-friendly (no responsive layout); footer still says 2010
+7,Winsupply of Gainesville,hardware store,Gainesville Florida,Florida,http://morganbros.com,http://morganbros.com/,200,False,False,,,0.7,,+13523387245,"no HTTPS, so browsers label it 'Not secure'; not mobile-friendly (no responsive layout)"
+7,Arepita Beach,restaurant,Daytona Beach Florida,Florida,http://www.arepitabeachfl.com/,http://www.arepitabeachfl.com/,200,False,False,,,1.2,,,"no HTTPS, so browsers label it 'Not secure'; not mobile-friendly (no responsive layout)"
+7,Ai Japanese Restaurant,restaurant,Palm Coast Florida,Florida,http://aijapaneserestaurant.weebly.com,http://aijapaneserestaurant.weebly.com/,200,False,False,,Weebly,0.3,,+1 386 446 0508,"no HTTPS, so browsers label it 'Not secure'; not mobile-friendly (no responsive layout)"
+6,Ivory Dental,dentist,Jacksonville Florida,Florida,https://ivorydentaljacksonville.com/;https://ivorydentaljacksonville.com,https://ivorydentaljacksonville.com/;https:/ivorydentaljacksonville.com,404,True,False,,,0.4,ivorydental@ivorydentaljacksonville.com,+1-904-998-1555,website returns an error (404)
+6,Harbor Freight Tools,hardware store,Jacksonville Florida,Florida,https://www.harborfreight.com/storelocator/8102-blanding-blvd-27a-jacksonville-32244?number=213,https://www.harborfreight.com/storelocator/8102-blanding-blvd-27a-jacksonville-32244?number=213,403,True,True,,,0.7,,+1 904-573-9825,website returns an error (403)
+6,Hair Cuttery,hairdresser,Gainesville Florida,Florida,https://locations.haircuttery.com/fl/gainesville/3912-sw-archer-rd-unit-20.html,https://locations.haircuttery.com/fl/gainesville/3912-sw-archer-rd-unit-20.html,404,True,False,,,0.5,,+1 352-337-9093,website returns an error (404)
+6,Sweetberries,restaurant,Gainesville Florida,Florida,https://sweetberries.com/gainesville/on-5th-ave/,https://sweetberries.com/gainesville/on-5th-ave/,404,True,True,2026,WordPress,0.7,,+1-352-378-4972,website returns an error (404)
+6,Caribbean Jack's Restaurant and Bar,restaurant,Daytona Beach Florida,Florida,https://www.caribbeanjacks.com/,https://www.caribbeanjacks.com/,403,True,True,,,0.2,,+1-386-523-3000,website returns an error (403)
+6,Signature Cuts,hairdresser,Daytona Beach Florida,Florida,https://www.volusiamall.net/store/signature_cuts,https://www.volusiamall.net/store/signature_cuts,404,True,True,2026,,0.8,,,website returns an error (404)
+6,McGee Auto Service & Tires,car repair,Daytona Beach Florida,Florida,https://www.goodyear.com/en-US/tire-shop/Daytona+Beach+FL+32114+US/000138245,https://www.goodyear.com/en-US/tire-shop/Daytona+Beach+FL+32114+US/000138245,403,True,True,,,0.3,,+1 386 252 7661,website returns an error (403)
+6,King Palace,restaurant,Palm Coast Florida,Florida,https://www.kingpalacefl.com/,https://www.kingpalaceflorida.com/?utm_source=redirect&utm_medium=kingpalacefl.com,429,True,True,,,0.8,,+1 386 597 2186,website returns an error (429)
+6,El Pollo Colorao,restaurant,Palm Coast Florida,Florida,https://el-pollo-colorao-puerto-rican-eatery.business.site/,https://el-pollo-colorao-puerto-rican-eatery.business.site/,404,True,True,,,0.8,,+1 386 225 4548,website returns an error (404)
+6,DG Ace Hardware,hardware store,Palm Coast Florida,Florida,https://www.acehardware.com/store-details/15416,https://www.acehardware.com/store-details/15416,403,True,True,,,0.1,jeff@dgacehardware.com,+1 386 445 0304,website returns an error (403)
+6,El Sabor Latino,restaurant,Ormond Beach Florida,Florida,https://elsaborlatinodaytona.com/,https://elsaborlatinodaytona.com/,404,True,True,,,0.6,,+1-386-301-4125,website returns an error (404)
+6,Sage Dental Kids,dentist,Orange Park Florida,Florida,https://mysagedental.com,https://mysagedental.com/,403,True,True,,,0.3,,+1-407-381-1960,website returns an error (403)
+6,Skip's Deli,restaurant,Lake City Florida,Florida,https://www.zmenu.com/skips-delicatessen-and-specialty-shoppe-lake-city-online-menu/,https://www.zmenu.com/skips-delicatessen-and-specialty-shoppe-lake-city-online-menu/,403,True,True,,,0.3,,+1 386 752 1520,website returns an error (403)
+6,Brickyard Lounge & Grill,restaurant,Daytona Beach Florida,Florida,https://brickyardlounge.com/,,down,,,,,,renny@daytonabrickyard.com,+1 386 253 2270,website does not load
+6,Latino Market,restaurant,Palm Coast Florida,Florida,https://latinomarketrestaurant.com/,,down,,,,,,info@latinomarketrestaurant.com,+1 386 446 4920,website does not load
+5,AutoER,car repair,Gainesville Florida,Florida,https://theautoer.com/archer-rd/,https://www.theautoer.com/archer-rd/,404,True,True,2026,Duda,0.6,,+1 352 724 8833,website returns an error (404)
+4,Spectrum Optical,optician,Gainesville Florida,Florida,https://spectrumopticalgainesville.com/,https://spectrumopticalgainesville.com/,200,True,False,,,0.3,,,not mobile-friendly (no responsive layout)
+4,Gino’s Road Service & Repair,car repair,Daytona Beach Florida,Florida,https://ginostowing.com/,https://ginostowing.com/,200,True,False,,,0.2,,+1-386-256-7970,not mobile-friendly (no responsive layout)
+4,McK's Tavern,cafe,Daytona Beach Florida,Florida,http://www.mckstavern.com/,http://www.mckstavern.com/,200,False,True,2026,,1.1,,+1-386-238-3321,"no HTTPS, so browsers label it 'Not secure'"
+4,Xclusive Window Tinting,car repair,Orange Park Florida,Florida,https://xclusivewindowtinting.com/,https://xclusivewindowtinting.com/,200,True,False,,,0.4,,+1-407-495-6666,not mobile-friendly (no responsive layout)
+3,"Harry's Seafood, Bar & Grille",restaurant,St. Augustine Florida,Florida,https://www.hookedonharrys.com/,https://hookedonharrys.com/,200,True,True,2016,WordPress,1.3,,,footer still says 2016
+3,America’s Best,optician,Gainesville Florida,Florida,https://www.americasbest.com/location/fl/gainesville/archer-centro-west/,https://www.americasbest.com/location/fl/gainesville/archer-centro-west/,200,True,True,1999,,0.3,,+1-352-420-8724,footer still says 1999
+2,MyEyeDr.,optician,Jacksonville Florida,Florida,https://www.myeyedr.com/,https://www.myeyedr.com/,200,True,True,2026,FrontPage,0.7,,,built with FrontPage (very old tooling)
+2,Catch 27,restaurant,St. Augustine Florida,Florida,http://www.catchtwentyseven.com,http://www.catchtwentyseven.com/,200,False,True,,Squarespace,0.7,info@catchtwentyseven.com,,"no HTTPS, so browsers label it 'Not secure'"
+2,Sonny's Pit BBQ,restaurant,Palm Coast Florida,Florida,https://www.sonnysbbq.com/locations/palm-coast,https://sonnysbbq.com/locations/fl/palm-coast/25-cypress-edge-drive/,200,True,True,2020,,1.0,palmcoastbbq@gmail.com,+1 386 446 5700,footer still says 2020
+2,Orange Park Florist and Gifts,florist,Orange Park Florida,Florida,http://www.orangeparkflorist.com,https://orangeparkflorist.com/,200,True,True,2026,FrontPage,3.1,,+1 904-264-5120,built with FrontPage (very old tooling)
+1,DOS Coffee & Wine,cafe,St. Augustine Florida,Florida,https://www.dosbar.com/,https://www.dosbar.com/,200,True,True,2020,Wix,1.4,doscoffeeandwine@gmail.com; parlorroomevents@gmail.com,,footer still says 2020
+1,O.C. White's Seafood & Spirits,restaurant,St. Augustine Florida,Florida,https://www.ocwhitesrestaurant.com/,https://www.ocwhitesrestaurant.com/,200,True,True,2022,WordPress,1.2,ocwhites1790@gmail.com; ocwhitemanager@gmail.com,+1-904-824-0808,
+1,Dental Specialists of North Florida,dentist,St. Augustine Florida,Florida,https://www.dsnfperio.com/,https://www.dsnfperio.com/,200,True,True,2026,WordPress,1.2,info@dsnfperio.com,+1-904-794-1000,
+1,Frenchman Street Food,restaurant,Gainesville Florida,Florida,https://frenchmenstreetgnv.com,https://frenchmenstreetgnv.com/,200,True,True,2021,WordPress,0.4,frenchmenstreetgville@gmail.com,,
+1,The Dancing Avocado,restaurant,Daytona Beach Florida,Florida,https://www.dancingavocadokitchen.com/,https://www.dancingavocadokitchen.com/,200,True,True,2020,Wix,0.3,dancingavocadokitchen@gmail.com,+1-386-947-2022,footer still says 2020
+1,China One,restaurant,Palm Coast Florida,Florida,http://www.chinaonepalmcoast.chinesemenu.com/,https://www.chinaonepalmcoast.com/,200,True,True,2026,,1.0,,+1 386 445 7188,
+1,Clear Cut Detailing,car repair,Orange Park Florida,Florida,https://www.clearcutdetailing.com,https://www.clearcutdetailing.com/,200,True,True,2026,,0.2,angel@clearcutdetailing.com,+1-321-316-4034,
+1,Italian Pizzeria,restaurant,Lake City Florida,Florida,https://www.italianpizzeriafl.com/,https://www.italianpizzeriafl.com/,200,True,True,2020,Wix,0.3,creativerivermedia@gmail.com,+1 386 487 5267,footer still says 2020
+0,Casa Dora Italian Cafe,restaurant,Jacksonville Florida,Florida,http://casadoraitalian.co/,,down,,,,,,,+1-904-356-8282,
+0,Naked Kitchen,restaurant,Jacksonville Florida,Florida,https://nakedkitchenjax.com/,https://nakedkitchenjax.com/,200,True,True,,,0.3,,+19042083864,
+0,Aje Beauty Health & Wellness,hairdresser,Jacksonville Florida,Florida,https://www.ajebeautyhealthandwellness.com,https://www.ajebeautyhealthandwellness.com/,200,True,True,,Weebly,0.5,ajebeauty.info@gmail.com,+1-833-206-2852,
+0,Burrito Gallery,restaurant,Jacksonville Florida,Florida,https://www.burritogallery.com/,https://www.burritogallery.com/,200,True,True,2026,,0.5,,+1-904-598-2922,
+0,Sight 'n Style Optical,optician,Jacksonville Florida,Florida,https://www.sightnstyleopticaljax.com/,,down,,,,,,,+1-904-757-5222,
+0,Ramos Dental Care,dentist,Jacksonville Florida,Florida,https://www.ramosdentalcare.org/,https://www.ramosdentalcare.org/,200,True,True,2026,WordPress,0.5,ramosdentalflorida@gmail.com,+1-904-523-2872,
+0,Oasis Family Dentistry,dentist,Jacksonville Florida,Florida,https://dentist-jacksonville.com/,https://dentist-jacksonville.com/,200,True,True,2026,WordPress,0.8,apowers@oasisfamilydentist.com,+1-904-376-7386,
+0,Baymeadows Dental Care,dentist,Jacksonville Florida,Florida,https://baymeadowsdentalcare.com/,https://mandarindentalcare.com/,200,True,True,2026,WordPress,0.9,info@baymeadowsdentalcare.com; info@mandarindentalcare.com,+1-904-731-9833,
+0,Beyond Smiles,dentist,Jacksonville Florida,Florida,https://dentalcarebeyondsmiles.com/,https://dentalcarebeyondsmiles.com/,200,True,True,2026,WordPress,0.6,,+1-904-204-6710,
+0,Airway Dental & More,dentist,Jacksonville Florida,Florida,https://airwaydentalandmore.com,https://www.airwaydentalandmore.com/,200,True,True,,,0.8,office@airwaydentalandmore.com,+1 904-268-4466,
+0,JR Dental Care,dentist,Jacksonville Florida,Florida,https://www.jrdentalcare.com/,https://jrdentalcare.com/,200,True,True,2026,WordPress,0.7,,,
+0,LensCrafters,optician,Jacksonville Florida,Florida,https://local.lenscrafters.com/fl/jacksonville/4668-town-crossing-dr.html,https://local.lenscrafters.com/us/fl/jacksonville/4668-town-crossing-dr.html,200,True,True,2026,,1.0,,,
+0,Shuman Cash Supply,hardware store,Jacksonville Florida,Florida,https://www.shumancashsupply.com/,,down,,,,,,,+1-904-757-3404,
+0,Myers Pediatric Dentistry & Orthodontics,dentist,Jacksonville Florida,Florida,https://tooth2tooth.com/,https://tooth2tooth.com/,200,True,True,2026,,1.2,,,
+0,Starbucks,cafe,St. Augustine Florida,Florida,https://www.starbucks.com/store-locator/store/1023643/casa-monica-resort-spa-95-cordova-st-st-augustine-fl-32084-us,https://www.starbucks.com/store-locator/store/1023643/casa-monica-resort-spa-95-cordova-st-st-augustine-fl-32084-us,200,True,True,,,1.0,,+1 904-819-6812,
+0,Target Optical,optician,Jacksonville Florida,Florida,https://local.targetoptical.com/fl/jacksonville/13740-beach-blvd.html,https://local.targetoptical.com/fl/jacksonville/13740-beach-blvd.html,200,True,True,2026,,1.6,,+1-904-223-0808,
+0,Greenberg Dental & Orthodontics,dentist,Jacksonville Florida,Florida,https://www.greenbergdental.com/offices/san-pablo/,https://www.greenbergdental.com/offices/san-pablo/,200,True,True,2026,WordPress,1.2,,+1-904-223-4939,
+0,Great Expressions Dental Center,dentist,Jacksonville Florida,Florida,https://www.greatexpressions.com/dental-offices/dentist-in-jacksonville-florida-beach-boulevard/,https://www.greatexpressions.com/dental-offices/dentist-in-jacksonville-florida-beach-boulevard/,200,True,True,2026,WordPress,1.0,,+1-904-821-9555,
+0,Flavors Eatery,restaurant,St. Augustine Florida,Florida,http://www.flavorseateryflorida.com,,down,,,,,,,,
+0,Castillo Craft Bar + Kitchen,restaurant,St. Augustine Florida,Florida,https://castillokitchen.com/,https://castillokitchen.com/,200,True,True,2026,WordPress,0.7,contact@castillokitchen.com; jeffreyh@lbaproperties.com; marcus@castillokitchen.com,+1 904 481 8215,
+0,Azari & Zahedi Dentistry,dentist,Jacksonville Florida,Florida,https://www.fundentistry.com/,https://www.fundentistry.com/,200,True,True,2026,,1.1,,+1-904-299-0908,
+0,D.J.'s Clam Shack,restaurant,St. Augustine Florida,Florida,https://djsclamshack.com/st-augustine/,https://djsclamshack.com/st-augustine/,200,True,True,,WordPress,0.6,,+1 904 217 0291,
+0,Bar Citra,cafe,St. Augustine Florida,Florida,https://www.barcitra.com,https://www.barcitra.com/,200,True,True,,Weebly,1.7,hello@barcitra.com,+1-904-206-8896,
+0,One Twenty Three Burger House,restaurant,St. Augustine Florida,Florida,https://www.onetwentythreeburgerhouse.com/,https://www.onetwentythreeburgerhouse.com/,200,True,True,,WordPress,0.9,,,
+0,Walmart Pharmacy,pharmacy,St. Augustine Florida,Florida,https://www.walmart.com/store/579-st-augustine-fl/pharmacy,https://www.walmart.com/blocked?url=L3N0b3JlLzU3OS1zdC1hdWd1c3RpbmUtZmwvcGhhcm1hY3k=&uuid=a9e01272-ee68-11f1-bb8c-66efc3493baf&vid=&g=b,200,True,True,,,0.4,,,
+0,Great Clips,hairdresser,Gainesville Florida,Florida,https://www.greatclips.com/,https://www.greatclips.com/,200,True,True,2026,,0.5,customerservice@greatclips.com,,
+0,Cuttin' Up Hair Salon,hairdresser,Gainesville Florida,Florida,https://cuttin-up.edan.io/,https://cuttin-up.edan.io/,200,True,True,2026,,0.2,,,
+0,Fish Camp,restaurant,St. Augustine Florida,Florida,https://staugustinefishcamp.com/,https://staugustinefishcamp.com/,200,True,True,2026,WordPress,0.4,,+1 904-827-7000,
+0,Mojo Old City BBQ,restaurant,St. Augustine Florida,Florida,https://www.mojobbq.com/,https://mojobbq.com/,200,True,True,,WordPress,1.2,,+1-904-342-5264,
+0,Kavagator,cafe,Gainesville Florida,Florida,https://www.kavagator.com/,,down,,,,,,,+1-352-244-9942,
+0,Opus Coffee,cafe,Gainesville Florida,Florida,https://opuscoffee.com/,https://opuscoffee.com/,200,True,True,2026,WordPress,0.4,info@blktip.com,,
+0,Tiger Sugar,cafe,Gainesville Florida,Florida,https://tigersugar.co/,,down,,,,,,,,
+0,Caribbean Queen,restaurant,Gainesville Florida,Florida,http://caribbeanqueenfl.com,,down,,,,,,,+1 352 3748111,
+0,The Bagel Bakery,cafe,Gainesville Florida,Florida,https://bagelbakerygainesville.com,https://bagelbakerygainesville.com/,200,True,True,2026,WordPress,0.4,,+1-352-384-9110,
+0,Burrito Factory & Cantina,restaurant,Gainesville Florida,Florida,https://burritosfactory.com,https://burritosfactory.com/,200,True,True,2026,WordPress,0.5,sergiburritofactory1@gmail.com,,
+0,Original American Kitchen,restaurant,Gainesville Florida,Florida,https://www.oakgainesville.com,https://www.oakgainesville.com/,200,True,True,2026,,0.5,contact@oakgainesville.com,,
+0,Reggae Shack Cafe,restaurant,Gainesville Florida,Florida,https://reggaeshackcafe.com/,,down,,,,,,,,
+0,Vine Sourdough Bakery,bakery,Gainesville Florida,Florida,https://www.vinegainesville.com/,https://www.vinegainesville.com/,200,True,True,2026,,1.5,info@vinegainesville.com,+1 352-872-5866,
+0,Muñecas Taco Garden and Bar,restaurant,Gainesville Florida,Florida,https://munecasdowntown.com,https://munecasdowntown.com/,200,True,True,,WordPress,0.8,tacogarden18@gmail.com; steamersguy@gmail.com; tacogardencatering@gmail.com,+13522253420,
+0,Germain's Chicken Sandwiches,restaurant,Gainesville Florida,Florida,https://www.germainsgnv.com,https://www.germainsgnv.com/,200,True,True,,Weebly,0.5,germainsgnv@gmail.com,+1-352-451-4268,
+0,V Pizza & SideCar,restaurant,Gainesville Florida,Florida,https://www.vpizza.com/,https://www.vpizza.com/,200,True,True,2026,WordPress,0.6,,,
+0,The Swamp Restaurant,restaurant,Gainesville Florida,Florida,https://www.swamprestaurant.com,https://www.swamprestaurant.com/,200,True,True,,,0.5,info@swamprestaurant.com,+1-352-377-9267,
+0,El Indio,restaurant,Gainesville Florida,Florida,https://eatelindio.com/,https://eatelindio.com/,200,True,True,2025,WordPress,0.4,,+1-352-377-5828,
+0,Bento,restaurant,Gainesville Florida,Florida,https://eatatbento.com/locations/gainesville-midtown/,https://eatatbento.com/locations/gainesville-midtown,200,True,True,2026,,0.6,wecare@bento-group.com; catering@eatatbento.com; events@eatatbento.com,+1-352-240-6428,
+0,Piesanos,restaurant,Gainesville Florida,Florida,https://piesanostogo.com/,https://piesanos.com/,200,True,True,2025,,0.7,,+1-352-375-2337,
+0,MyEyeDr.,optician,Gainesville Florida,Florida,https://locations.myeyedr.com/fl/gainesville/3968-sw-archer-rd,https://locations.myeyedr.com/fl/gainesville/3968-sw-archer-rd,200,True,True,,,0.2,,+1-352-376-6622,
+0,Super Cool Bike Shop,bicycle shop,Gainesville Florida,Florida,https://www.supercoolbikeshop.com,https://www.supercoolbikeshop.com/,200,True,True,2026,,0.4,info@supercoolbikeshop.com,+1-352-371-2453,
+0,Quality Clucks,restaurant,Gainesville Florida,Florida,https://www.qualityclucks.com/,https://www.qualityclucks.com/,200,True,True,,Weebly,1.3,qualityclucks@gmail.com,+1 352 214 9917,
+0,Tinker Latin Street Food,restaurant,Gainesville Florida,Florida,https://tinkerfoodtruck.com/,https://tinkerlatinfood.com/,200,True,True,2026,WordPress,2.3,kqr.tinker@gmail.com,+1-352-225-3563,
+0,Tropical Cafe,cafe,Daytona Beach Florida,Florida,https://locations.tropicalsmoothiecafe.com/fl/daytona-beach/1500-beville-road,https://locations.tropicalsmoothiecafe.com/fl/daytona-beach/1500-beville-road,200,True,True,2023,WordPress,0.3,,+1 386 265 1911,
+0,Aspen Dental,dentist,Gainesville Florida,Florida,https://www.aspendental.com,https://www.aspendental.com/,200,True,True,2026,,1.7,customerservice@aspendental.com,+1-352-580-9662,
+0,Good Bike,bicycle shop,Gainesville Florida,Florida,https://goodbikeshop.com/,https://goodbikeshop.com/,200,True,True,,,1.8,goodbike352@gmail.com,+1-352-327-3727,
+0,Main Street Barber Shop,hairdresser,Daytona Beach Florida,Florida,https://mainstreetbarbershopdaytonabeach.com/,https://mainstreetbarbershopdaytonabeach.com/,200,True,True,2023,GoDaddy builder,0.8,,+1-386-253-6249,
+0,Fruit On Deck,cafe,Daytona Beach Florida,Florida,https://fruitondeck.com,https://www.fruitondeck.com/,200,True,True,2026,,1.2,,+1 386-675-7922,
+0,Zappi's Italian Garden,restaurant,Daytona Beach Florida,Florida,https://italiangarden.com/,https://www.italiangarden.com/,200,True,True,2023,WordPress,0.6,128beachstreet@gmail.com,+1-386-944-6400,
+0,Chart House,restaurant,Daytona Beach Florida,Florida,https://www.chart-house.com/location/chart-house-daytona-beach-fl/,https://www.chart-house.com/location/chart-house-daytona-beach-fl/,200,True,True,,,0.2,,,
+0,Siam Spice,restaurant,Daytona Beach Florida,Florida,https://siamspice.com/,https://www.siamspice.com/domain-unlinked,200,True,True,,,0.6,siamspicedaytona@gmail.com,+1 386 252 8792,
+0,Bolay,restaurant,Gainesville Florida,Florida,https://bolay.com/,https://www.bolay.com/,200,True,True,2026,WordPress,1.5,,+1-352-648-5960,
+0,Pasha Middle East Cafe,restaurant,Daytona Beach Florida,Florida,https://pashamiddleeastcafe.pizzamico.com/,https://pashamiddleeastcafe.pizzamico.com/,200,True,True,2026,,0.3,,+1 386 257 7753,
+0,Walgreens,pharmacy,Gainesville Florida,Florida,https://www.walgreens.com/locator/walgreens-3455+sw+archer+rd-gainesville-fl-32608/id=9304,https://www.walgreens.com/locator/walgreens-3455+sw+archer+rd-gainesville-fl-32608/id=9304,200,True,True,2026,,1.1,,+1-352-373-9572,
+0,AaVTAR,restaurant,Daytona Beach Florida,Florida,http://www.avtarji.com/,,down,,,,,,,,
+0,China One,restaurant,Daytona Beach Florida,Florida,https://www.chinaonedaytonafl.com,,down,,,,,,,,
+0,Crab Stop II,restaurant,Daytona Beach Florida,Florida,https://www.crabstopdaytona.com/,,down,,,,,,,+1 386 253 4616,
+0,Cruisin' Cafe,restaurant,Daytona Beach Florida,Florida,http://www.cruisincafe.com/,,down,,,,,,,,
+0,Pizza Hut,restaurant,Daytona Beach Florida,Florida,https://locations.pizzahut.com/fl/daytona-beach/500-s-atlantic-ave,https://locations.pizzahut.com/fl/daytona-beach,200,True,True,2026,,0.4,,+1 386-255-7234,
+0,Sushi King,restaurant,Daytona Beach Florida,Florida,https://sushikingdaytona.com/,https://sushikingdaytona.com/,200,True,True,,,0.5,,+1-386-310-4129,
+0,Angelo's Pizza,restaurant,Daytona Beach Florida,Florida,https://www.angelospizzadaytona.com,https://www.angelospizzadaytona.com/,200,True,True,,,0.6,,,
+0,Waffle House,restaurant,Daytona Beach Florida,Florida,https://locations.wafflehouse.com/daytonabeach-fl-2291/,https://locations.wafflehouse.com/daytonabeach-fl-2291/,200,True,True,2025,WordPress,0.7,,+1 386-682-9659,
+0,Coast Dental,dentist,Daytona Beach Florida,Florida,https://www.coastdental.com/dentist-office/daytona-beach-fl-32114,https://www.coastdental.com/dentist-office/daytona-beach-fl-32114,200,True,True,2026,WordPress,0.3,daytona@coastdental.com,+1 386 253 6634,
+0,Napoli Pizza,restaurant,Daytona Beach Florida,Florida,https://www.napolipizzadaytonabeach.com/,https://www.napolipizzadaytonabeach.com/,200,True,True,2026,,0.7,,,
+0,Zahn's Flowers,florist,Daytona Beach Florida,Florida,https://zahnsflowers.com/,https://zahnsflowers.com/,200,True,True,,,0.9,zahnsflowers@cfl.rr.com,+1 386 252 3615,
+0,Europa Salon & Spa,hairdresser,Palm Coast Florida,Florida,https://relaxateuropa.com,https://relaxateuropa.com/,200,True,True,2026,WordPress,0.2,europaspa2223@gmail.com,+1-386-597-2968,
+0,Toyota,car repair,Daytona Beach Florida,Florida,https://www.daytonatoyota.com/,https://www.daytonatoyota.com/,200,True,True,2026,,0.2,,+1 386 742 1915,
+0,Carrabba's Italian Grill,restaurant,Palm Coast Florida,Florida,https://locations.carrabbas.com/florida/palm-coast/160-cyress-edge-drive,https://locations.carrabbas.com/florida/palm-coast/160-cypress-edge-drive,200,True,True,2025,,0.4,ca6064@carrabbas.com,+1 386 246 9839,
+0,Golden Corral,restaurant,Palm Coast Florida,Florida,https://www.goldencorral.com/locations/location-detail/2586/golden-corral-cypress-edge-dr/,https://www.goldencorral.com/locations/,200,True,True,2025,WordPress,0.5,,+1 386 445 0224,
+0,Bob Evans,restaurant,Palm Coast Florida,Florida,https://www.bobevans.com/locations/palm-coast,https://www.bobevans.com/locations/palm-coast,200,True,True,,,0.4,,+1 386 246 5300,
+0,Ruby Tuesday's,restaurant,Palm Coast Florida,Florida,https://www.rubytuesday.com/,https://www.rubytuesday.com/,200,True,True,2026,WordPress,0.3,,,
+0,Tidy Chap,hairdresser,Palm Coast Florida,Florida,https://www.tidychap.com/,https://www.tidychap.com/,200,True,True,,,0.5,,+1-321-443-9259; +1-386-302-2067; +1-386-283-1653; +1-786-442-0445; +1-386-585-0356; +1-407-532-3722,
+0,Outback Steakhouse,restaurant,Palm Coast Florida,Florida,https://locations.outback.com/florida/palm-coast/45-plaza-drive,https://locations.outback.com/florida/palm-coast/45-plaza-drive,200,True,True,,,0.2,,+1 386 446 6280,
+0,Joe's NY Pizza & Pasta,restaurant,Palm Coast Florida,Florida,https://www.joesnypizza.net/,https://www.joesnypizza.net/,200,True,True,2026,,0.2,bennici@joesnypizza.net,+1 386 445 1650,
+0,"Sandeep V. Patel, DDS",dentist,Daytona Beach Florida,Florida,https://mydaytonadental.com/,https://mydaytonadental.com/,200,True,True,2026,WordPress,1.7,,+1 386 258 7500,
+0,China King,restaurant,Palm Coast Florida,Florida,http://chinakingpalmcoast.com,,down,,,,,,,+1-386-447-8788,
+0,Houligan's,restaurant,Palm Coast Florida,Florida,https://www.wallywings.com/locations#PalmCoast,https://www.houliganswings.com/locations/#PalmCoast,200,True,True,2023,WordPress,1.1,,+1 386 447 3580,
+0,Fire In The Bricks Neapolitan Pizza,restaurant,Palm Coast Florida,Florida,http://fireinthebricks.com,https://www.fireinthebricks.com/,200,True,True,2026,,0.8,reservations@fireinthebricks.com,3863020006,
+0,5th Element,restaurant,Palm Coast Florida,Florida,https://www.5thelementindianpalmcoast.com,,down,,,,,,,+1-386-302-0202,
+0,Cypress Point Family Dentistry,dentist,Palm Coast Florida,Florida,https://cypresspointdentist.com/,https://cypresspointdentistry.com/,200,True,True,2026,,0.6,info@cypresspointdentist.com,+1-386-445-6677,
+0,Blau Mediterranean Grill,restaurant,Ormond Beach Florida,Florida,https://www.blaugrill.com/,,down,,,,,,,+1-386-492-7925,
+0,Wild Rabbit Bistro,restaurant,Ormond Beach Florida,Florida,https://www.orderwildrabbitbistro.com,https://www.wildrabbitbistro.com,200,True,True,,,0.8,,,
+0,Applebee's,restaurant,Ormond Beach Florida,Florida,https://restaurants.applebees.com/en-us/fl/ormond-beach/150-williamson-blvd-91028,https://restaurants.applebees.com/en-us/fl/,200,True,True,2026,,0.7,,+1 386-672-0733,
+0,Denny's,restaurant,Ormond Beach Florida,Florida,https://locations.dennys.com/FL/DAYTONA-BEACH/247958,https://locations.dennys.com/fl,200,True,True,2026,,0.5,,+1 386-673-5283,
+0,Kabab House of Ormond Beach,restaurant,Ormond Beach Florida,Florida,https://www.thekababhouse.com,https://www.thekababhouse.com/,200,True,True,,Weebly,0.8,,+1-386-236-9433,
+0,Tato barber - Lions Barber Shop,hairdresser,Orange Park Florida,Florida,https://www.lionsbarbershoporlandofl.com/,https://www.lionsbarbershoporlandofl.com/,200,True,True,,,0.8,,+1-407-412-6863,
+0,Fancy Sushi,restaurant,Ormond Beach Florida,Florida,https://www.fancysushiormondbeachfl.com,https://linklist.bio,200,True,True,,,1.7,support@postgrain.com,,
+0,Millionaire Hair Salon,hairdresser,Orange Park Florida,Florida,https://millionairehairsalon.com,https://millionairehairsalon.com/,200,True,True,2026,,0.2,millionairebeautybb@aol.com,+1-321-972-3560,
+0,Bakery 1908,bakery,Orange Park Florida,Florida,https://bakery1908.com,https://bakery1908.com/,200,True,True,2026,WordPress,0.3,,+1-407-668-4128,
+0,Chiffon Culture Bakery Cafe,bakery,Orange Park Florida,Florida,https://www.kwickmenu.com/,https://kwickmenu.com/,200,True,True,2026,,0.6,,+1-321-972-5167,
+0,Paris Baguette,bakery,Orange Park Florida,Florida,https://parisbaguette.com/locations/fl/winter-park/325-south-orlando-avenue/,https://parisbaguette.com/locations/fl/winter-park/325-south-orlando-avenue/,200,True,True,,WordPress,0.6,,+1-689-946-4040,
+0,Floyd's 99 Barbershop,hairdresser,Orange Park Florida,Florida,https://www.floydsbarbershop.com/locations/florida/orlando/mills-ave,https://www.floydsbarbershop.com/locations/florida/orlando/mills-ave,200,True,True,2026,WordPress,0.5,,,
+0,Great Harvest Bread Company,bakery,Orange Park Florida,Florida,https://greatharvestorlando.com/,https://www.greatharvest.com/locations/fl/orlando/101-lake-ave-4/,200,True,True,2026,,0.9,,+1-321-352-7509,
+0,Dynasty Automotive,car repair,Orange Park Florida,Florida,https://dynastyautoservice.com,https://dynastyautoservice.com/,200,True,True,2026,,0.4,info@dynastyautoservice.com,+1-407-972-0013,
+0,Classic Mazda Service,car repair,Orange Park Florida,Florida,https://www.classicmazda.com/,https://www.classicmazda.com/,200,True,True,2026,,0.3,,+1-407-681-2222,
+0,Winter Park Tint & Paint Protection,car repair,Orange Park Florida,Florida,https://www.winterparktint.com/,https://www.winterparktint.com/,200,True,True,2026,Duda,0.2,info@winterparktint.com; justin@winterparktint.com,+1-407-599-9300,
+0,The Urban Bean Coffeehouse Cafe,cafe,Orange Park Florida,Florida,https://www.theurbanbeancoffeehouse.com/,https://www.theurbanbeancoffeehouse.com/,200,True,True,,,0.8,theurbanbean@gmail.com; theurbanbeanco@gmail.com,+1 904-541-4938,
+0,Apple’s Automotive Service,car repair,Orange Park Florida,Florida,https://applesautomotiveservices.com/,https://applesautomotiveservices.com/,200,True,True,,WordPress,1.6,matt@applesautomotive.com,+1-407-223-0679,
+0,Valvoline,car repair,Orange Park Florida,Florida,https://store.vioc.com/fl/winterpark/oil-change-gq0004.html,https://store.vioc.com/fl/winter-park/1058-fairbanks-ave,200,True,True,2026,,0.4,,,
+0,Randy's Haircuts for Men,hairdresser,Gainesville Florida,Florida,https://randyshaircutsformen.com/,,down,,,,,,,,
+0,East Orlando Dental,dentist,Orange Park Florida,Florida,https://www.eastorlandodental.com,https://www.eastorlandodental.com/,200,True,True,2026,WordPress,1.8,info@eastorlandodental.com,+1-407-282-2101,
+0,"Central Florida Oral & Maxillo: Wenk Scott A, DDS",dentist,Orange Park Florida,Florida,https://www.cforalsurgery.com,https://www.cforalsurgery.com/,200,True,True,2026,WordPress,1.0,,+1-407-843-2261,
+0,Winter Park Dental,dentist,Orange Park Florida,Florida,https://www.winterparkdental.com/,https://winterparkdental.com/,200,True,True,,,2.1,,+1-407-678-1400,
+0,UMI,restaurant,Lake City Florida,Florida,https://www.umimodernjapanesecuisine.com/,https://www.umimodernjapanesecuisine.com/,200,True,True,,,0.6,,+1-386-243-8288,
+0,The Brown Dog,restaurant,Palm Coast Florida,Florida,https://browndogbar.com/,https://hindustanijobs.com/admit-card/,200,True,True,2026,Shopify,5.7,,+1 386 225 4587,slow to load (6s)
+0,Tibbitts Auto Repair & Towing Service Of Oviedo,car repair,Orange Park Florida,Florida,http://www.autorepairoviedofl.com/,https://www.autorepairoviedofl.com/,200,True,True,2026,WordPress,4.8,,,
+0,KSR Performance and Fabrication,car repair,Gainesville Florida,Florida,https://winwithksr.com/,,down,,,,,,,,
+0,Don Vito's Italian Restaurant,restaurant,Daytona Beach Florida,Florida,https://donvitosrestaurant.com/Home.html,,down,,,,,,,+1 386 492 7935,
+0,Ronin Sushi and Bar,restaurant,Daytona Beach Florida,Florida,https://roninsushibar111.com/,,down,,,,,,,+1 386 252 6320,
+0,Punk Rock Pizza and Bar,restaurant,Daytona Beach Florida,Florida,https://punkrockpizzaandbar.com/,,down,,,,,,,,
+0,Abba Apothecary,pharmacy,Daytona Beach Florida,Florida,https://abbaapothecary.com/,,down,,,,,,,+1 386 301 6065,
+-1,Northpoint Dental,dentist,Jacksonville Florida,Florida,https://www.northpointdental.com/,https://www.northpointdental.com/,200,True,True,,Squarespace,0.4,office@northpointdental.com,+1 904-439-8300,
+-1,Alder & Oak Aegean Meze,restaurant,Jacksonville Florida,Florida,https://eatalderoak.com/,https://www.eatalderoak.com/,200,True,True,,Wix,0.7,,+1-904-559-2831,
+-1,Southern Grounds,cafe,Jacksonville Florida,Florida,https://southerngrounds.com/,https://www.southerngrounds.com/,200,True,True,2026,Wix,0.6,,+1-904-661-1669,
+-1,Sweet Weddings Cakes,bakery,St. Augustine Florida,Florida,https://www.sweetweddings.com/,https://www.sweetweddings.com/,200,True,True,,Squarespace,1.4,info@sweetweddings.com,,
+-1,The Coffee House Realty Cafe,cafe,St. Augustine Florida,Florida,http://www.coffeehouserealtycafe.com,https://www.coffeehouserealtycafe.com/,200,True,True,,Wix,1.6,theoglorie@gmail.com,,
+-1,Address Coffee,cafe,St. Augustine Florida,Florida,https://www.findaddress.coffee/,https://www.findaddress.coffee/,200,True,True,2025,Squarespace,1.3,,,
+-1,Brother Cookie,bakery,Gainesville Florida,Florida,https://www.brothercookie.com/,https://www.brothercookie.com/,200,True,True,,Squarespace,0.4,brothercookiegainesville@gmail.com,+1-352-554-4069,
+-1,Pampy's Cuban Bakery,bakery,Gainesville Florida,Florida,https://www.pampyslatinfood.com/,https://www.pampyslatinfood.com/,200,True,True,,Wix,0.3,,+1-352-451-4636,
+-1,The Floridian,restaurant,St. Augustine Florida,Florida,http://www.thefloridianstaug.com,https://www.thefloridianstaug.com/,200,True,True,,Squarespace,1.6,,,
+-1,Grand Scheme Brewing,cafe,Gainesville Florida,Florida,https://www.grandschemebrewing.com,https://www.grandschemebrewing.com/,200,True,True,,Squarespace,0.3,grandschemebrewing@gmail.com,,
+-1,Boca Fiesta,restaurant,Gainesville Florida,Florida,https://www.bocafiesta.com/,https://www.bocafiesta.com/,200,True,True,,Squarespace,0.4,bocafiesta@gmail.com,+1-352-336-8226,
+-1,Boxcar Wine & Beer Garden,cafe,Gainesville Florida,Florida,https://www.thedepotstation.com/boxcar,https://www.thedepotstation.com/boxcar,200,True,True,,Squarespace,0.5,,,
+-1,Karma Cream,cafe,Gainesville Florida,Florida,http://www.karmacream.com,https://www.instagram.com/karma_cream/,200,True,True,,Shopify,1.2,karmacream@gmail.com,+1 352-505-6566,
+-1,Frosty Fox,cafe,Gainesville Florida,Florida,https://www.frostyfoxusa.com/,https://www.frostyfoxusa.com/,200,True,True,,Wix,0.9,,+1-352-215-6697,
+-1,Senorita Mexican Kitchen & Tequila Bar,restaurant,Daytona Beach Florida,Florida,https://www.senoritamexicankitchen.com/,https://www.senoritamexicankitchen.com/,200,True,True,,Wix,0.3,,+1-386-238-9051,
+-1,Gainesville Floral Exchange,florist,Gainesville Florida,Florida,https://gainesvillefloralexchange.net/,https://gainesvillefloralexchange.net/,200,True,True,2026,Shopify,1.4,,+1 352-337-2710,
+-1,Copperline Coffee,cafe,Daytona Beach Florida,Florida,https://copperlinecoffee.com/,https://www.copperlinecoffee.com/,200,True,True,,Webflow,1.1,,+1-386-265-4731,
+-1,Tia's Tacos,restaurant,Daytona Beach Florida,Florida,https://tiastacosdaytona.com/,https://www.tiastacosdaytona.com/,200,True,True,,Squarespace,0.4,tiacoristacoscatering@gmail.com; tiacoristacoscatering@gmail.com.con,,
+-1,Atlantic Dentists,dentist,Daytona Beach Florida,Florida,http://AtlanticDentists.com,https://www.drdrake.com/,200,True,True,,Wix,1.1,staff@drdrake.com,,
+-1,Texas Roadhouse,restaurant,Palm Coast Florida,Florida,https://www.texasroadhouse.com/,https://www.texasroadhouse.com/,200,True,True,2026,Shopify,0.3,,+1 386 302 4983,
+-1,Salon 7 & Medi Spa,hairdresser,Ormond Beach Florida,Florida,http://www.salon7.vpweb.com,https://www.vistaprint.com/digital-marketing/webs-shutdown,200,True,True,,Wix,0.5,,,
+-1,31 Supper Club,restaurant,Ormond Beach Florida,Florida,https://www.31supperclub.com/,https://www.31supperclub.com/,200,True,True,2026,Wix,0.5,,,
+-1,Will's Barbershop,hairdresser,Orange Park Florida,Florida,https://www.willsbarber.com,https://www.willsbarber.com/,200,True,True,2025,Squarespace,0.3,,+1-407-250-4875,
+-1,Jaca's Barber + Shop,hairdresser,Orange Park Florida,Florida,https://www.jacasbarbershop.com,https://www.jacasbarbershop.com/,200,True,True,,Squarespace,0.4,danny@jacasbarbershop.com,+1-407-429-0750,
+-1,Hair by Donia,hairdresser,Orange Park Florida,Florida,https://www.hairbydonia.com/,https://www.hairbydonia.com/,200,True,True,,Squarespace,0.6,butterflydonia@gmail.com,+1-407-399-3906,
+-1,Your Favorite Salon,hairdresser,Orange Park Florida,Florida,https://www.yourfavoritesalon.com,https://www.yourfavoritesalon.com/,200,True,True,,Wix,0.4,yourfavsalon@gmail.com; hello@salonamoura.com,+1-407-305-9218,
+-1,Valhalla Bakery,bakery,Orange Park Florida,Florida,https://www.valhallabakery.com,https://valhallabakery.com/,200,True,True,2026,Shopify,0.9,info@valhallabakery.com,+14078685137,
+-1,4 Rivers Smokehouse,restaurant,Orange Park Florida,Florida,https://4rsmokehouse.com,https://www.4rsmokehouse.com/,200,True,True,2026,Shopify,0.5,,,
+-1,Ellianos Coffee,cafe,Lake City Florida,Florida,https://ellianos.com/blogs/locations/lake-city-fl-hwy-90,https://ellianos.com/blogs/locations/lake-city-fl-hwy-90,200,True,True,2026,Shopify,1.2,,+1 386 752 0202,
