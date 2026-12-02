@@ -1,0 +1,221 @@
+score,name,category,city,state,website,final_url,status,https,viewport,copyright_year,builder,load_s,emails,phone,issues
+10,CVS Pharmacy,pharmacy,Orlando Florida,Florida,https://www.cvs.com/store-locator/orlando-fl-pharmacies/120-w-grant-st-orlando-fl-32806/storeid=17440,https://www.cvs.com/store-locator/orlando-fl-pharmacies/120-w-grant-st-orlando-fl-32806/storeid=17440,403,True,False,,,0.8,,+1-407-608-1581,website returns an error (403); not mobile-friendly (no responsive layout)
+10,Sunglass Hut,optician,Sanford Florida,Florida,https://www.sunglasshut.com/us,https://www.sunglasshut.com/us,403,True,False,,,0.4,,+1 305 674 6907,website returns an error (403); not mobile-friendly (no responsive layout)
+10,Robota Japanese Steakhouse & Sushi,restaurant,Clermont Florida,Florida,https://www.robatajapanesesteakhouse.com/,https://www.robatajapanesesteakhouse.com/,503,True,False,,,0.8,,,website returns an error (503); not mobile-friendly (no responsive layout)
+9,Farm & Haus Park Avenue,restaurant,Winter Park Florida,Florida,https://www.farmandhaus.com/,https://www.farmandhaus.com/,404,True,False,,Squarespace,0.4,patrick@farmandhaus.com,+1-407-790-4371,website returns an error (404); not mobile-friendly (no responsive layout)
+6,Prestige Barbershop,hairdresser,Orlando Florida,Florida,https://prestigebarbershop.com/locations/lakenona/,https://prestigebarbershop.com/locations/lakenona/,403,True,True,,,0.4,,,website returns an error (403)
+6,Eola Wine Company,restaurant,Orlando Florida,Florida,https://www.eolawinecompany.com/,https://www.eolawinecompany.com/,403,True,True,,,0.3,,+1-407-481-9100,website returns an error (403)
+6,F&D Cantina,restaurant,Orlando Florida,Florida,https://www.fdcantina.com/,https://www.fdcantina.com/,403,True,True,,,0.4,,+1-407-807-6488,website returns an error (403)
+6,Anthony's Pizza,restaurant,Orlando Florida,Florida,https://www.anthonyspizza.com/,https://www.anthonyspizza.com/,403,True,True,,,0.5,,+1-407-648-0009,website returns an error (403)
+6,Orlando Florist LLC,florist,Orlando Florida,Florida,https://orlandoflorist.com,https://orlandoflorist.com/,403,True,True,,,0.4,,+1-407-425-6333,website returns an error (403)
+6,Fratelli's Italian Restaurant,restaurant,Orlando Florida,Florida,https://getsauce.com/order/site/fratellis-italian-restaurant,https://www.getsauce.com/order/site/fratellis-italian-restaurant/,410,True,True,,,2.3,,+1-407-422-5500,website returns an error (410)
+6,Pep Boys,car repair,Kissimmee Florida,Florida,https://www.pepboys.com/stores/FL/Kissimmee/302-W-Vine-St?storeCode=0310,https://www.pepboys.com/stores/FL/Kissimmee/302-W-Vine-St?storeCode=0310,403,True,True,,,0.4,,,website returns an error (403)
+6,LA Chic' Stylz,hairdresser,Sanford Florida,Florida,https://lachicstylz.net/,https://lachicstylz.net/,404,True,True,,,0.3,,+1-407-688-6500,website returns an error (404)
+6,Mahogany Coffee,cafe,Sanford Florida,Florida,https://www.henrysdepot.com/mahogany-coffee,https://www.henrysdepot.com/mahogany-coffee,404,True,True,,Wix,12.5,,,website returns an error (404); slow to load (13s)
+6,First Impressions Barbershop,hairdresser,Sanford Florida,Florida,http://www.sanfordbarbershop.net,https://www.sanfordbarbershop.net/,200,True,False,,Weebly,0.5,,+1-954-609-8150,not mobile-friendly (no responsive layout)
+6,Colonial Room Restaurant,restaurant,Sanford Florida,Florida,https://www.colonialroomsanford.com/menu,https://colonialroomsanford.com/menu,404,True,True,2026,WordPress,1.5,admin@colonialroomsanford.com,+1-407-323-2999,website returns an error (404)
+6,Shantell's Just Until,restaurant,Sanford Florida,Florida,https://shantellsjustuntil.online,https://shantellsjustuntil.online/,403,True,True,,,0.3,,+1-407-878-7785,website returns an error (403)
+6,Sanford Pizza Company,restaurant,Sanford Florida,Florida,https://sanfordpizzacompany.com/,https://sanfordpizzacompany.com/,525,True,True,,,0.8,,+1-407-328-0018,website returns an error (525)
+6,Sanford Flower Shop,florist,Sanford Florida,Florida,https://www.sanfordflowershop.com,https://www.sanfordflowershop.com/,403,True,True,,,0.4,,+1-407-322-1822,website returns an error (403)
+6,Oakley,optician,Sanford Florida,Florida,https://stores.oakley.com/us/fl/miami/603-lincoln-rd,https://stores.oakley.com/us/fl/miami/603-lincoln-rd,404,True,False,,,0.5,,+1 305 604 8960,website returns an error (404)
+6,Ace Hardware Inc - Route 46,hardware store,Sanford Florida,Florida,https://www.acehardware.com/store-details/16978,https://www.acehardware.com/store-details/16978,403,True,True,,,0.3,,+1-407-330-9511,website returns an error (403)
+6,GRATO Italian Kitchen,restaurant,Winter Park Florida,Florida,https://gratorestaurants.com/,,down,,,,,,gratowp@icloud.com,+1-407-636-7222,website does not load
+6,Hunger Street Tacos,restaurant,Winter Park Florida,Florida,https://hungerstreettacos.com/,https://hungerstreettacos.com/,403,True,True,,,0.4,,,website returns an error (403)
+6,Cocina 214,restaurant,Winter Park Florida,Florida,https://cocina214.com/,https://www.kuruntubonusu.com/,404,True,True,,,1.4,,+1-407-790-7997,website returns an error (404)
+6,Harbor Freight Tools,hardware store,Winter Park Florida,Florida,https://www.harborfreight.com/storelocator/14011-west-colonial-drive-winter-garden-34787?number=485,https://www.harborfreight.com/storelocator/14011-west-colonial-drive-winter-garden-34787?number=485,403,True,True,,,0.9,,+1 407-654-0463,website returns an error (403)
+6,The Tonsorium Mens Grooming Lounge By Juliet,hairdresser,Clermont Florida,Florida,https://thetonsoriumbyjuliet.com,https://thetonsoriumbyjuliet.com/,404,True,True,,,0.2,thetonsoriumbyjuliet@gmail.com,+1-347-772-4123,website returns an error (404)
+6,Ellie Lou's Brews & BBQ,restaurant,Clermont Florida,Florida,https://www.ellielous.com/,https://www.ellielous.com/,403,True,True,,,0.8,clermont@ellielous.com,+1-352-708-6095,website returns an error (403)
+6,The Bubble Bar,cafe,Ocala Florida,Florida,https://the-bubble-bar-boba-tea.business.site/,https://the-bubble-bar-boba-tea.business.site/,404,True,True,,,1.3,,+1-352-509-3006,website returns an error (404)
+6,Affordable Dentures & Implants,dentist,Ocala Florida,Florida,https://www.affordabledentures.com/,https://www.affordabledentures.com/,429,True,True,,,0.4,,,website returns an error (429)
+6,Ichiban Chinese & Japanese Buffet,restaurant,Leesburg Florida,Florida,https://www.ichibanchinesejapanesebuffet.com/,https://www.ichibanchinesejapanesebuffet.com/,429,True,True,,,0.4,,+1-352-728-6669,website returns an error (429)
+6,Garibaldis Mexican restaurant & bar,restaurant,Apopka Florida,Florida,https://garibaldiwekiva.com/,https://garibaldiwekiva.com/,403,True,True,,,0.4,,+1-407-814-7103,website returns an error (403)
+5,Royaltea,cafe,Orlando Florida,Florida,https://royalteaus.com,https://royalteaus.com/,404,True,True,,Wix,0.4,,,website returns an error (404)
+5,Magee Dental,dentist,Winter Park Florida,Florida,http://www.mageedental.com/,https://ww17.mageedental.com/,200,True,False,,,5.9,info@mageedental.com,+1-321-203-4539,not mobile-friendly (no responsive layout); slow to load (6s)
+4,The Flower Shop,florist,Orlando Florida,Florida,https://www.theflowershoporlando1.com/,https://www.theflowershoporlando1.com/,200,True,False,,,0.3,theflowershopusa@gmail.com,+1-407-601-3271,not mobile-friendly (no responsive layout)
+4,The Tennessee Truffle,restaurant,Sanford Florida,Florida,https://www.thetennesseetruffle.com/,https://www.thetennesseetruffle.com/,200,True,False,,,0.2,,+1-407-942-3977,not mobile-friendly (no responsive layout)
+4,The Breezeway,restaurant,Sanford Florida,Florida,https://www.breezewayrestaurantandbar.com/,https://www.breezewayrestaurantandbar.com/,200,True,False,,,0.7,breezeway0806@gmail.com,+1-407-878-1284,not mobile-friendly (no responsive layout)
+4,5th Element,restaurant,Sanford Florida,Florida,https://5thelementsanford.com,https://5thelementsanford.com/,200,True,False,,,0.3,info@5thelementsanford.com,+1-407-548-6777,not mobile-friendly (no responsive layout)
+3,The Sullivan-A Public House,cafe,Sanford Florida,Florida,http://places.singleplatform.com/the-sullivan-a-public-house/,http://places.singleplatform.com/the-sullivan-a-public-house/,202,False,False,,,0.2,,+1-407-878-2530,"no HTTPS, so browsers label it 'Not secure'"
+3,Raw Press Juice Co.,cafe,Sanford Florida,Florida,https://rawpressjuiceco.com/,http://www.rawpressjuice.com/,200,False,True,,Weebly,0.7,info@rawpressjuiceco.com,+1-407-725-2620,"no HTTPS, so browsers label it 'Not secure'"
+3,"The Corner Cafe, Home of Gourmet2Go",restaurant,Sanford Florida,Florida,http://www.thecornercafesanford.com,http://thecornercafesanford.com/,200,False,True,2026,WordPress,1.9,michaelsgourmettogo@msn.com,+1-407-322-3779,"no HTTPS, so browsers label it 'Not secure'"
+3,Somi Buffet,restaurant,Sanford Florida,Florida,https://www.somibuffet.com/,https://www.somibuffet.com/,200,True,True,2015,WordPress,0.2,,+1-407-533-8888,footer still says 2015
+3,A1 Tire Store,car repair,Ocala Florida,Florida,http://www.a1tirestore.com/,http://www.a1tirestore.com/,200,False,True,2026,,0.4,a1tirestore@yahoo.com,+1-352-622-8068,"no HTTPS, so browsers label it 'Not secure'"
+2,Relax Grill,restaurant,Orlando Florida,Florida,https://relaxgrill.com/,https://relaxgrill.com/,200,True,True,2020,WordPress,0.5,relaxgrill@gmail.com,+1-407-425-8440,footer still says 2020
+2,Osphere Neighborhood Grill and Bar,restaurant,Orlando Florida,Florida,https://ospheregrillbar.com/,https://ospheregrillbar.com/,200,True,True,2020,WordPress,0.7,info@ospherekitchenandbar.com,+1-407-203-4527,footer still says 2020
+2,Sonny's BBQ,restaurant,Clermont Florida,Florida,https://www.sonnysbbq.com/locations/clermont/,https://sonnysbbq.com/locations/fl/clermont/1500-east-highway-50/,200,True,True,2020,,1.7,,+1-352-243-6422,footer still says 2020
+1,The Master Barber Experience,hairdresser,Orlando Florida,Florida,https://www.themasterbarberexperience.com/,https://themasterbarberexperience.com/,200,True,True,2021,GoDaddy builder,0.8,themasterbarberexperience@gmail.com,+1-407-607-4295,
+1,Planet Pizza,restaurant,Orlando Florida,Florida,https://planetpizzaorlando.com,https://www.planetpizzaorlando.com/,200,True,True,2017,Wix,1.8,,+1-407-650-8859,footer still says 2017
+1,Earthy Picks,restaurant,Orlando Florida,Florida,https://www.earthypicks.com/,https://www.earthypicks.com/,200,True,True,,Wix,0.5,,+1-407-270-6059,"uses Flash, which no browser runs anymore"
+1,Medieval Times Dinner & Tournament,restaurant,Kissimmee Florida,Florida,https://www.medievaltimes.com/orlando.aspx,https://www.medievaltimes.com/orlando.aspx,200,True,True,,WordPress,13.1,corp@medievaltimes.com,,slow to load (13s)
+1,X'Spreshun Hair Studio,hairdresser,Sanford Florida,Florida,https://www.xspreshun.com/,https://xspreshun.com/,200,True,True,2025,WordPress,13.1,celsom@muzeummarketing.com; info@xspreshun.com,+1-407-323-2324,slow to load (13s)
+1,Ocala Downtown Diner,restaurant,Ocala Florida,Florida,https://www.ocaladowntowndiner.com/,https://www.ocaladowntowndiner.com/,200,True,True,2026,,0.2,todd@forrentgainesville.com,+1-352-816-0022,
+1,Simply Homemade 1913,bakery,Sanford Florida,Florida,https://simplyhomemade1913.com/,https://solarawellnessco.com/,200,True,True,2026,,11.1,,+1-407-878-6181,slow to load (11s)
+0,Ego Lab,hairdresser,Orlando Florida,Florida,http://egolabinc.com/,,down,,,,,,,,
+0,The Kitty Beautiful,cafe,Orlando Florida,Florida,https://thekittybeautiful.com/,https://thekittybeautiful.com/,200,True,True,2026,,0.5,thekittybeautiful@gmail.com,+1 321 209 2081,
+0,Starbucks,cafe,Orlando Florida,Florida,https://www.starbucks.com/store-locator/store/20389/grand-bohemian-hotel-orlando-325-s-orange-ave-orlando-fl-328013711-us,https://www.starbucks.com/store-locator/store/20389/grand-bohemian-hotel-orlando-325-s-orange-ave-orlando-fl-328013711-us,200,True,True,,,0.7,,+1 407-316-0300,
+0,I Love Orlando Cafe,cafe,Orlando Florida,Florida,https://iloveorlandocafe.com/,https://iloveorlandocafe.com/,200,True,True,2024,WordPress,0.6,,+1-407-317-4694,
+0,Bakery 1908,bakery,Orlando Florida,Florida,https://bakery1908.com,https://bakery1908.com/,200,True,True,2026,WordPress,0.5,,+1-407-668-4128,
+0,Koko Kakigori Cafe,cafe,Orlando Florida,Florida,https://kokokakigori.com/,https://kokokakigori.com/,200,True,True,,,0.4,,,
+0,Koffee Sutra,cafe,Orlando Florida,Florida,https://koffeesutra.com/,https://koffeesutra.com/,200,True,True,,WordPress,0.5,thekoffeesutra@gmail.com,+1-407-203-3934,
+0,Chiffon Culture Bakery Cafe,bakery,Orlando Florida,Florida,https://www.kwickmenu.com/,https://kwickmenu.com/,200,True,True,2026,,0.9,,+1-321-972-5167,
+0,Great Harvest Bread Company,bakery,Orlando Florida,Florida,https://greatharvestorlando.com/,https://www.greatharvest.com/locations/fl/orlando/101-lake-ave-4/,200,True,True,2026,,1.0,,+1-321-352-7509,
+0,Tato barber - Lions Barber Shop,hairdresser,Orlando Florida,Florida,https://www.lionsbarbershoporlandofl.com/,https://www.lionsbarbershoporlandofl.com/,200,True,True,,,1.1,,+1-407-412-6863,
+0,Bynx,cafe,Orlando Florida,Florida,https://bynx.co/,https://bynx.co/,200,True,True,2026,WordPress,0.3,info@bynx.co; events@bynx.co; hiring@bynx.co,,
+0,Shakers American Café,cafe,Orlando Florida,Florida,https://www.shakerscafe.com/,,down,,,,,,,+1-407-422-3534,
+0,Shakai,restaurant,Orlando Florida,Florida,https://shakaiorlando.com/,https://shakaiorlando.com/,200,True,True,,,0.3,info@shakaiorlando.com,,
+0,Quickly,cafe,Orlando Florida,Florida,https://quicklybobasnowtogo.com,https://quicklybobasnowtogo.com/,200,True,True,2025,,0.3,,+1-407-270-4570,
+0,Pom Pom's Teahouse & Sandwicheria,cafe,Orlando Florida,Florida,https://pompomsteahouse.com,,down,,,,,,,+1-407-894-0865,
+0,Fluffy Fluffy Dessert Cafe,cafe,Orlando Florida,Florida,https://fluffyfluffy.co,https://fluffyfluffy.co/,200,True,True,2026,,0.5,,+1-407-286-3979,
+0,Napasorn Thai Restaurant,restaurant,Orlando Florida,Florida,https://www.ordernapasornthaiorlando.com,https://www.ordernapasornthaiorlando.com/,200,True,True,,,1.5,,,
+0,Floyd's 99 Barbershop,hairdresser,Orlando Florida,Florida,https://www.floydsbarbershop.com/locations/florida/orlando/mills-ave,https://www.floydsbarbershop.com/locations/florida/orlando/mills-ave,200,True,True,2026,WordPress,0.7,,,
+0,Jiang's Kitchen,restaurant,Orlando Florida,Florida,https://jiangkitchen.com/,https://jiangkitchen.com/,200,True,True,,,1.3,,,
+0,Mecatos Bakery & Cafe,cafe,Orlando Florida,Florida,https://mecatoscafe.com,https://mecatoscafe.com/,200,True,True,2026,WordPress,2.7,careers@mecatoscafe.com; info@mecatoscafe.com,+1-407-704-3841,
+0,Empire Szechuan,restaurant,Orlando Florida,Florida,https://empireszechuanfltogo.com/,https://empireszechuanfltogo.com/,200,True,True,2025,,1.3,,,
+0,Lobos Coffee Roasters,cafe,Orlando Florida,Florida,https://loboscoffeeroasters.com/,https://loboscoffeeroasters.com/,200,True,True,2026,,1.6,,+1-407-335-4185,
+0,City Diner,restaurant,Orlando Florida,Florida,http://www.citydinerorlando.com,,down,,,,,,,,
+0,Drunken Monkey,cafe,Orlando Florida,Florida,https://www.drunkenmonkeyorders.com,https://www.drunkenmonkeycoffeebar.com/,200,True,True,,Weebly,2.1,,+1-407-893-4994,
+0,Bento,restaurant,Orlando Florida,Florida,https://eatatbento.com/locations/orlando-downtown,https://eatatbento.com/locations/orlando-downtown,200,True,True,2026,,1.8,wecare@bento-group.com; catering@eatatbento.com; events@eatatbento.com,+1-407-999-8989,
+0,Huey Magoo's Chicken Tenders,restaurant,Orlando Florida,Florida,https://hueymagoos.com/,https://hueymagoos.com/,200,True,True,,WordPress,1.5,,+1 407-640-6064,
+0,Solita Tacos & Margaritas,restaurant,Orlando Florida,Florida,https://solitatacos.com,https://solitatacos.com/,200,True,True,2026,WordPress,1.8,,+1-407-698-4161,
+0,Metro Espresso Pizza,restaurant,Orlando Florida,Florida,https://metroespressopizza.com/,https://metroespressopizza.com/,200,True,True,2025,,0.4,,+14074225282,
+0,The Escobar Kitchen,restaurant,Orlando Florida,Florida,https://theescobarkitchen.com/,https://theescobarkitchen.com/,200,True,True,2026,,0.8,info@theescobarkitchen.com,+1-407-730-8350,
+0,Acropolis Greek Tarvena,restaurant,Orlando Florida,Florida,https://acropolistaverna.com/orlando/,https://acropolistaverna.com/orlando/,200,True,True,,WordPress,0.9,info@acropolistaverna.com; orlando@acropolistaverna.com,+1-407-286-4008,
+0,World of Beer,restaurant,Orlando Florida,Florida,https://worldofbeer.com/locations/downtown-orlando/,https://worldofbeer.com/locations/downtown-orlando/,200,True,True,,WordPress,0.9,,+1-407-270-5541,
+0,Totoya Sushi Lounge,restaurant,Orlando Florida,Florida,https://ootoyasushilounge.com,https://pragmatic88.io/,200,True,True,2026,,0.9,,+1-407-930-2002,
+0,Lake Eola Florist,florist,Orlando Florida,Florida,https://www.adowntownflorist.com/,https://www.adowntownflorist.com/,200,True,True,2026,,0.6,james@ufn.com; wecare@adowntownflorist.com,+1-407-425-0909,
+0,JINYA Ramen Bar,restaurant,Orlando Florida,Florida,https://www.jinyaramenbar.com,https://www.jinyaramenbar.com/,200,True,True,,WordPress,0.7,,+1-407-704-1825,
+0,Dr. Murad Thakur,dentist,Orlando Florida,Florida,http://familydentistinorlando.com,,down,,,,,,,,
+0,BookBurn Cafe & Social,cafe,Orlando Florida,Florida,https://www.bookburnofficial.com/,https://bookburnofficial.com/,200,True,True,2026,GoDaddy builder,0.5,nemailhello@bookburnofficial.com; hello@bookburnofficial.com,,
+0,Modern Smiles Dentristy,dentist,Orlando Florida,Florida,https://modernsmilesdentistry.com/,https://modernsmilesdentistry.com/,200,True,True,2026,WordPress,0.4,,+1-407-326-9451,
+0,Celebration Dental Group,dentist,Orlando Florida,Florida,https://celebrationdentalgroup.com/,https://celebrationdentalgroup.com/,200,True,True,2026,GoDaddy builder,0.4,celebrationdental@aol.com,+1-407-351-9704,
+0,"Central Florida Oral & Maxillo: Wenk Scott A, DDS",dentist,Orlando Florida,Florida,https://www.cforalsurgery.com,https://www.cforalsurgery.com/,200,True,True,2026,WordPress,0.4,,+1-407-843-2261,
+0,Priority Health Rx,pharmacy,Orlando Florida,Florida,https://priorityhealthrx.com/,https://priorityhealthrx.com/,200,True,True,,,0.5,,+1-855-652-2163,
+0,Eye Associates of Orlando,optician,Orlando Florida,Florida,https://theidr.com/,https://theidr.com/,200,True,True,2026,WordPress,0.2,general@theidr.com,+1-407-482-4800,
+0,Cariño's Cafe,cafe,Kissimmee Florida,Florida,https://carinoscafefl.com,https://carinoscafefl.com/,200,True,True,2023,,0.2,,+1 407 201-6129,
+0,Coach's Corner,restaurant,Kissimmee Florida,Florida,http://coachscornerfl.com,,down,,,,,,,+1 407-350-4996,
+0,City Beautiful Pediatric Dentistry,dentist,Orlando Florida,Florida,https://pediatricdentist-orlando.com/,https://pediatricdentist-orlando.com/,200,True,True,2026,WordPress,1.2,hello@citybeautifulpediatricdentistry.com,,
+0,Publix,pharmacy,Orlando Florida,Florida,https://www.publix.com/locations/436-the-market-at-southside,https://www.publix.com/locations/436-the-market-at-southside,200,True,True,2026,,0.9,arun.volam@gmail.com,+1-407-872-0393,
+0,Walmart Pharmacy,pharmacy,Orlando Florida,Florida,https://www.walmart.com/store/3162-orlando-fl/pharmacy,https://www.walmart.com/blocked?url=L3N0b3JlLzMxNjItb3JsYW5kby1mbC9waGFybWFjeQ==&uuid=c3e4448a-ee68-11f1-a2b9-23b76c8bcda2&vid=&g=b,200,True,True,,,1.0,,+1-407-241-4080,
+0,Real New York Pizza,restaurant,Kissimmee Florida,Florida,https://www.realnypizzakissimmeefl.com,,down,,,,,,,,
+0,Colombian Bakery and Restaurant,bakery,Kissimmee Florida,Florida,https://colombianbakeryandrestaurantfl.com/,https://colombianbakeryandrestaurantfl.com/,200,True,True,2025,,0.4,,+1-407-634-2750,
+0,Waffle House,restaurant,Kissimmee Florida,Florida,https://locations.wafflehouse.com/kissimmee-fl-1321/,https://locations.wafflehouse.com/kissimmee-fl-1321/,200,True,True,2025,WordPress,0.4,,+1 407-846-2313,
+0,Savion's Place,restaurant,Kissimmee Florida,Florida,https://savionsplace.com/,https://savionsplace.com/,200,True,True,2026,WordPress,0.4,,,
+0,BJ's,restaurant,Kissimmee Florida,Florida,https://www.bjsrestaurants.com/locations/fl/kissimmee,https://www.bjsrestaurants.com/locations/fl/kissimmee,200,True,True,2025,,0.5,,+1 407-932-5245,
+0,VMZ Beauty Studio,hairdresser,Sanford Florida,Florida,https://vmzbeautystudio.com/,https://vmzbeautystudio.com/,200,True,True,2023,GoDaddy builder,0.3,eben@eyebytes.com,+1-407-732-7900,
+0,Pei Wei,restaurant,Kissimmee Florida,Florida,https://www.peiwei.com/locations/florida/202-kissimmee/,https://www.peiwei.com/locations/florida/202-kissimmee/,200,True,True,2026,WordPress,0.5,,+1 407-846-0829,
+0,The Backroom Salon,hairdresser,Sanford Florida,Florida,https://www.thebackroomsalon.com/,,down,,,,,,,+1-407-732-7419,
+0,Target Optical,optician,Orlando Florida,Florida,http://local.targetoptical.com,https://local.targetoptical.com/,200,True,True,2026,,1.0,,+16898370695,
+0,The Collective Tea & Coffee Co.,cafe,Sanford Florida,Florida,https://www.thecollectivesanford.com,,down,,,,,,,+1-407-732-4617,
+0,Walgreens,pharmacy,Orlando Florida,Florida,https://www.walgreens.com/locator/walgreens-1200+kuhl+ave-orlando-fl-32806/id=12146,https://www.walgreens.com/locator/walgreens-1200+kuhl+ave-orlando-fl-32806/id=12146,200,True,True,2026,,1.3,,+1-407-849-5088,
+0,The Original Christo's,restaurant,Sanford Florida,Florida,https://christossanford.com/,https://christossanford.com/,200,True,True,2026,,0.4,christossanford@gmail.com,+1-407-320-0799,
+0,Pizza@ Lake Eola,restaurant,Orlando Florida,Florida,https://www.pizza-at.com/,https://pizza-at.com/,200,True,True,2026,WordPress,0.6,,+1-407-250-6592,
+0,The District Eatery Tap & Barrel,restaurant,Sanford Florida,Florida,http://districtsanford.com/,,down,,,,,,,+1 407 330 2730,
+0,Oak Flame Pizza,restaurant,Sanford Florida,Florida,https://www.oakflamepizza.com/,https://www.oakflamepizza.com/,200,True,True,2026,,0.4,,+1-407-559-6026,
+0,Sushi & Seoul at Celery City Craft,restaurant,Sanford Florida,Florida,https://sushiandseoul.com/,https://sushiandseoul.com/,200,True,True,,,0.5,,+1-407-915-5541,
+0,The Bayou,restaurant,Sanford Florida,Florida,https://thebayouorlando.com/,https://thebayouorlando.com/,200,True,True,2026,,0.8,,,
+0,The Sanford Station Bar & Grub,restaurant,Sanford Florida,Florida,https://www.thesanfordstation.com/,,down,,,,,,,,
+0,Buster's Bistro,restaurant,Sanford Florida,Florida,https://www.bustersbistro.com/,,down,,,,,,,+1-407-732-6880,
+0,Sanford Poke,restaurant,Sanford Florida,Florida,https://www.sanfordpoke.com,,down,,,,,,,+1-407-865-0798,
+0,Negril Spice,restaurant,Sanford Florida,Florida,https://negrilspices.com/,https://negrilspices.com/,200,True,True,,,0.6,,+1-407-878-2726,
+0,Celery City Craft Beer Garden,cafe,Sanford Florida,Florida,https://www.celerycitycraft.com/,https://celerycitycraft.com/,200,True,True,2026,WordPress,2.1,,+1-407-915-5541,
+0,Advanced Esthetic Dentistry,dentist,Orlando Florida,Florida,https://www.advancedestheticdentistry.com/,,down,,,,,,,+1-407-352-6001,
+0,Mellow Mushroom,restaurant,Sanford Florida,Florida,https://www.mellowmushroom.com/locations/fl/sanford/1831-rinehart-rd,https://www.mellowmushroom.com/locations/fl/sanford/1831-rinehart-rd/,200,True,True,2026,,0.5,,+1-407-321-4827,
+0,IHOP,restaurant,Sanford Florida,Florida,https://restaurants.ihop.com/en-us/fl/sanford/breakfast-3150-s-orlando-drive-360177,https://restaurants.ihop.com/en-us/fl/sanford/breakfast-3150-s-orlando-drive-360177,200,True,True,2026,,0.6,,+1 833-538-7500,
+0,Pedal Driven Co.,bicycle shop,Sanford Florida,Florida,https://www.pedaldrivenco.com/,https://www.pedaldrivenco.com/,200,True,True,,,0.5,info@pedaldrivenco.com,+1-407-416-7200,
+0,Bicikleta Bike Shop,bicycle shop,Sanford Florida,Florida,https://www.bicikletabikeshop.com/,https://www.bicikletabikeshop.com/,200,True,True,2026,,0.6,info@bicikletabikeshop.com,+1-407-878-7836,
+0,El Zocalo,restaurant,Sanford Florida,Florida,https://www.elzocalosanford.com/,https://elzocalosanford.com/,200,True,True,,WordPress,1.3,info@elzocalosanford.com,+1-321-363-4111,
+0,Cheddar's,restaurant,Sanford Florida,Florida,https://www.cheddars.com/,https://www.cheddars.com/,200,True,True,2026,,0.5,,+1 407 302 4120,
+0,Millionaire Hair Salon,hairdresser,Winter Park Florida,Florida,https://millionairehairsalon.com,https://millionairehairsalon.com/,200,True,True,2026,,0.4,millionairebeautybb@aol.com,+1-321-972-3560,
+0,Palate Coffee Brewery,cafe,Sanford Florida,Florida,https://www.sanfordcoffee.com/,https://www.vansarenovation.com/faq,200,True,True,2026,,2.0,katrina.lovemissions@gmail.com,+1-321-363-0661,
+0,Prato,restaurant,Winter Park Florida,Florida,https://www.prato-wp.com/,,down,,,,,,,+1 407-262-0050,
+0,Paris Baguette,bakery,Winter Park Florida,Florida,https://parisbaguette.com/locations/fl/winter-park/325-south-orlando-avenue/,https://parisbaguette.com/locations/fl/winter-park/325-south-orlando-avenue/,200,True,True,,WordPress,0.6,,+1-689-946-4040,
+0,fresh&co,restaurant,Winter Park Florida,Florida,https://www.freshandco.com/,https://www.freshandco.com/,200,True,True,,,0.4,,+1-407-789-1111,
+0,Tomatina,restaurant,Winter Park Florida,Florida,https://mitomatinarestaurant.com/,,down,,,,,,,,
+0,Another Broken Egg,restaurant,Winter Park Florida,Florida,https://www.anotherbrokenegg.com/locations/winter-park-fl/,https://www.anotherbrokenegg.com/locations/winter-park-fl/,200,True,True,2026,,0.4,,,
+0,Tabla,restaurant,Winter Park Florida,Florida,https://www.tablacuisine.com/,https://www.tablacuisine.com/,200,True,True,2026,,0.5,tablawinterpark@tablacuisine.com,+1-321-422-0321,
+0,Fleming's,restaurant,Winter Park Florida,Florida,https://www.flemingssteakhouse.com/,https://www.flemingssteakhouse.com/,200,True,True,2026,,0.7,flemingsevents@flemingssteakhouse.com,+1-407-699-9463,
+0,Tibby's New Orleans Kitchen,restaurant,Winter Park Florida,Florida,https://tibbys.com/locations/winter-park/,https://tibbys.com/locations/winter-park/,200,True,True,2026,WordPress,0.4,,+1-407-672-5753,
+0,Winter Park Tint & Paint Protection,car repair,Winter Park Florida,Florida,https://www.winterparktint.com/,https://www.winterparktint.com/,200,True,True,2026,Duda,0.4,info@winterparktint.com; justin@winterparktint.com,+1-407-599-9300,
+0,Luma on Park,restaurant,Winter Park Florida,Florida,https://luma-on-park.res-menu.com,https://luma-on-park.res-menu.com/,200,True,True,,,0.8,,,
+0,Valvoline,car repair,Winter Park Florida,Florida,https://store.vioc.com/fl/winterpark/oil-change-gq0004.html,https://store.vioc.com/fl/winter-park/1058-fairbanks-ave,200,True,True,2026,,0.3,,,
+0,Fitlife Foods,restaurant,Winter Park Florida,Florida,https://eatfitlifefoods.com/,https://eatfitlifefoods.com/,200,True,True,,,0.8,,+1-321-274-1625,
+0,Smiles & Co. Pediatric Dentistry,dentist,Winter Park Florida,Florida,https://www.smilesandcokids.com,https://www.smilesandcokids.com/,200,True,True,,,1.8,info@smilesandcokids.com,+1-407-984-4890,
+0,Smile Town Dental,dentist,Sanford Florida,Florida,https://yoursmiletowndental.com,https://yoursmiletowndental.com/,200,True,True,2026,WordPress,4.1,info@yoursmiletowndental.com,+1-407-504-1992,
+0,Clove Salon Aveda,hairdresser,Clermont Florida,Florida,https://clovesalon.com,https://clovesalon.com/,200,True,True,2026,WordPress,0.4,frontdesk@clovesalon.com,+1-352-243-6100,
+0,All Aspects Dental,dentist,Winter Park Florida,Florida,https://www.allaspectsdental.com/,https://dentalcareatavamarcrossing.com/,200,True,True,2026,WordPress,2.4,,+1 407-654-9208,
+0,Winter Park Dental,dentist,Winter Park Florida,Florida,https://www.winterparkdental.com/,https://winterparkdental.com/,200,True,True,,,2.4,,+1-407-678-1400,
+0,Pizza Hut,restaurant,Clermont Florida,Florida,https://locations.pizzahut.com/fl/clermont/750-e-highway-50,https://locations.pizzahut.com/fl/clermont/750-e-highway-50,200,True,True,2026,,1.0,,+1 352-394-5526,
+0,Applebee's,restaurant,Clermont Florida,Florida,https://restaurants.applebees.com/en-us/fl/clermont/2050-e.-highway-50-77036,https://restaurants.applebees.com/en-us/fl/clermont/2050-e.-highway-50-77036,200,True,True,2026,,0.6,,+1 352-708-5717,
+0,First Watch,restaurant,Clermont Florida,Florida,https://firstwatch.com/locations/clermont,https://firstwatch.com/locations/clermont,200,True,True,2026,WordPress,0.4,,+1-352-432-8851,
+0,Bolay,restaurant,Winter Park Florida,Florida,https://www.bolay.com/locations/winter-park,https://www.bolay.com/locations/winter-park/,200,True,True,2026,WordPress,2.7,jsmith@email.com,+1-407-794-0360,
+0,San Jose's Original Mexican Restaurant,restaurant,Clermont Florida,Florida,https://sanjosesoriginal.com/,https://www.sanjosesoriginal.com/,200,True,True,,,0.9,,+1-352-536-2006,
+0,Citrus Tower Family Dental,dentist,Clermont Florida,Florida,https://citrustowerfamilydental.com,https://citrustowerfamilydental.com/,200,True,True,2026,WordPress,0.3,,+1-352-241-4900,
+0,Firestone,car repair,Clermont Florida,Florida,https://www.firestonecompleteautocare.com/florida/clermont/2587-s-hwy-27,https://www.firestonecompleteautocare.com/florida/clermont/2587-s-hwy-27/,200,True,True,2026,,1.4,346224@bfrc.com,+1-352-404-5063,
+0,Trek,bicycle shop,Clermont Florida,Florida,https://www.trekclermont.com/,https://www.trekclermont.com/,200,True,True,2026,,0.7,mail@thecyclinghub.com; mail@trekclermont.com,+1-352-536-2453,
+0,Miller's Hardware,hardware store,Winter Park Florida,Florida,https://millershardwarewinterpark.com/,https://www.doitbest.com/,200,True,True,,,1.8,,+1 407 339 7365,
+0,Wortham Orthodontics,dentist,Clermont Florida,Florida,https://www.worthamortho.com/,https://www.worthamortho.com/,200,True,True,,,1.0,,+1-352-394-0100,
+0,Hair Cuttery,hairdresser,Ocala Florida,Florida,https://www.haircuttery.com/,https://www.haircuttery.com/,200,True,True,2026,WordPress,0.9,,,
+0,Graffiti Seafood & More,restaurant,Ocala Florida,Florida,https://graffitiseafood.com/,https://graffitiseafood.com/,200,True,True,,,0.4,graffitiseafoodandmore@gmail.com,,
+0,Brick City Southern Kitchen,restaurant,Ocala Florida,Florida,https://mojobbq.com/mojo-brick-city/,https://mojobbq.com/mojo-brick-city/,200,True,True,,WordPress,0.4,,+1-352-512-9458,
+0,Xtreme Motor Works,car repair,Kissimmee Florida,Florida,https://mycardontstart.com,,down,,,,,,,+1-407-943-7486,
+0,Latin American Cafe,cafe,Ocala Florida,Florida,https://latinamericancafeocala.com/,https://latinamericancafeocala.com/,200,True,True,2026,WordPress,1.2,cateringlac@gmail.com,+1 352 351 2822,
+0,Designs By Carmen,florist,Orlando Florida,Florida,https://designsbycarmen.co/,,down,,,,,,,+1-407-331-1825,
+0,Mesa de Notte,restaurant,Ocala Florida,Florida,https://mesaocala.com/,https://mesaocala.com/,200,True,True,,,0.3,mesadenotte@gmail.com,+1-352-732-4737,
+0,Orlando ProCare Pharmacy,pharmacy,Orlando Florida,Florida,https://orlandoprocare.com,,down,,,,,,,+1-407-730-3557,
+0,Miller's Ale House,restaurant,Ocala Florida,Florida,https://millersalehouse.com/locations/ocala/,https://millersalehouse.com/locations/ocala/,200,True,True,2026,WordPress,0.4,,+1-352-620-8989,
+0,Lulus Craft Creation,florist,Clermont Florida,Florida,https://www.luluscraftcreation.com/,https://luluscraftcreation.com/,200,True,True,2025,WordPress,3.1,luisa@luluscraftcreation.com; contact@luluscraftcreation.com,+1-321-806-0705,
+0,Tint Solutionz,car repair,Ocala Florida,Florida,https://themobiletintguys.biz/,https://themobiletintguys.biz/,200,True,True,2026,,0.3,tintsolutionzllc@gmail.com,+1-352-355-0964,
+0,Electrified Garage,car repair,Ocala Florida,Florida,https://electrifiedgarage.com/,https://www.electrifiedgarage.com/,200,True,True,2026,,0.6,cf@electrifiedgarage.com; info@electrifiedgarage.com,,
+0,Ocala Upholstery & Canvas,car repair,Ocala Florida,Florida,https://www.ocalaupholsterycanvas.com,https://www.ocalaupholsterycanvas.com/,200,True,True,,,0.5,ocalaupholstery1@gmail.com,+1-352-351-0188,
+0,Lakis Restaurant,restaurant,Ocala Florida,Florida,https://lakis-restaurant.placeid.site/,https://lakis-restaurant.placeid.site/,200,True,True,2026,,0.9,,+1-352-237-3090,
+0,B.K. Bikes,bicycle shop,Ocala Florida,Florida,https://brotherskeeper.my.canva.site/bikes,https://brotherskeeper.my.canva.site/bikes,200,True,True,,,0.2,nbikes@bkocala.org,+1-352-622-3846 ext. 3271,
+0,Olive Garden,restaurant,Ocala Florida,Florida,https://olivegarden.com/,https://www.olivegarden.com/,200,True,True,2026,,0.8,,+1-352-854-0900,
+0,Sutton Dentistry,dentist,Ocala Florida,Florida,https://www.suttondentistry.com/,https://www.suttondentistry.com/,200,True,True,,,0.4,,+1-352-620-0094,
+0,Red Lobster,restaurant,Ocala Florida,Florida,http://redlobster.com,https://www.redlobster.com,200,True,True,,,0.9,,+1-352-237-1291,
+0,Ocala Bicycle Center,bicycle shop,Ocala Florida,Florida,https://www.ocalabicyclecenter.com/,https://www.ocalabicyclecenter.com/,200,True,True,2026,,0.5,ocalabicyclecenter@gmail.com,+13522915268,
+0,Pronto Pizza,restaurant,Ocala Florida,Florida,https://www.prontopizzaocala.com,https://www.prontopizzaocala.com/,200,True,True,2026,,1.2,,+1-352-671-8222,
+0,Chuck E. Cheese,restaurant,Ocala Florida,Florida,https://locations.chuckecheese.com/us/fl/ocala/3500-sw-college-rd.,https://www.chuckecheese.com/ocala-fl/,200,True,True,2026,WordPress,1.5,guestrelations@cecentertainment.com,+1-352-622-6357,
+0,Hurricane Grill & Wings,restaurant,Apopka Florida,Florida,https://locations.hurricanewings.com/ll/US/FL/Apopka/2209-E_-Semoran-Blvd,,down,,,,,,,+1-407-703-3271,
+0,The Nauti Lobstah,restaurant,Apopka Florida,Florida,https://www.thenautilobstah.com/,https://thenautilobstah.com/,200,True,True,,WordPress,0.8,nautilobstah@gmail.com; info@thenautilobstah.com,+1 407 889 7980,
+0,My Dental Touch Wellness Studio,dentist,Leesburg Florida,Florida,http://www.mydentaltouch.com/,https://mydentaltouch.com/,200,True,True,,GoDaddy builder,1.0,leesburg@mydentaltouch.com,+1-352-728-8300,
+0,Baptiste Orthodontics,dentist,Apopka Florida,Florida,https://www.baptisteorthodontics.com/baptiste-orthodontics-apopka,https://www.baptisteorthodontics.com/baptiste-orthodontics-apopka,200,True,True,,WordPress,0.4,,+1-407-801-7775,
+0,Morenas Latin Bar & Grill,restaurant,Apopka Florida,Florida,https://www.morenaslatinbargrill.com,https://www.morenaslatinbargrill.com/,200,True,True,,Weebly,1.1,morenaslbg@gmail.com; hi@mystore.com,+1-407-703-7166,
+0,El Tomatillo Taquiera,restaurant,Sanford Florida,Florida,https://eltomatillotaqueria.com/home/,,down,,,,,,,,
+0,Eyemax Eyewear Miami,optician,Sanford Florida,Florida,https://www.framedfashion.com,,down,,,,,,,+1-305-535-6800,
+0,Jeff Molloy DDS,dentist,Clermont Florida,Florida,https://needdentistnow.com,,down,,,,,,,+1-352-394-4567,
+0,Charlie Horse,restaurant,Ocala Florida,Florida,https://ocalacharliehorse.com/,,down,,,,,,,+1-352-622-4050,
+-1,258TheBarber,hairdresser,Orlando Florida,Florida,https://www.shop25eighh.com/,https://www.shop25eighh.com/,200,True,True,,Squarespace,0.4,team25eighh@outlook.com,+1-689-349-1920,
+-1,Hair by Donia,hairdresser,Orlando Florida,Florida,https://www.hairbydonia.com/,https://www.hairbydonia.com/,200,True,True,,Squarespace,0.4,butterflydonia@gmail.com,+1-407-399-3906,
+-1,Your Favorite Salon,hairdresser,Orlando Florida,Florida,https://www.yourfavoritesalon.com,https://www.yourfavoritesalon.com/,200,True,True,,Wix,0.3,yourfavsalon@gmail.com; hello@salonamoura.com,+1-407-305-9218,
+-1,Benjamin,cafe,Orlando Florida,Florida,https://www.benjaminfrenchbakery.com/,https://www.benjaminfrenchbakery.com/,200,True,True,,Squarespace,0.4,jpenington@benjaminfb.com,+1-407-797-2253,
+-1,Stemma Craft Coffee,cafe,Orlando Florida,Florida,https://www.stemmacraftcoffee.com/,https://www.stemmacraftcoffee.com/,200,True,True,,Squarespace,0.6,info@stemmacraftcoffee.com,+1-407-440-3018,
+-1,Lineage Coffee Roasting,cafe,Orlando Florida,Florida,https://www.lineageroasting.com/,https://www.lineageroasting.com/,200,True,True,2026,Shopify,0.5,wholesale@lineageroasting.com; hello@lineageroasting.com,+1-407-205-8096,
+-1,Foxtail Coffee,cafe,Orlando Florida,Florida,https://www.foxtailcoffee.com/locations/foxtail-coffee-lake-eola,https://www.foxtailcoffee.com/locations/foxtail-coffee-lake-eola,200,True,True,,Wix,0.7,,+1-407-237-7945,
+-1,Moge Tee,cafe,Orlando Florida,Florida,https://www.mogeteeusa.com/,https://www.mogeteeusa.com/,200,True,True,2023,Wix,0.4,,+1-404-237-0197,
+-1,Matcha Cafe Maiko,cafe,Orlando Florida,Florida,https://cafemaikoorl.com,https://www.cafemaikoorl.com/,200,True,True,,Squarespace,0.7,info@matchacafemaikoorl.com; info@cafemaikoorl.com,+1-407-730-9090,
+-1,Chewy Boba Company,cafe,Orlando Florida,Florida,https://chewyboba.com,https://www.chewyboba.com/,200,True,True,,Squarespace,0.7,,+1-407-897-1377,
+-1,The Harp Restaurant,restaurant,Orlando Florida,Florida,https://www.harpandceltpub.com/,https://www.harpandceltpub.com/,200,True,True,,Squarespace,1.4,harpandcelt1@gmail.com,,
+-1,The Neighborhood Eatery,restaurant,Orlando Florida,Florida,https://www.orl-eats.com,https://www.orl-eats.com/,200,True,True,,Wix,1.4,,,
+-1,Haan Coffee,cafe,Orlando Florida,Florida,https://www.haancoffee.com,https://haancoffee.com/,200,True,True,2026,Shopify,1.9,,+1-407-906-5119,
+-1,Evergreen,restaurant,Orlando Florida,Florida,https://www.evergreen-juice.com/,https://www.evergreen-juice.com/,200,True,True,,Squarespace,0.4,juicebarevergreen@gmail.com,,
+-1,Outpost,restaurant,Orlando Florida,Florida,https://www.outpostorl.com/,https://www.outpostorl.com/,200,True,True,,Squarespace,0.4,info@outpostorl.com,+1-407-203-0447,
+-1,Birria1983,restaurant,Orlando Florida,Florida,https://orlandobirria.com,https://iuschools.com/about,200,True,True,,Shopify,2.3,dedenf@gmail.com,+1-407-250-5924,
+-1,The Stubborn Mule,restaurant,Orlando Florida,Florida,https://www.thestubbornmuleorlando.com/,https://www.thestubbornmuleorlando.com/,200,True,True,,Wix,0.8,,+1-407-730-3400,
+-1,June,restaurant,Orlando Florida,Florida,https://www.juneorlando.com/,https://www.juneorlando.com/,200,True,True,,Squarespace,0.5,info@juneorlando.com,,
+-1,Osteria Ester,restaurant,Orlando Florida,Florida,https://www.osteriaester.com/,https://www.osteriaester.com/,200,True,True,2026,Wix,0.6,danny@osteriaester.com,+1-407-203-3577,
+-1,RusTeak,restaurant,Orlando Florida,Florida,https://rusteakthorntonpark.com,https://www.rusteakthorntonpark.com/,200,True,True,,Wix,1.1,,+1-407-601-5219,
+-1,El Cilantrillo Restaurant,restaurant,Kissimmee Florida,Florida,https://www.elcilantrillo.com/,https://www.elcilantrillo.com/,200,True,True,,Wix,0.5,cateringinfo@elcilantrillo.com; info@elcilantrillo.com,+1-407-201-4505,
+-1,Keke's,cafe,Sanford Florida,Florida,https://www.kekes.com/,https://www.kekes.com/,200,True,True,,Wix,0.4,,,
+-1,Hollerbach's German Restaurant,restaurant,Sanford Florida,Florida,https://www.hollerbachs.com/,https://www.hollerbachs.com/,200,True,True,,Squarespace,0.3,info@hollerbachs.com,+1-407-321-2204,
+-1,The Old Jailhouse Kitchen & Spirits,restaurant,Sanford Florida,Florida,https://theoldjailhousesanford.com/,https://www.theoldjailhousesanford.com/,200,True,True,,Wix,0.5,,+1-407-548-6964,
+-1,Swine & Sons,restaurant,Sanford Florida,Florida,https://swineandsons.com/,https://www.swineandsons.com/,200,True,True,2026,Wix,0.8,info@swineandsons.com; catering@swineandsons.com,,
+-1,The Yardery,restaurant,Sanford Florida,Florida,https://www.theyardery.com/,https://www.theyardery.com/,200,True,True,2025,Wix,0.5,,+1-407-878-2179,
+-1,SEE eyewear,optician,Sanford Florida,Florida,https://seeeyewear.com/locations/miami-beach,https://www.seeeyewear.com/,200,True,True,2026,Shopify,0.8,orders@seeeyewear.com,+1 305 672 6622,
+-1,4 Rivers Smokehouse,restaurant,Winter Park Florida,Florida,https://4rsmokehouse.com/,https://www.4rsmokehouse.com/,200,True,True,2026,Shopify,0.8,,,
+-1,Hammer & Co. Barbershop,hairdresser,Clermont Florida,Florida,https://www.hammerandcobarbershop.com/,https://www.hammerandcobarbershop.com/,200,True,True,,Wix,0.4,,+1-352-432-3377,
+-1,The View at Clermont National,restaurant,Clermont Florida,Florida,https://viewclermont.com/,https://www.viewclermont.com/,200,True,True,,Wix,1.0,,+1-352-227-3535,
+-1,Cantina,restaurant,Ocala Florida,Florida,https://www.cantinaocala.com/,https://www.cantinaocala.com/,200,True,True,,Wix,0.5,info@cantinaocala.com,+1 352 325 8226,
+-1,Ivy on the Square,restaurant,Ocala Florida,Florida,https://www.ivyhousefl.com,https://www.ivyhousefl.com/,200,True,True,,Wix,1.6,,+1-352-622-5550,
+-1,Canon Coffee,cafe,Apopka Florida,Florida,https://www.canoncoffeeapopka.com/,https://www.canoncoffeeapopka.com/,200,True,True,,Squarespace,0.3,canoncoffeeapopka@gmail.com,+1-407-703-4359,
+-1,The Dub Shop,car repair,Ocala Florida,Florida,http://thedubshopocala.com/,https://thedubshopocala.com/,200,True,True,2026,Shopify,0.7,thedubshop@yahoo.com,,
+-1,Garibaldi,restaurant,Apopka Florida,Florida,https://www.garibaldimxrestaurant.com,https://www.garibaldimxrestaurant.com/,200,True,True,,Wix,0.8,,+1-407-814-7103,
