@@ -16,7 +16,7 @@ Hi! I build clean, fast websites for local and small businesses: barbers, salons
 - Free hosting setup and help connecting your domain
 - You own everything
 
-Need more pages, a booking form, or Google Business Profile cleanup? $449 covers up to 5 pages plus those.
+Want me to fully set it up and take it live for you? That's $299.
 
 **How it works**
 1. Send me your current site or Google listing
