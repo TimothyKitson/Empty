@@ -2,3 +2,4 @@
 *.raw.glb
 __pycache__/
 .claude/settings.local.json
+hustle/leads/
