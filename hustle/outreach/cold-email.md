@@ -76,7 +76,7 @@ Which is easier for you?
 
 ## 7. They asked "who are you / is this a scam?"
 
-Fair question! I'm {Your name}, I run a small web design service for local businesses. There's nothing to pay up front. You see the finished preview first and only pay if you want it live. Here are a few sample sites I've built: {portfolio link}
+Fair question! I'm {Your name}, I run a small web design service for local businesses. There's nothing to pay up front. You see the finished preview first and only pay if you want it live. Here are a few sample sites I've built: https://websitely-fl.netlify.app
 
 ## 8. They said no thanks
 

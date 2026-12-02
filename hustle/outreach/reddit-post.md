@@ -23,6 +23,6 @@ Want me to fully set it up and take it live for you? That's $299.
 2. I send you a preview within 48 hours
 3. You only pay if you like it and want it live
 
-Sample sites: {portfolio link}
+Sample sites: https://websitely-fl.netlify.app
 
 DM me or comment and I'll take a look at your current site.
