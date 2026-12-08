@@ -579,7 +579,7 @@ def set_autostart(on):
         return False
     try:
         import winreg
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
             if on:
                 winreg.SetValueEx(k, "ClaudeBuddy", 0, winreg.REG_SZ, launch_cmd())
             else:
@@ -1167,6 +1167,10 @@ class Buddy:
             self.zs = []
         if name not in ("sleep", "watch", "couch_climb"):
             self.floor = 0.0
+        if name not in ("pc_off", "pc_off_cancel"):
+            self.sd = 0.0
+        if name not in ("pc_sleep", "pc_restart") and self.veil is not None:
+            self.veil_alpha(0.0)
         fn = getattr(self, "on_" + name, None)
         if fn:
             fn()

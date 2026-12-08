@@ -36,9 +36,14 @@ t0 = time.perf_counter()
 seen = set()
 
 
+tray_seen = []
+
+
 def drive():
     now = time.perf_counter() - t0
     seen.add(b.state)
+    if b.tray is not None and getattr(b.tray, "visible", False):
+        tray_seen.append(now)
     while plan and plan[0][0] <= now:
         plan.pop(0)[1]()
     if now > 24:
@@ -52,7 +57,7 @@ b.root.after(50, drive)
 b.run()
 
 checks = []
-checks.append(("tray icon started", b.tray is not None or not cb.WIN))
+checks.append(("tray icon started", bool(tray_seen) or not cb.WIN))
 checks.append(("pc_off ran", "pc_off" in seen and "pc_off_cancel" in seen))
 checks.append(("restart ran", "pc_restart" in seen))
 if cb.WIN:
@@ -61,7 +66,8 @@ if cb.WIN:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, cb.RUN_KEY) as k:
             val = winreg.QueryValueEx(k, "ClaudeBuddy")[0]
         checks.append(("autostart set", "--startup" in val))
-    except OSError:
+    except OSError as e:
+        print("autostart read failed:", e)
         checks.append(("autostart set", False))
     cb.set_autostart(False)
 print("states:", sorted(seen))
