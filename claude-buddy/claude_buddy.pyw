@@ -1183,7 +1183,7 @@ class Buddy:
     def __init__(self):
         dpi_aware()
         self.root = root = tk.Tk()
-        root.title("Claude Buddy")
+        root.title("Buddy")
         root.overrideredirect(True)
         if WIN:
             self.W, self.H = root.winfo_screenwidth(), root.winfo_screenheight() - 40
@@ -1359,8 +1359,6 @@ class Buddy:
         self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
         self.apply_outfit()
         self.parts = {k: [0.0, 0.0, 0.0, 0.0] for k in PART_W}
-        self.node_pos = {}
-        self.node_drag = None
         self.nodes_t = 0.0
         self.parts_live = False
         self.pvel = (0.0, 0.0)
@@ -1406,6 +1404,7 @@ class Buddy:
         self._voice_manifest = {}
         self.asking = False
         self.load_voice_manifest()
+        self.parts_live = False
         self.ask_t = 0.0
         self.ask_hwnd = None
         self.ask_title = ""
@@ -1424,7 +1423,6 @@ class Buddy:
         cv.tag_bind("note", "<Double-Button-1>", self.on_note_double)
         cv.tag_bind("note", "<ButtonPress-3>", self.on_note_double)
         cv.tag_bind("cancelbtn", "<ButtonPress-1>", self.on_cancel)
-        cv.tag_bind("node", "<ButtonPress-1>", self.on_node_press)
         cv.bind("<B1-Motion>", self.on_motion)
         cv.bind("<ButtonRelease-1>", self.on_release)
         if not WIN:
@@ -2382,9 +2380,6 @@ class Buddy:
         self.press = (e.x, e.y)
 
     def on_motion(self, e):
-        if self.node_drag:
-            self.drag_node(e)
-            return
         if self.note_drag:
             n, ox, oy = self.note_drag
             n.move_to(e.x - ox, e.y - oy)
@@ -2394,9 +2389,6 @@ class Buddy:
                 self.start_held()
 
     def on_release(self, e):
-        if self.node_drag:
-            self.drop_node()
-            return
         if self.note_drag:
             self.note_drag = None
             return
@@ -2452,10 +2444,6 @@ class Buddy:
             self.say(self.line("note_gone"))
 
     def on_menu(self, e):
-        if self.nodes_t > 0:
-            self.nodes_t = 0.0
-            return
-        self.nodes_t = 10.0
         self.render()
         try:
             self.menu.tk_popup(int(e.x_root + 0.75 * self.S), int(e.y_root - 0.6 * self.S))
@@ -2574,76 +2562,6 @@ class Buddy:
         elif o["shoes"] == "boots":
             tint(foot, lambda c: (70, 46, 34) if c[1] < 0.035 else (132, 86, 54))
         self.m_foot = foot
-
-    def on_node_press(self, e):
-        items = self.cv.find_withtag("current")
-        if not items:
-            return
-        for tag in self.cv.gettags(items[0]):
-            if tag.startswith("node_"):
-                self.node_drag = [tag[5:], e.x, e.y, time.perf_counter(), 0.0, 0.0]
-                self.nodes_t = 10.0
-                self.press = None
-                return "break"
-
-    def drag_node(self, e):
-        d = self.node_drag
-        p = self.parts[d[0]]
-        now = time.perf_counter()
-        dx, dy = e.x - d[1], e.y - d[2]
-        lim = 2.6 * self.S
-        p[0] = clamp(p[0] + dx, -lim, lim)
-        p[1] = clamp(p[1] + dy, -lim, lim)
-        el = max(1e-3, now - d[3])
-        d[4] += (dx / el - d[4]) * 0.5
-        d[5] += (dy / el - d[5]) * 0.5
-        d[1], d[2], d[3] = e.x, e.y, now
-        self.nodes_t = 10.0
-        self.parts_live = True
-
-    def drop_node(self):
-        d = self.node_drag
-        p = self.parts[d[0]]
-        v = 1800 * self.sc
-        p[2] = clamp(d[4], -v, v)
-        p[3] = clamp(d[5], -v, v)
-        if math.hypot(p[0], p[1]) > 1.2 * self.S and self.state in FREE and not self.speech:
-            self.say(self.line("stretch"))
-        self.node_drag = None
-
-    def step_parts(self, dt):
-        sy = self.y - self.h * self.S
-        if self.ppos is None:
-            self.ppos = (self.x, sy)
-        vx = (self.x - self.ppos[0]) / max(dt, 1e-3)
-        vy = (sy - self.ppos[1]) / max(dt, 1e-3)
-        ax = (vx - self.pvel[0]) / max(dt, 1e-3)
-        ay = (vy - self.pvel[1]) / max(dt, 1e-3)
-        self.ppos = (self.x, sy)
-        self.pvel = (vx, vy)
-        lim = 6000 * self.sc
-        ax = clamp(ax, -lim, lim)
-        ay = clamp(ay, -lim, lim)
-        live = False
-        n = max(1, int(math.ceil(dt / 0.016)))
-        h = dt / n
-        drag = self.node_drag[0] if self.node_drag else None
-        for name, p in self.parts.items():
-            if name == drag:
-                live = True
-                continue
-            w = PART_W[name]
-            ex, ey = -ax * w * 0.012, -ay * w * 0.012
-            for _ in range(n):
-                p[2] += (-150.0 * p[0] - 7.5 * p[2] + ex) * h
-                p[3] += (-150.0 * p[1] - 7.5 * p[3] + ey) * h
-                p[0] += p[2] * h
-                p[1] += p[3] * h
-            if abs(p[0]) + abs(p[1]) < 0.15 and abs(p[2]) + abs(p[3]) < 2.0:
-                p[0] = p[1] = p[2] = p[3] = 0.0
-            else:
-                live = True
-        self.parts_live = live
 
     def toggle_voice(self):
         self.helper.on = self.v_voice.get()
@@ -3232,9 +3150,6 @@ class Buddy:
 
     def update(self, dt):
         self.t += dt
-        self.step_parts(dt)
-        if self.nodes_t > 0 and not self.node_drag:
-            self.nodes_t -= dt
         self.update_toys(dt)
         self.moving = 0
         self.mspeed = 0.0
@@ -3905,10 +3820,6 @@ class Buddy:
             s = (9 + z[2] * 7) * self.sc * min(1.0, (2.6 - z[2]) / 0.45)
             pts = [c for u, v in Z_SHAPE for c in (z[0] + u * s, z[1] + v * s)]
             self.bpoly(pts, "white", OUT, "fx", max(1, int(1.5 * self.sc)))
-        if self.nodes_t > 0 and self.node_pos:
-            r = 6.5 * self.sc
-            for name, (x, y) in self.node_pos.items():
-                self.boval(x - r, y - r, x + r, y + r, "white", "#d97757", "{fx node node_%s}" % name, "-width %d" % max(2, int(2 * self.sc)))
         if self.disco > 0.001:
             self.draw_disco()
         if (self.state == "pc_off" and not self.kw.get("fired")) or (self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug")):

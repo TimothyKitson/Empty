@@ -24,8 +24,14 @@ jobs:
         run: python claude-buddy/gen_voices.py
       - name: Smoke test on Windows
         run: python claude-buddy/smoke_test.py
-      - name: Build exe
-        run: pyinstaller --noconfirm --onefile --windowed --name ClaudeBuddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 --add-data "claude-buddy/voice;voice" claude-buddy/claude_buddy.pyw
+      - name: Build Buddy exe
+        run: pyinstaller --noconfirm --onefile --windowed --name Buddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 --add-data "claude-buddy/voice;voice" claude-buddy/claude_buddy.pyw
+      - name: Build Claude Buddy Dad Edition exe
+        run: pyinstaller --noconfirm --onefile --windowed --name ClaudeBuddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 --add-data "claude-buddy/voice;voice" claude-buddy/claude_buddy_dad.pyw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Buddy
+          path: dist/Buddy.exe
       - uses: actions/upload-artifact@v4
         with:
           name: ClaudeBuddy

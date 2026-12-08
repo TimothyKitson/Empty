@@ -1,12 +1,15 @@
-# Claude Buddy
+# Buddy & Claude Buddy
 
-A little 3D desktop pet for Windows. The original Claude avatar, plus customizable sizes and clothing. Detects when you're watching YouTube or gaming, automatically pulls out a couch to sit on, chases toys, pranks you, and reacts when Claude is open.
+Two desktop pet applications for Windows. Both feature 3D avatars with customizable sizes and clothing.
+
+- **Buddy**: Girl avatar with full features (YouTube/game detection, toy box, couch watching, sticky notes).
+- **Claude Buddy - Dad Edition**: Claude avatar that mostly watches from the couch. Only interrupts when you're idle (no mouse/keyboard for 60 seconds) with helpful reminders to get back to work.
 
 ## Run it
 
-Easiest: download `ClaudeBuddy.exe` from the latest "Build Claude Buddy" run on the Actions tab (Artifacts section) and double-click it. Windows SmartScreen may warn because it's unsigned: click "More info", then "Run anyway".
+Easiest: download the latest `.exe` files from the "Build Claude Buddy" run on the Actions tab (Artifacts section) and double-click. Windows SmartScreen may warn: click "More info", then "Run anyway".
 
-Or with Python installed: `pip install pystray pillow` (for the tray icon), then double-click `claude_buddy.pyw`.
+Or with Python installed: `pip install pystray pillow` (for the tray icon), then double-click either `claude_buddy.pyw` (Buddy) or `claude_buddy_dad.pyw` (Dad edition).
 
 It adds itself to startup the first time it runs. Turn that off from the right-click or tray menu ("Start with Windows").
 
