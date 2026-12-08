@@ -1363,7 +1363,6 @@ class Buddy:
         self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
         self.apply_outfit()
         self.parts = {k: [0.0, 0.0, 0.0, 0.0] for k in PART_W}
-        self.nodes_t = 0.0
         self.parts_live = False
         self.pvel = (0.0, 0.0)
         self.ppos = None
@@ -3170,9 +3169,7 @@ class Buddy:
         self.mspeed = 0.0
         if self.u:
             if self.u.GetAsyncKeyState(0x1B) & 0x8000:
-                if self.nodes_t > 0:
-                    self.nodes_t = 0.0
-                elif self.prank_kind:
+                if self.prank_kind:
                     self.prank_kind = None
                     self.say(self.line("prank_fix"))
                 elif self.state in ("pc_off", "pc_restart"):
@@ -3552,11 +3549,6 @@ class Buddy:
 
         hp = arm_xf[1]((0.0, -0.31, 0.0))
         self.hand = (ox + hp[0] * S, oy - hp[1] * S)
-        npos = {}
-        for name, xf, pt in (("body", body, (0.0, -0.3, 0.36)), ("star", spark, (0.0, 0.0, 0.0)), ("hand_l", arm_xf[0], (0.0, -0.31, 0.0)), ("hand_r", arm_xf[1], (0.0, -0.31, 0.0)), ("foot_l", foot_xf[0], (0.0, 0.07, 0.1)), ("foot_r", foot_xf[1], (0.0, 0.07, 0.1))):
-            q = xf(pt)
-            npos[name] = (ox + q[0] * S, oy - q[1] * S)
-        self.node_pos = npos
         tp = spark((0.0, 0.22, 0.0))
         self.top = (ox + tp[0] * S, oy - tp[1] * S)
         mq = body(mp)
@@ -4042,8 +4034,6 @@ class Buddy:
 
     def frame_ms(self):
         st = self.state
-        if self.parts_live or self.nodes_t > 0 or self.node_drag:
-            return 33
         if st in ("fetch_wait", "couch_wait", "break_wait") and not self.speech:
             return 250
         if st == "sleep" and self.kw.get("in_bed") and self.vh == 0:

@@ -502,7 +502,6 @@ LINES = {
         "Sometimes I just like to stand here and think.",
         "Okay, I'm bored. Entertain me. Just kidding. Kind of.",
         "Wanna see me dance? Right click me.",
-        "There's a toy box over there, you know. Just saying.",
         "I'm guarding the screen. Very important job.",
         "Remember to blink. I just remembered too.",
         "Ooh, I almost tripped. Nobody saw that.",
@@ -706,26 +705,6 @@ LINES = {
         "Take care of yourself.",
         "You're stronger than you think.",
         "Life is better with you in it.",
-    ],
-    "game_watch": [
-        "Ooh, nice!",
-        "Wait, how did you do that?",
-        "Go go go!",
-        "You're actually so good at this.",
-        "Behind you! Kidding. Maybe.",
-        "Oh, that was close!",
-        "Yes! Let's go!",
-        "I would have died already.",
-        "Okay, you're carrying.",
-        "Can I play next? Just kidding, I have no hands. Well, tiny hands.",
-        "This is so intense.",
-        "Get them!",
-    ],
-    "game_done": [
-        "GG! That was fun to watch.",
-        "Good game! Okay, the couch goes back.",
-        "That was awesome. Same time tomorrow?",
-        "GG. You were great.",
     ],
     "watch_start": [
         "Perfect. Popcorn's ready.",
@@ -1018,22 +997,6 @@ def get_process_path(hwnd):
         return ""
 
 
-def is_game(proc_path):
-    if not proc_path:
-        return False
-    patterns = [
-        r"steamapps\common",
-        r"robloxplayerbeta",
-        r"epicgames",
-        r"riot games",
-        r"ubisoft",
-        r"bethesda",
-        r"rockstar",
-        r"garena",
-        r"genshin",
-    ]
-    return any(p in proc_path for p in patterns)
-
 
 def is_claude_open():
     if not WIN:
@@ -1276,11 +1239,9 @@ class Buddy:
         ]
         self.m_kernel = ellipsoid(0.04, 0.035, 0.04, 5, 3, KERNEL)
         self.m_ball = ellipsoid(0.4, 0.4, 0.4, 14, 9, (200, 200, 205))
-        self.m_toy = ellipsoid(0.08, 0.08, 0.08, 6, 5, (220, 100, 100))
         rng = random.Random(7)
         self.ball_cols = [rng.randint(140, 230) for _ in self.m_ball.faces]
         self.ball_phase = [rng.uniform(0, 6.3) for _ in self.m_ball.faces]
-        self.toy_cols = [[rng.randint(100, 255), rng.randint(100, 255), rng.randint(100, 255)] for _ in range(8)]
         self.a_eyes = [anchor(-0.155, 0.08), anchor(0.155, 0.08)]
         self.a_mouth = anchor(0.0, -0.075)
         self.a_blush = [anchor(-0.285, -0.04), anchor(0.285, -0.04)]
@@ -1366,7 +1327,6 @@ class Buddy:
         self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
         self.apply_outfit()
         self.parts = {k: [0.0, 0.0, 0.0, 0.0] for k in PART_W}
-        self.nodes_t = 0.0
         self.parts_live = False
         self.pvel = (0.0, 0.0)
         self.ppos = None
@@ -1402,8 +1362,6 @@ class Buddy:
         self.video_on = False
         self.shorts_time = 0.0
         self.shorts_last = -999.0
-        self.game_since = None
-        self.game_on = False
         self.claude_seen_t = -999.0
         self.last_input_time = time.time()
         self.idle_timeout = 60.0
@@ -1469,7 +1427,7 @@ class Buddy:
         cu.add_separator()
         cu.add_command(label="Take everything off", command=self.strip_outfit)
         do = tk.Menu(m, tearoff=0)
-        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Grab a toy", "toy"), ("Bring me a note", "fetch")):
+        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Bring me a note", "fetch")):
             do.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
         pw = tk.Menu(m, tearoff=0)
         for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
@@ -1595,32 +1553,6 @@ class Buddy:
             self.note_queue = NOTES[:]
             random.shuffle(self.note_queue)
         return self.note_queue.pop()
-
-    def update_toys(self, dt):
-        new_toys = []
-        for toy in self.toys:
-            x, y, z, vx, vy, vz, col_i = toy
-            vz -= G * dt
-            x += vx * dt
-            y += vy * dt
-            z += vz * dt
-            if z < 0:
-                z = 0
-                vz *= -0.6
-                vx *= 0.95
-                vy *= 0.95
-            if 0 <= x < self.W and 0 <= y < self.H and (x > 0.1 or y < self.H * 0.9):
-                new_toys.append([x, y, z, vx, vy, vz, col_i])
-        self.toys = new_toys
-        if self.toy_target is None and len(self.toys) > 0 and self.state in FREE:
-            if random.random() < 0.08 * dt:
-                toy = self.toys[0]
-                self.toy_target = toy
-                self.set_state("toy_chase")
-        if self.toy_target and self.toy_target not in self.toys:
-            self.toy_target = None
-            if self.state == "toy_chase":
-                self.set_state("idle")
 
     def say(self, text, voice=True):
         self.speech = text
@@ -2029,16 +1961,6 @@ class Buddy:
     def couch_spot(self):
         return self.W * 0.5, self.H - 0.35 * self.S
 
-    def grab_toy(self):
-        if self.toy_box and len(self.toys) < 6:
-            x, y = self.toy_box
-            vx = random.uniform(-3, 3)
-            vy = random.uniform(1, 3)
-            self.toys.append([x, y, 0.0, vx, vy, 0.0, random.randint(0, 7)])
-            self.say(self.line("toy_out"))
-            return True
-        return False
-
     def on_couch_out(self):
         self.say(self.line("couch_get"))
         self.tx, self.ty = -1.0 * self.S, self.couch_spot()[1]
@@ -2143,7 +2065,7 @@ class Buddy:
         if self.act_t >= self.act_len:
             self.next_action()
         self.watch_time += dt
-        watching = self.video_on or self.game_on
+        watching = self.video_on
         if not watching:
             self.set_state("couch_away")
             return
@@ -2153,7 +2075,7 @@ class Buddy:
             return
         if self.t > self.next_comment:
             self.next_comment = self.t + random.uniform(90, 200)
-            line_cat = "game_watch" if self.game_on else "watch"
+            line_cat = "watch"
             self.say(self.line(line_cat), voice=False)
 
     def on_break_out(self):
@@ -2178,7 +2100,7 @@ class Buddy:
             self.set_state("break_wait")
 
     def st_break_wait(self, dt):
-        watching = self.video_on or self.game_on
+        watching = self.video_on
         if not watching:
             self.set_state("couch_away")
         elif self.st > (6.0 if self.break_kind == "bathroom" else 4.0):
@@ -2190,8 +2112,7 @@ class Buddy:
 
     def on_couch_away(self):
         self.carry_item = None
-        was_game = self.game_on
-        self.say(self.line("game_done" if was_game else "couch_done"))
+        self.say(self.line("couch_done"))
         if self.h > 0:
             self.vh = max(self.vh, 2.4)
 
@@ -2215,36 +2136,6 @@ class Buddy:
             self.break_at = 600.0
             self.say(self.line("couch_gone"))
             self.set_state("idle")
-
-    def st_toy_chase(self, dt):
-        if self.toy_target is None:
-            self.set_state("idle")
-            return
-        tx, ty, tz, _, _, _, _ = self.toy_target
-        if self.walk_to(tx, ty, 2.0, dt):
-            self.toy_kick_t = 0.0
-            self.set_state("toy_kick")
-
-    def st_toy_kick(self, dt):
-        if self.toy_target is None:
-            self.set_state("idle")
-            return
-        self.toy_kick_t += dt
-        if self.toy_kick_t < 0.5:
-            self.say(self.line("toy_kick"), voice=False)
-            tx, ty, tz, _, _, _, _ = self.toy_target
-            kx = random.choice([-1, 1])
-            ky = random.choice([-1, 1])
-            self.toy_target[3] = kx * random.uniform(2.5, 4.5)
-            self.toy_target[4] = ky * random.uniform(2.5, 4.5)
-            self.set_state("toy_bring")
-
-    def st_toy_bring(self, dt):
-        if self.toy_target is None:
-            self.set_state("idle")
-            return
-        self.say(self.line("toy_bring"), voice=False)
-        self.set_state("idle")
 
     def start_held(self):
         if self.state == "grab":
@@ -2637,11 +2528,6 @@ class Buddy:
                 self.set_state("chase", delay=0.4, poked=True)
             else:
                 self.say(self.line("no_steal"))
-                self.set_state("idle")
-        elif name == "toy":
-            if self.grab_toy():
-                pass
-            else:
                 self.set_state("idle")
         elif name in ("drink", "dance", "wave", "come", "fetch", "pc_off", "pc_sleep", "pc_restart"):
             self.set_state({"drink": "drink_go"}.get(name, name))
@@ -3048,7 +2934,6 @@ class Buddy:
             return
         fg = u.GetForegroundWindow()
         if fg and fg != self.hwnd:
-            proc_path = get_process_path(fg)
             title = self.win_text(fg)
             if "YouTube" in title and self.win_class(fg) in BROWSERS:
                 if not self.asking or self.t - self.ask_t > 8:
@@ -3063,8 +2948,6 @@ class Buddy:
                 self.yt_mode = None
         if self.yt_mode == "video" and self.yt_hwnd and clean_title(self.win_text(self.yt_hwnd)) == self.video_title:
             self.yt_seen = self.t
-        if self.game_since is not None and self.t - self.game_since > 20:
-            self.game_since = None
 
     def on_url(self, url):
         self.asking = False
@@ -3114,14 +2997,7 @@ class Buddy:
         else:
             self.video_since = None
         self.video_on = video_now and self.t - self.video_since > 6
-        game_now = self.game_since is not None and self.t - self.game_since < 20
-        if game_now:
-            if self.game_on is False:
-                self.game_on = True
-                self.say(self.line("game_get"))
-        else:
-            self.game_on = False
-        watching = self.video_on or self.game_on
+        watching = self.video_on
         if self.state in FREE:
             if shorts_now and self.shorts_time > 300:
                 self.end_activity()
@@ -3154,9 +3030,7 @@ class Buddy:
         self.mspeed = 0.0
         if self.u:
             if self.u.GetAsyncKeyState(0x1B) & 0x8000:
-                if self.nodes_t > 0:
-                    self.nodes_t = 0.0
-                elif self.state in ("pc_off", "pc_restart"):
+                if self.state in ("pc_off", "pc_restart"):
                     self.on_cancel()
                 else:
                     self.esc += dt
@@ -3543,11 +3417,6 @@ class Buddy:
 
         hp = arm_xf[1]((0.0, -0.31, 0.0))
         self.hand = (ox + hp[0] * S, oy - hp[1] * S)
-        npos = {}
-        for name, xf, pt in (("body", body, (0.0, -0.3, 0.36)), ("star", spark, (0.0, 0.0, 0.0)), ("hand_l", arm_xf[0], (0.0, -0.31, 0.0)), ("hand_r", arm_xf[1], (0.0, -0.31, 0.0)), ("foot_l", foot_xf[0], (0.0, 0.07, 0.1)), ("foot_r", foot_xf[1], (0.0, 0.07, 0.1))):
-            q = xf(pt)
-            npos[name] = (ox + q[0] * S, oy - q[1] * S)
-        self.node_pos = npos
         tp = spark((0.0, 0.22, 0.0))
         self.top = (ox + tp[0] * S, oy - tp[1] * S)
         mq = body(mp)
@@ -3775,8 +3644,6 @@ class Buddy:
         self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, OUT, max(4, int(7 * sc))))
         self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill #9aa0aa -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, max(2, int(3.5 * sc))))
         self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #f4efe6 -outline %s -width %d -tags switch" % (self.cvw, cx - 0.085 * S, cy - 0.11 * S, cx + 0.085 * S, cy + 0.11 * S, OUT, max(2, int(2 * sc))))
-        self.toy_box = (bx - 1.4 * S, by + 0.35 * S)
-        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #a0601f -outline %s -width %d -tags bed" % (self.cvw, self.toy_box[0] - 0.18 * S, self.toy_box[1] - 0.15 * S, self.toy_box[0] + 0.18 * S, self.toy_box[1] + 0.15 * S, OUT, max(2, int(2 * sc))))
         self.flush()
 
     def render(self):
@@ -3817,11 +3684,6 @@ class Buddy:
             self.draw_units([([(self.m_cup, xf, 0), (self.m_straw, xf, 1)], 0.0, False)], f[0], f[1], "fx")
         for sx, sy in self.stars:
             self.draw_star(sx, sy)
-        for toy in self.toys:
-            x, y, z, _, _, _, col_i = toy
-            r = 6.0 * self.sc
-            col = self.toy_cols[col_i % len(self.toy_cols)]
-            self.boval(x - r, y - r - 3 * z * self.sc, x + r, y + r - 3 * z * self.sc, hexc(col), OUT, "fx")
         for z in self.zs:
             s = (9 + z[2] * 7) * self.sc * min(1.0, (2.6 - z[2]) / 0.45)
             pts = [c for u, v in Z_SHAPE for c in (z[0] + u * s, z[1] + v * s)]
@@ -3830,18 +3692,6 @@ class Buddy:
             self.draw_disco()
         if (self.state == "pc_off" and not self.kw.get("fired")) or (self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug")):
             self.draw_cancel("Cancel shutdown" if self.state == "pc_off" else "Cancel restart")
-        if self.prank_kind == "cursor":
-            mx, my = self.root.winfo_pointerxy()
-            mx, my = mx - self.root.winfo_x(), my - self.root.winfo_y()
-            r = 40.0 * self.sc
-            self.boval(mx - r, my - r, mx + r, my + r, "", "#ff6b6b", "fx", "-width %d" % max(2, int(3 * self.sc)))
-        elif self.prank_kind == "screen":
-            mid_x, mid_y = self.W / 2, self.H / 2
-            r = 80.0 * self.sc
-            for i in range(3):
-                r_i = r * (1 - 0.2 * i)
-                col = ["#ff6b6b", "#ffd93d", "#6bcf7f"][i]
-                self.boval(mid_x - r_i, mid_y - r_i, mid_x + r_i, mid_y + r_i, "", col, "fx", "-width %d" % max(1, int(2 * self.sc)))
         self.flush()
         self.draw_bubble()
 
@@ -4033,8 +3883,6 @@ class Buddy:
 
     def frame_ms(self):
         st = self.state
-        if self.parts_live or self.nodes_t > 0 or self.node_drag:
-            return 33
         if st in ("fetch_wait", "couch_wait", "break_wait") and not self.speech:
             return 250
         if st == "sleep" and self.kw.get("in_bed") and self.vh == 0:
