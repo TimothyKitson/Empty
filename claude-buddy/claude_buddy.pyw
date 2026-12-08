@@ -1353,7 +1353,7 @@ class Buddy:
         self.step_n = 0
         self.mouth_px = (0.0, 0.0)
         self.autostart = self.store.get("autostart", True)
-        self.avatar = "claude"
+        self.avatar = self.store.get("avatar", "claude")
         self.voice = self.store.get("voice", "claude")
         self.outfit = dict(OUTFIT0)
         self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
@@ -2438,9 +2438,11 @@ class Buddy:
         self.note_drag = None
         if n is self.carry:
             self.carry = None
+        for _ in range(8):
+            self.puffs.append([n.x + random.uniform(-12, 12) * self.sc, n.y + random.uniform(-12, 12) * self.sc, 0.0])
         n.destroy()
         self.notes.remove(n)
-        if random.random() < 0.4 and self.state in FREE:
+        if random.random() < 0.5 and self.state in FREE:
             self.say(self.line("note_gone"))
 
     def on_menu(self, e):

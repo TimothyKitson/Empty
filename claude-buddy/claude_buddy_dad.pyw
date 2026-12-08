@@ -689,6 +689,20 @@ LINES = {
         "Wake up! I'm here to help.",
         "No breaks allowed. Get it done!",
     ],
+    "note": [
+        "Your kids will be home at 3:30.",
+        "Your son loves you.",
+        "You're doing great.",
+        "Don't forget to take a break.",
+        "You've got this!",
+        "Your family is proud of you.",
+        "Keep up the good work.",
+        "You're making a difference.",
+        "Your daughter thinks you're awesome.",
+        "Take care of yourself.",
+        "You're stronger than you think.",
+        "Life is better with you in it.",
+    ],
     "game_watch": [
         "Ooh, nice!",
         "Wait, how did you do that?",
@@ -2427,9 +2441,11 @@ class Buddy:
         self.note_drag = None
         if n is self.carry:
             self.carry = None
+        for _ in range(8):
+            self.puffs.append([n.x + random.uniform(-12, 12) * self.sc, n.y + random.uniform(-12, 12) * self.sc, 0.0])
         n.destroy()
         self.notes.remove(n)
-        if random.random() < 0.4 and self.state in FREE:
+        if random.random() < 0.5 and self.state in FREE:
             self.say(self.line("note_gone"))
 
     def on_menu(self, e):
