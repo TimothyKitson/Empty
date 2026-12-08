@@ -32,7 +32,7 @@ for text in [t for lines in LINES.values() for t in lines]:
         manifest[text] = fname
         continue
     if not VOICE_GEN_AVAILABLE:
-        print(f"⊘ {text[:30]}: voice generation unavailable")
+        print(f"-- {text[:30]}: voice generation unavailable")
         continue
     try:
         samples, sr = generate(text, voice="af_heart", speed=1.0)
