@@ -1024,6 +1024,27 @@ def is_game(proc_path):
     return any(p in proc_path for p in patterns)
 
 
+def is_claude_open():
+    if not WIN:
+        return False
+    try:
+        u = ctypes.windll.user32
+        fg = u.GetForegroundWindow()
+        if not fg:
+            return False
+        title_buf = ctypes.create_unicode_buffer(256)
+        u.GetWindowTextW(fg, title_buf, 256)
+        title = title_buf.value.lower()
+        if "claude" in title:
+            return True
+        proc_path = get_process_path(fg)
+        if "claude" in proc_path:
+            return True
+        return False
+    except Exception:
+        return False
+
+
 def tray_image(size=64):
     try:
         from PIL import Image, ImageDraw
@@ -1372,6 +1393,7 @@ class Buddy:
         self.shorts_last = -999.0
         self.game_since = None
         self.game_on = False
+        self.claude_seen_t = -999.0
         self.asking = False
         self.ask_t = 0.0
         self.ask_hwnd = None
@@ -3029,6 +3051,13 @@ class Buddy:
             if self.poll_t <= 0:
                 self.poll_t = 3.0
                 self.poll_screen()
+            if self.avatar == "claude":
+                if is_claude_open():
+                    self.claude_seen_t = self.t
+                elif self.t - self.claude_seen_t < 10:
+                    if self.state in FREE and self.may_chat():
+                        self.say(self.line("claude_seen"))
+                        self.claude_seen_t = self.t - 10
         shorts_now = self.yt_mode == "shorts" and self.t - self.yt_seen < 5
         if shorts_now:
             self.shorts_time += dt
