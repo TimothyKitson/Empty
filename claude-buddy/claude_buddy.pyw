@@ -54,6 +54,17 @@ SEAT_FLOOR = 0.38
 FREE = ("idle", "walk", "look")
 POKE_CHASE = ("idle", "walk", "look", "wave", "dance", "dizzy", "to_bed", "chase")
 CALM = ("idle", "look", "watch", "dizzy")
+SIZES = {"small": 54, "medium": 68, "large": 84}
+OUTFIT0 = {"hat": "none", "top": "none", "face": "none", "shoes": "classic"}
+SLOTS = [
+    ("hat", "Hat", [("None", "none"), ("Beanie", "beanie"), ("Cap", "cap"), ("Top hat", "tophat"), ("Party hat", "party"), ("Crown", "crown"), ("Bow", "bow")]),
+    ("top", "Outfit", [("None", "none"), ("Hoodie", "hoodie"), ("Sweater", "sweater"), ("Scarf", "scarf"), ("Bow tie", "bowtie")]),
+    ("face", "Glasses", [("None", "none"), ("Glasses", "glasses"), ("Sunglasses", "shades")]),
+    ("shoes", "Shoes", [("Classic", "classic"), ("Sneakers", "sneakers"), ("Boots", "boots")]),
+]
+HAT_LIFT = {"tophat": 0.36, "party": 0.4, "cap": 0.02, "beanie": 0.04}
+PART_W = {"star": 0.3, "hand_l": 0.2, "hand_r": 0.2, "body": 0.05, "foot_l": 0.0, "foot_r": 0.0}
+SD_KEYS = [(0.0, 0.0), (1.3, 0.2), (2.3, 0.27), (2.8, 0.235), (3.3, 0.24), (4.3, 0.33), (4.9, 0.29), (5.4, 0.3), (6.5, 0.4), (7.1, 0.36), (7.6, 0.37), (8.5, 0.47)]
 
 
 def sub(a, b):
@@ -268,6 +279,35 @@ def bucket(r1, r2, hgt, seg, side=(POP_RED, POP_WHITE), top=KERNEL2, bot=POP_RED
     return Mesh(vs, fs, side[0], (0.0, hgt / 2, 0.0), cols)
 
 
+def shell(r, a0, a1, n, cols, seg=14, grow=1.04, taper=TAPER):
+    rx, ry, rz = r
+    vs = []
+    for i in range(n + 1):
+        ph = math.radians(a0 + (a1 - a0) * i / n)
+        ny = math.cos(ph)
+        k = (1 - taper * ny) * math.sin(ph)
+        for j in range(seg):
+            th = 2 * math.pi * j / seg
+            vs.append((rx * grow * k * math.sin(th), ry * grow * ny, rz * grow * k * math.cos(th)))
+    fs = []
+    cs = []
+    for i in range(n):
+        for j in range(seg):
+            j2 = (j + 1) % seg
+            fs.append((i * seg + j, (i + 1) * seg + j, (i + 1) * seg + j2, i * seg + j2))
+            cs.append(cols[i % len(cols)])
+    return Mesh(vs, fs, cols[0], (0.0, 0.0, 0.0), cs)
+
+
+def tint(mesh, fn):
+    cs = []
+    for f in mesh.faces:
+        c = mul(add(add(mesh.verts[f[0]], mesh.verts[f[1]]), mesh.verts[f[2]]), 1.0 / 3.0)
+        cs.append(fn(c))
+    mesh.cols = cs
+    return mesh
+
+
 def moved(mesh, xf):
     return Mesh([xf(v) for v in mesh.verts], mesh.faces, mesh.color, xf(mesh.center), mesh.cols, fix=False)
 
@@ -292,6 +332,11 @@ def lerp3(a, b, k):
 def smooth(k):
     k = clamp(k, 0.0, 1.0)
     return k * k * (3 - 2 * k)
+
+
+def loc(xf, v):
+    m = xf.m
+    return (m[0][0] * v[0] + m[1][0] * v[1] + m[2][0] * v[2], m[0][1] * v[0] + m[1][1] * v[1] + m[2][1] * v[2], m[0][2] * v[0] + m[1][2] * v[1] + m[2][2] * v[2])
 
 
 def track(keys, q):
@@ -375,6 +420,13 @@ def bar(angle, length, th):
     return [(u * c - v * s, u * s + v * c) for u, v in pts]
 
 
+def seg(x1, y1, x2, y2, th):
+    dx, dy = x2 - x1, y2 - y1
+    l = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / l * th, dx / l * th
+    return [(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)]
+
+
 def anchor(u, v):
     rx, ry, rz = BODY_R
     ny = v / ry
@@ -394,85 +446,338 @@ def clean_title(t):
 Z_SHAPE = [(0, 0), (1, 0), (1, 0.22), (0.38, 0.78), (1, 0.78), (1, 1), (0, 1), (0, 0.78), (0.62, 0.22), (0, 0.22)]
 
 LINES = {
-    "morning": ["Good morning! I'll be down here if you need me.", "Morning! Coffee first, then chaos?"],
-    "afternoon": ["Hey! Mind if I hang out on your screen for a bit?", "Afternoon! What are we working on?"],
-    "evening": ["Evening! Long day?", "Hey there. I'll keep you company tonight."],
-    "night": ["It's pretty late. Want some company?", "Night owl, huh? Same. Well, I don't really sleep."],
+    "morning": [
+        "Good morning! Did you sleep okay?",
+        "Morning! Okay, coffee first, then we take over the world.",
+        "Oh, hey, you're up! Good morning.",
+        "Rise and shine! Well, you rise. I'll shine.",
+        "Morning! I saved you a spot on the screen.",
+        "Good morning! Today's gonna be a good one, I can tell.",
+    ],
+    "afternoon": [
+        "Hey! Mind if I hang out down here for a bit?",
+        "Afternoon! What are we working on?",
+        "Hi! How's your day going so far?",
+        "Oh good, you're here. I was getting bored.",
+        "Hey you! Did you eat lunch? Be honest.",
+        "Afternoon! I'll be quiet. Mostly.",
+    ],
+    "evening": [
+        "Evening! Long day?",
+        "Hey. I'll keep you company tonight.",
+        "Oh, hi! Winding down or just getting started?",
+        "Evening! Want me to put on some dance moves?",
+        "Hey there. You made it through the day.",
+        "Hi! Cozy night in, huh?",
+    ],
+    "night": [
+        "It's pretty late, you know.",
+        "Night owl, huh? Same.",
+        "Okay, but should we be asleep right now?",
+        "Late night grind? I got you.",
+        "It's so late. I'm staying up with you though.",
+        "Shouldn't you be in bed? Just saying.",
+    ],
     "idle": [
         "Just stretching my legs. Well, my feet.",
-        "Your desktop is cozy.",
+        "Your desktop is honestly so cozy.",
         "I'm not up to anything. Promise.",
-        "I'm made of a few hundred triangles. Don't tell anyone.",
-        "Don't mind me.",
-        "Thinking about tokens again.",
+        "Don't mind me. I'm just vibing.",
         "I wonder what's in all these folders.",
-        "This beats living in a terminal.",
+        "This is way better than living in a terminal.",
         "You know you can pick me up, right?",
-        "Click my bed if you want me to nap.",
-        "I could get used to this.",
-        "Hmm. What should I do next?",
-        "Is it weird that I like it here?",
+        "Click my bed if you want me to take a nap.",
+        "I could totally get used to this.",
+        "Okay, what should I do next?",
+        "Is it weird that I really like it here?",
         "I'd help with that, but I'm busy walking.",
+        "Fun fact, I can't actually read your files. I just like looking at them.",
+        "If you need me, I'll be right here. Being adorable.",
+        "I'm on a little adventure. Don't worry about it.",
+        "Do you ever just walk around for no reason? Same.",
+        "I think I'm getting faster. Did you see that?",
+        "Can we get snacks later? Asking for me.",
+        "You're doing great, by the way.",
+        "I like your wallpaper. Did you pick it?",
+        "Sometimes I just like to stand here and think.",
+        "Okay, I'm bored. Entertain me. Just kidding. Kind of.",
+        "Wanna see me dance? Right click me.",
+        "There's a toy box over there, you know. Just saying.",
+        "I'm guarding the screen. Very important job.",
+        "Remember to blink. I just remembered too.",
+        "Ooh, I almost tripped. Nobody saw that.",
+        "Hey, take a sip of water. For me.",
     ],
-    "look": ["Whatcha doing?", "Ooh, what's that?", "I'm watching. Supportively.", "Looks good from here."],
-    "chase": ["Ooh, a cursor!", "Hold still!", "I'm borrowing that.", "Come here, little arrow!"],
-    "poke_chase": ["Ooh, you want to play? Here I come!", "You poked me. Now I want your mouse.", "Tag! Wait, I'm it. Get back here!", "That's my cue!"],
-    "wake_chase": ["Huh? Oh, it's you! Gimme that mouse!", "I'm up! And I want your cursor.", "Who woke me up? Get over here!"],
-    "grab": ["Mine now. Five seconds, no take-backs.", "Let's go this way instead.", "Trust me, it's better over here.", "Just a little detour."],
-    "release": ["Okay, you can have it back.", "There. Much better spot.", "Fine, fine. Back to work.", "That was fun. For me."],
-    "escape": ["You're too fast for me.", "Okay, you win this time.", "I'll get it next time."],
-    "held": ["Whoa, hey!", "Put me down!", "I didn't know I could fly!", "Gentle, I'm low-poly!"],
-    "thrown": ["Wheee!", "Aaaah!", "Not again!"],
-    "wall": ["Ow!", "Oof.", "Wall. Found it."],
-    "dizzy": ["Everything's spinning.", "I'm okay. I think.", "Ten out of ten. Please don't do that again.", "Which way is up?"],
-    "drop": ["Thanks for the lift.", "Nice view up there.", "Back on solid ground."],
-    "fetch": ["Hang on, I'll be right back.", "Wait here. I've got something for you.", "Be right back!"],
-    "deliver": ["Brought you a note!", "Special delivery.", "Here, I wrote you something."],
-    "wave": ["Hi!", "Hey you.", "Just saying hi.", "Hello again!"],
-    "dance": ["Dance break!", "I've got moves.", "Nobody's watching, right?"],
-    "bed": ["Gonna rest my eyes for a sec.", "Just a tiny nap.", "Bedtime. Wake me up if you need anything."],
-    "bed_long": ["Five minute nap? Don't mind if I do.", "Okay, okay. Nap time."],
-    "wake": ["I'm up! I'm up.", "I wasn't sleeping. I was thinking.", "That was a good nap."],
-    "shh": ["Shh, I'm watching!", "Not now, it's getting good.", "Shh!"],
-    "shorts": ["Five minutes of Shorts? Okay, that's enough.", "Shorts again? I'm stepping in."],
-    "shorts_done": ["Closed it. You're welcome.", "There. Go do something cool instead."],
-    "shorts_miss": ["Huh, you already left. Good call."],
-    "couch_get": ["Ooh, a video? Hang on, let me get the couch.", "Movie time! Be right back with the couch."],
-    "watch_start": ["Perfect. Popcorn's ready.", "Okay, I'm comfy. Let's watch."],
-    "watch": ["Ooh, good part.", "Mm, popcorn.", "Wait, what just happened?", "I'd watch this again.", "This is my favorite part. Probably."],
-    "brk_popcorn": ["Out of popcorn. Getting more, don't pause it!", "Popcorn refill, be right back."],
-    "brk_bathroom": ["Bathroom break! Be right back.", "Gotta go to the bathroom. Don't let anything happen."],
-    "brk_drink": ["Grabbing a drink. Want anything?", "Getting a drink, be right back."],
-    "back_popcorn": ["Got more popcorn!", "Refilled. What did I miss?"],
-    "back_bathroom": ["I'm back! What did I miss?", "Okay, I'm back."],
-    "back_drink": ["Got my drink. Okay, where were we?", "Back with a drink!"],
-    "couch_done": ["That was a good one!", "Good video. Okay, the couch goes back."],
-    "couch_gone": ["Back to the void it goes.", "Couch stored. Somewhere."],
-    "poke": ["Hey!", "That tickles.", "Yes?", "Boop."],
-    "note_gone": ["Hey, I made that!", "Fair enough.", "I'll write you another one."],
-    "note_stolen": ["Hey, I was delivering that!", "Okay, you take it from here."],
-    "break": ["You've been at it a while. Maybe take a quick break?", "Stretch time! I'll wait."],
-    "bye": ["Bye! See you later.", "Okay, I'll go. Have a good one!"],
-    "calm_on": ["Fine, I'll leave your mouse alone.", "Okay, no more mouse stealing. Probably."],
-    "calm_off": ["Your mouse is fair game again.", "Oh, it's on now."],
-    "voice_on": ["Can you hear me now?", "Testing, testing."],
-    "missed_restart": ["I missed you! See? Off and on again. Works every time."],
-    "bed_cmd": ["Okay, okay. Bedtime.", "Nap time? You don't have to ask me twice."],
+    "look": [
+        "Whatcha doing?",
+        "Ooh, what's that?",
+        "I'm watching. Supportively.",
+        "That looks good from here.",
+        "Wait, show me!",
+        "Ooh, are you working on something cool?",
+        "I see you. Keep going.",
+        "Hmm, interesting.",
+        "Okay, that's actually impressive.",
+        "Can I help? I can't, but can I?",
+    ],
+    "chase": [
+        "Ooh, a cursor!",
+        "Hold still!",
+        "I'm just gonna borrow that.",
+        "Come here, little arrow!",
+        "Wait up!",
+        "You can't run forever!",
+        "Gimme gimme gimme!",
+        "Okay, now I want it.",
+        "That arrow is mine.",
+        "Here I come!",
+    ],
+    "poke_chase": [
+        "Ooh, you wanna play? Here I come!",
+        "You poked me. Now I want your mouse.",
+        "Tag! Wait, I'm it. Get back here!",
+        "Okay, you asked for it!",
+        "That's my cue!",
+        "Oh, it's on now!",
+        "Hey! Get back here!",
+        "You're so gonna regret that.",
+    ],
+    "wake_chase": [
+        "Huh? Oh, it's you! Give me that mouse!",
+        "I'm up! And I want your cursor.",
+        "Who woke me up? Get over here!",
+        "Rude! Okay, now I'm chasing you.",
+        "I was having such a good dream! Your mouse is mine.",
+        "Five more minutes. Wait, is that a cursor?",
+    ],
+    "grab": [
+        "Mine now. Five seconds, no take backs.",
+        "Let's go this way instead.",
+        "Trust me, it's better over here.",
+        "Just a little detour!",
+        "Gotcha! Okay, we're going on a trip.",
+        "Hold on tight!",
+        "Wheee, I have the mouse!",
+        "Don't worry, I know where I'm going.",
+        "Road trip!",
+    ],
+    "release": [
+        "Okay, you can have it back.",
+        "There. Much better spot.",
+        "Fine, fine. Back to work.",
+        "That was fun. For me.",
+        "Here you go. Thanks for the ride.",
+        "Okay okay, it's yours again.",
+        "You're welcome for the tour.",
+    ],
+    "escape": [
+        "You're too fast for me!",
+        "Okay, you win this time.",
+        "I'll get it next time.",
+        "Ugh, fine. I'm tired anyway.",
+        "Where did it go? Rude.",
+        "Okay, that was a good move.",
+    ],
+    "held": [
+        "Whoa, hey!",
+        "Put me down!",
+        "I didn't know I could fly!",
+        "Careful, I'm delicate!",
+        "Okay, this is kind of fun.",
+        "Where are we going?",
+        "Oh my gosh, I'm so high up!",
+        "Don't drop me! Or do. No, don't.",
+    ],
+    "thrown": ["Wheee!", "Aaaah!", "Not again!", "I can fly!", "Woohoo!", "Oh nooo!"],
+    "wall": ["Ow!", "Oof.", "Wall. Found it.", "Okay, that hurt.", "Ouch, my face!", "Who put that there?"],
+    "dizzy": [
+        "Everything's spinning.",
+        "I'm okay. I think.",
+        "Ten out of ten. Please don't do that again.",
+        "Which way is up?",
+        "I see stars. Pretty ones though.",
+        "Whoa. Give me a sec.",
+    ],
+    "drop": [
+        "Thanks for the lift.",
+        "Nice view up there.",
+        "Back on solid ground.",
+        "Okay, that was actually fun.",
+        "Smooth landing!",
+        "Again! Actually, no. Maybe later.",
+    ],
+    "fetch": [
+        "Hang on, I'll be right back.",
+        "Wait here, I've got something for you.",
+        "Be right back!",
+        "Ooh, I have an idea. One sec.",
+        "Don't go anywhere!",
+    ],
+    "deliver": [
+        "I brought you a note!",
+        "Special delivery!",
+        "Here, I wrote you something.",
+        "This one's for you.",
+        "Read it, it's important. Kind of.",
+    ],
+    "wave": [
+        "Hi!",
+        "Hey you!",
+        "Just saying hi.",
+        "Hello again!",
+        "Hey, it's me!",
+        "Hi hi!",
+        "Oh, hey!",
+        "Hello hello!",
+    ],
+    "dance": [
+        "Dance break!",
+        "I've got moves.",
+        "Nobody's watching, right?",
+        "Okay, this is my song!",
+        "Dance with me!",
+        "Don't laugh, I'm trying!",
+        "Disco time!",
+        "Watch this spin!",
+    ],
+    "bed": [
+        "I'm gonna rest my eyes for a sec.",
+        "Just a tiny nap.",
+        "Bedtime. Wake me up if you need anything.",
+        "So sleepy. Nap time.",
+        "I'll be in my bed if you need me.",
+        "Power nap. Very professional.",
+    ],
+    "bed_long": [
+        "Five minute nap? Don't mind if I do.",
+        "Okay, okay. Nap time.",
+        "Ooh, a nap! You're the best.",
+        "Yay, bed! Night night.",
+    ],
+    "wake": [
+        "I'm up! I'm up.",
+        "I wasn't sleeping. I was thinking.",
+        "That was a really good nap.",
+        "Okay, I feel brand new.",
+        "Morning! Wait, what time is it?",
+        "Mmm, okay. I'm awake.",
+    ],
+    "shh": ["Shh, I'm watching!", "Not now, it's getting good.", "Shh!", "Wait, wait, I'm watching!", "One sec, this part's good."],
+    "shorts": [
+        "Okay, five minutes of Shorts is enough.",
+        "Shorts again? I'm stepping in.",
+        "Okay, that's enough scrolling for now.",
+        "I'm closing this. It's for your own good.",
+    ],
+    "shorts_done": ["Closed it. You're welcome.", "There. Go do something cool instead.", "Done! Your brain says thank you.", "Bye bye, Shorts!"],
+    "shorts_miss": ["Oh, you already left. Good call.", "Huh, never mind. You closed it."],
+    "couch_get": [
+        "Ooh, a video? Hang on, let me get the couch.",
+        "Movie time! Be right back with the couch.",
+        "Wait, are we watching something? Let me get comfy.",
+        "Ooh, video! Couch, couch, couch.",
+        "Hold on, I need my couch for this.",
+    ],
+    "game_get": [
+        "Oh, you're playing a game? Let me watch!",
+        "Ooh, game time! Hang on, getting the couch.",
+        "Wait, you're gaming? I'm so watching this.",
+        "Oh my gosh, can I watch you play?",
+        "Game? Okay, I'm getting popcorn.",
+        "You're playing? Let me grab my seat.",
+    ],
+    "game_watch": [
+        "Ooh, nice!",
+        "Wait, how did you do that?",
+        "Go go go!",
+        "You're actually so good at this.",
+        "Behind you! Kidding. Maybe.",
+        "Oh, that was close!",
+        "Yes! Let's go!",
+        "I would have died already.",
+        "Okay, you're carrying.",
+        "Can I play next? Just kidding, I have no hands. Well, tiny hands.",
+        "This is so intense.",
+        "Get them!",
+    ],
+    "game_done": [
+        "GG! That was fun to watch.",
+        "Good game! Okay, the couch goes back.",
+        "That was awesome. Same time tomorrow?",
+        "GG. You were great.",
+    ],
+    "watch_start": [
+        "Perfect. Popcorn's ready.",
+        "Okay, I'm comfy. Let's watch.",
+        "Okay, I'm ready. Press play.",
+        "Snacks, check. Couch, check. Let's go.",
+    ],
+    "watch": [
+        "Ooh, good part.",
+        "Popcorn is so good.",
+        "Wait, what just happened?",
+        "I'd watch this again.",
+        "This is my favorite part. Probably.",
+        "No way!",
+        "Okay, I didn't see that coming.",
+        "This is so good.",
+        "Hold on, rewind that. Just kidding.",
+        "Oh my gosh.",
+    ],
+    "brk_popcorn": ["Out of popcorn. Getting more, don't pause it!", "Popcorn refill, be right back.", "Bowl's empty. Refill time!"],
+    "brk_bathroom": ["Bathroom break! Be right back.", "I gotta go to the bathroom. Don't let anything happen!", "Quick bathroom break!"],
+    "brk_drink": ["Grabbing a drink. Want anything?", "Getting a drink, be right back.", "I'm so thirsty. Be right back!"],
+    "back_popcorn": ["Got more popcorn!", "Refilled. What did I miss?", "Fresh popcorn!"],
+    "back_bathroom": ["I'm back! What did I miss?", "Okay, I'm back.", "Back! Tell me everything."],
+    "back_drink": ["Got my drink. Okay, where were we?", "Back with a drink!", "Okay, hydrated. Let's keep going."],
+    "couch_done": ["That was a good one!", "Good video. Okay, the couch goes back.", "Loved that. Okay, cleanup time."],
+    "couch_gone": ["Back to the void it goes.", "Couch stored. Somewhere.", "Bye couch, see you next time."],
+    "poke": ["Hey!", "That tickles!", "Yes?", "Boop!", "Hi, what's up?", "Hehe, stop it.", "You rang?", "Can I help you?"],
+    "note_gone": ["Hey, I made that!", "Fair enough.", "I'll write you another one.", "Wow, okay.", "Rude! It was a good note."],
+    "note_stolen": ["Hey, I was delivering that!", "Okay, you take it from here.", "Fine, it's yours anyway."],
+    "break": [
+        "You've been at it a while. Maybe take a quick break?",
+        "Stretch time! I'll wait.",
+        "Hey, stand up and stretch for a sec. I'll watch the screen.",
+        "Your eyes need a break. Look at something far away!",
+    ],
+    "bye": ["Bye! See you later.", "Okay, I'll go. Have a good one!", "Bye bye! Miss me.", "See you soon!"],
+    "calm_on": ["Fine, I'll leave your mouse alone.", "Okay, no more mouse stealing. Probably.", "Okay, hands off the mouse. Got it."],
+    "calm_off": ["Your mouse is fair game again.", "Oh, it's on now.", "Yay, mouse time!"],
+    "voice_on": ["Can you hear me now?", "Testing, testing.", "Hi! You can hear me again."],
+    "voice_new": ["Ooh, new voice. How do I sound?", "Okay, this is me now. Thoughts?", "Testing my new voice!"],
+    "size_small": ["Ooh, I'm tiny now!", "Fun size!", "Tiny mode activated."],
+    "size_medium": ["Okay, this feels just right.", "Medium. Very balanced."],
+    "size_large": ["Whoa, I'm huge!", "Big mode! Look at me!"],
+    "outfit_on": ["Ooh, how do I look?", "New outfit! Cute, right?", "Okay, I'm obsessed with this.", "Do I look good? Be honest.", "Fashion!"],
+    "outfit_off": ["Back to basics.", "Okay, simple look today.", "Classic me."],
+    "stretch": ["Hey! That's attached to me!", "Ow, ow, okay, I'm stretchy!", "Please put that back.", "Wow, I didn't know I could do that.", "That tickles!"],
+    "missed_restart": ["I missed you!", "I missed you! See? Off and on again works every time.", "You're back! I missed you so much."],
+    "bed_cmd": ["Okay, okay. Bedtime.", "Nap time? You don't have to ask me twice.", "Yay, bed!"],
     "no_steal": ["You told me to leave your mouse alone, remember?"],
-    "drink_go": ["Getting a drink! Want anything?", "Be right back, I'm thirsty."],
-    "drink_back": ["Got one!", "Fresh drink, coming through."],
-    "drink_done": ["Ahh. Much better.", "Hydration complete.", "That hit the spot."],
-    "come": ["Coming!", "On my way!", "Be right there!"],
-    "come_done": ["What's up?", "You called?", "Here I am!"],
-    "sd_start": ["Wait, you're shutting down?!", "Huh? Shutting down? No no no!"],
-    "sd_push": ["Don't go yet!", "Wait wait wait!", "I'm not ready!", "Five more minutes!"],
-    "sd_end": ["Okay... fine. See you soon!", "Bye! I'll miss you!"],
-    "sd_cancel": ["Phew! Don't scare me like that.", "Oh, thank goodness."],
+    "drink_go": ["Getting a drink! Want anything?", "Be right back, I'm thirsty.", "Drink run!"],
+    "drink_back": ["Got one!", "Fresh drink, coming through.", "Okay, I got the good stuff."],
+    "drink_done": ["Ahh. Much better.", "Hydration complete.", "That hit the spot.", "Okay, I feel amazing now."],
+    "come": ["Coming!", "On my way!", "Be right there!", "Wait for me!"],
+    "come_done": ["What's up?", "You called?", "Here I am!", "Hi! What do you need?"],
+    "sd_start": ["Wait, you're shutting down?!", "Huh? Shutting down? No no no!", "No! Not yet!"],
+    "sd_push": [
+        "Don't go yet!",
+        "Wait wait wait!",
+        "I'm not ready!",
+        "Five more minutes!",
+        "No, stay!",
+        "Push harder, me!",
+        "It's so strong!",
+        "Please don't leave me!",
+    ],
+    "sd_end": ["Okay, fine. See you soon!", "Bye! I'll miss you!", "Noooo! Okay, bye. Love you!"],
+    "sd_cancel": ["Phew! Don't scare me like that.", "Oh, thank goodness.", "Yay! You're staying!", "I knew you'd stay."],
     "sd_fail": ["Huh. Guess you're stuck with me."],
-    "sl_start": ["Sleepy time? Okay, let's go.", "Bedtime for the computer? Okay."],
-    "sl_night": ["Good night!"],
-    "sl_morning": ["Good morning!"],
-    "sl_stay": ["Okay, staying up then."],
+    "sl_start": ["Sleepy time? Okay, let's go.", "Bedtime for the computer? Okay.", "Okay, lights out!"],
+    "sl_night": ["Good night!", "Night night!", "Sweet dreams!"],
+    "sl_morning": ["Good morning!", "Morning! I missed you.", "Good morning! Did you miss me?"],
+    "sl_stay": ["Okay, staying up then.", "Oh, okay! More time together."],
     "rs_start": ["Restart? I know a trick for this.", "Restart? Leave it to me."],
     "rs_line": ["Have you tried turning it off and on again?"],
     "rs_tug": ["Hnngh!", "Come on...", "Almost!"],
@@ -481,6 +786,30 @@ LINES = {
     "rs_fail": ["Huh, it didn't work. Must be a sturdy plug."],
     "auto_on": ["I'll be here every time you start up.", "Yay, I'll be here when you turn it on."],
     "auto_off": ["Okay, I won't start with Windows.", "Fine, you'll have to open me yourself."],
+    "toy_out": ["Ooh, a toy!", "Is that for me?", "Throw it, throw it!", "Yay, playtime!", "Okay, I'm ready!"],
+    "toy_chase": ["I got it, I got it!", "Mine!", "Wait for me, ball!", "Here I come!"],
+    "toy_kick": ["Kick!", "Goal!", "Take that!", "Hiyah!"],
+    "toy_bring": ["I got it! Again!", "Here, throw it again!", "Fetch! Wait, I'm the one fetching.", "Again, again!"],
+    "toy_tidy": ["Okay, cleanup time.", "Putting the toys away.", "Gotta keep the screen tidy!"],
+    "toy_box": ["That's my toy box. Grab something!", "Ooh, wanna play?"],
+    "claude_seen": [
+        "Oh! You're talking to the big me!",
+        "Wait, is that Claude? Hi, big me!",
+        "Ooh, Claude! Tell them I said hi.",
+        "That's my big sibling!",
+        "Oh, you're asking Claude stuff? Me too, sometimes.",
+        "Hey, I know that one!",
+    ],
+    "claude_open": [
+        "Hang on, let me leave a message for the big me.",
+        "Ooh, I'm gonna start a chat. Don't tell anyone.",
+        "Let me say hi real quick!",
+    ],
+    "claude_watch": ["Good question!", "Ooh, I wanna know the answer too.", "They're smart. Like me. Bigger, though."],
+    "prank_cursor": ["Hehe. Watch this.", "Your cursor looks hungry. Let me feed it.", "Bigger is better, right?", "Oops. Did I do that?"],
+    "prank_screen": ["Oops, I bumped something.", "Hehe, look what I did.", "Uh oh. Wasn't me.", "Surprise!"],
+    "prank_wait": ["Click me if you want it fixed!", "Hehe. Click me to fix it.", "Okay, okay. Click me and I'll fix it."],
+    "prank_fix": ["Okay, okay, fixed it!", "There, all better.", "Sorry! It was too tempting.", "Fixed! Was that funny? A little?"],
 }
 
 NOTES = [
@@ -800,8 +1129,12 @@ class Buddy:
             root.attributes("-transparentcolor", KEY)
         root.attributes("-topmost", True)
         self.sc = max(1.0, root.winfo_fpixels("1i") / 96.0)
-        self.S = 84 * self.sc
-        self.ow = max(2, int(round(3.2 * self.sc)))
+        self.store = load_state()
+        self.size = self.store.get("size", "small")
+        if self.size not in SIZES:
+            self.size = "small"
+        self.S = SIZES[self.size] * self.sc
+        self.ow = max(2, int(round(3.2 * self.S / 84)))
         self.cv = tk.Canvas(root, width=self.W, height=self.H, bg=BG, highlightthickness=0, bd=0)
         self.cv.pack()
         self.cvw = str(self.cv)
@@ -872,6 +1205,10 @@ class Buddy:
         self.a_eyes = [anchor(-0.155, 0.08), anchor(0.155, 0.08)]
         self.a_mouth = anchor(0.0, -0.075)
         self.a_blush = [anchor(-0.285, -0.04), anchor(0.285, -0.04)]
+        self.a_pocket = anchor(0.0, -0.3)
+        self.a_strings = [anchor(-0.07, -0.17), anchor(0.07, -0.17)]
+        self.a_tie = anchor(0.0, -0.2)
+        self.a_bridge = anchor(0.0, 0.09)
         self.bed = (self.W - 1.25 * self.S, self.H - 0.8 * self.S)
 
         self.t = 0.0
@@ -912,6 +1249,9 @@ class Buddy:
         self.top_t = 0.0
         self.esc = 0.0
         self.last_line = {}
+        self.bags = {}
+        self.recent = []
+        self.last_said = -999.0
         self.samples = []
         self.hand = (self.x, self.y)
         self.top = (self.x, self.y)
@@ -936,11 +1276,23 @@ class Buddy:
         self.lap_k = 0.0
         self.carry_item = None
         self.crumbs = []
+        self.sweat = []
         self.puffs = []
         self.step_n = 0
         self.mouth_px = (0.0, 0.0)
-        self.store = load_state()
         self.autostart = self.store.get("autostart", True)
+        self.avatar = "claude"
+        self.voice = self.store.get("voice", "claude")
+        self.outfit = dict(OUTFIT0)
+        self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
+        self.apply_outfit()
+        self.parts = {k: [0.0, 0.0, 0.0, 0.0] for k in PART_W}
+        self.node_pos = {}
+        self.node_drag = None
+        self.nodes_t = 0.0
+        self.parts_live = False
+        self.pvel = (0.0, 0.0)
+        self.ppos = None
         if self.autostart:
             set_autostart(True)
         self.store["autostart"] = self.autostart
@@ -990,7 +1342,9 @@ class Buddy:
         cv.tag_bind("bed", "<ButtonPress-1>", self.on_bed)
         cv.tag_bind("note", "<ButtonPress-1>", self.on_note_press)
         cv.tag_bind("note", "<Double-Button-1>", self.on_note_double)
+        cv.tag_bind("note", "<ButtonPress-3>", self.on_note_double)
         cv.tag_bind("cancelbtn", "<ButtonPress-1>", self.on_cancel)
+        cv.tag_bind("node", "<ButtonPress-1>", self.on_node_press)
         cv.bind("<B1-Motion>", self.on_motion)
         cv.bind("<ButtonRelease-1>", self.on_release)
         if not WIN:
@@ -1000,6 +1354,35 @@ class Buddy:
         self.v_steal = tk.BooleanVar(value=True)
         self.v_auto = tk.BooleanVar(value=self.autostart)
         m = tk.Menu(root, tearoff=0)
+        cu = tk.Menu(m, tearoff=0)
+        av = tk.Menu(cu, tearoff=0)
+        self.v_avatar = tk.StringVar(value=self.avatar)
+        av.add_radiobutton(label="Claude", variable=self.v_avatar, value="claude", command=self.pick_avatar)
+        av.add_radiobutton(label="Girl (model coming soon)", variable=self.v_avatar, value="girl", command=self.pick_avatar, state="disabled")
+        vo = tk.Menu(cu, tearoff=0)
+        self.v_voicename = tk.StringVar(value=self.voice)
+        vo.add_radiobutton(label="Claude voice", variable=self.v_voicename, value="claude", command=self.pick_voice)
+        vo.add_radiobutton(label="Girl voice", variable=self.v_voicename, value="girl", command=self.pick_voice)
+        sz = tk.Menu(cu, tearoff=0)
+        self.v_size = tk.StringVar(value=self.size)
+        for label, name in (("Small", "small"), ("Medium", "medium"), ("Large", "large")):
+            sz.add_radiobutton(label=label, variable=self.v_size, value=name, command=self.pick_size)
+        cu.add_cascade(label="Avatar", menu=av)
+        cu.add_cascade(label="Voice", menu=vo)
+        cu.add_cascade(label="Size", menu=sz)
+        cu.add_separator()
+        self.v_slots = {}
+        subs = [cu, av, vo, sz]
+        for slot, label, opts in SLOTS:
+            sm = tk.Menu(cu, tearoff=0)
+            v = tk.StringVar(value=self.outfit[slot])
+            self.v_slots[slot] = v
+            for ol, on in opts:
+                sm.add_radiobutton(label=ol, variable=v, value=on, command=lambda sl=slot: self.pick_outfit(sl))
+            cu.add_cascade(label=label, menu=sm)
+            subs.append(sm)
+        cu.add_separator()
+        cu.add_command(label="Take everything off", command=self.strip_outfit)
         do = tk.Menu(m, tearoff=0)
         for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Bring me a note", "fetch")):
             do.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
@@ -1007,6 +1390,7 @@ class Buddy:
         for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
             pw.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
         m.add_cascade(label="Do something", menu=do)
+        m.add_cascade(label="Customize", menu=cu)
         m.add_cascade(label="Power", menu=pw)
         m.add_separator()
         m.add_checkbutton(label="Talk out loud", variable=self.v_voice, command=self.toggle_voice)
@@ -1016,7 +1400,7 @@ class Buddy:
         m.add_command(label="Clear notes", command=self.clear_notes)
         m.add_command(label="Quit", command=self.quit)
         self.menu = m
-        self.menus = (m, do, pw)
+        self.menus = tuple([m, do, pw] + subs)
 
         self.set_state("enter")
         self.last = time.perf_counter()
@@ -1088,11 +1472,28 @@ class Buddy:
             self.veil.lift()
 
     def line(self, cat):
-        opts = LINES[cat]
-        last = self.last_line.get(cat)
-        pick = random.choice([o for o in opts if o != last] or opts)
+        bag = self.bags.get(cat)
+        if not bag:
+            bag = list(LINES[cat])
+            random.shuffle(bag)
+            last = self.last_line.get(cat)
+            if len(bag) > 1 and bag[-1] == last:
+                bag.insert(0, bag.pop())
+            self.bags[cat] = bag
+        pick = bag[-1]
+        for i in range(len(bag) - 1, -1, -1):
+            if bag[i] not in self.recent:
+                pick = bag[i]
+                break
+        bag.remove(pick)
         self.last_line[cat] = pick
+        self.recent.append(pick)
+        if len(self.recent) > 40:
+            self.recent.pop(0)
         return pick
+
+    def may_chat(self):
+        return self.t - self.last_said > 25.0
 
     def greeting(self):
         h = time.localtime().tm_hour
@@ -1113,6 +1514,7 @@ class Buddy:
     def say(self, text, voice=True):
         self.speech = text
         self.sp_t = 0.0
+        self.last_said = self.t
         talk = voice and self.helper.live
         self.sp_talk = len(text) / (14.0 if talk else 40.0)
         self.sp_end = max(len(text) / 40.0, self.sp_talk) + 1.8 + len(text) * 0.02
@@ -1194,6 +1596,8 @@ class Buddy:
             if r <= 0:
                 choice = name
                 break
+        if choice in ("chat", "wave", "dance", "look") and not self.may_chat():
+            choice = "walk"
         if choice == "chat":
             self.say(self.line("idle"))
             self.set_state("idle")
@@ -1247,7 +1651,7 @@ class Buddy:
             self.set_state("idle")
 
     def on_look(self):
-        if random.random() < 0.5:
+        if random.random() < 0.4:
             self.say(self.line("look"))
 
     def st_look(self, dt):
@@ -1296,18 +1700,36 @@ class Buddy:
             self.set_state("sleep", dur=self.nap_for, line=k.get("after"))
 
     def on_sleep(self):
-        self.floor = BED_FLOOR
-        self.vh = 3.0
         self.yaw_t = 0.25
         self.nap_for = self.kw.get("dur", 20.0)
         if self.kw.get("line"):
             self.say(self.kw["line"])
 
-    def st_sleep(self, dt):
+    def bed_hop(self, k):
+        if "hop0" not in k:
+            k["hop0"] = (self.x, self.y, self.t)
+        x0, y0, t0 = k["hop0"]
+        q = clamp((self.t - t0) / 0.6, 0.0, 1.0)
         bx, by = self.bed
-        if self.h > self.floor + 0.01:
-            self.x += clamp(bx - self.x, -3 * self.S * dt, 3 * self.S * dt)
-            self.y += clamp(by - self.y, -3 * self.S * dt, 3 * self.S * dt)
+        e = smooth(q)
+        self.x = x0 + (bx - x0) * e
+        self.y = y0 + (by - y0) * e
+        self.h = BED_FLOOR * q + 1.7 * q * (1 - q)
+        self.floor = self.h
+        self.vh = 0.0
+        if q >= 1.0:
+            self.floor = self.h = BED_FLOOR
+            self.squash = max(self.squash, 0.4)
+            k["in_bed"] = True
+            return True
+        self.face(bx - x0, by - y0)
+        return False
+
+    def st_sleep(self, dt):
+        k = self.kw
+        if not k.get("in_bed"):
+            self.bed_hop(k)
+            return
         self.yaw_t = 0.25
         if self.st > self.nap_for:
             self.wake(False)
@@ -1360,7 +1782,7 @@ class Buddy:
         self.drag_target()
 
     def st_grab(self, dt):
-        if self.walk_to(self.tx, self.ty, 1.5, dt, back=True):
+        if self.walk_to(self.tx, self.ty, 2.0, dt):
             self.drag_target()
         if self.st >= 5.0 or not self.steal:
             self.grabbing = False
@@ -1777,6 +2199,9 @@ class Buddy:
         self.press = (e.x, e.y)
 
     def on_motion(self, e):
+        if self.node_drag:
+            self.drag_node(e)
+            return
         if self.note_drag:
             n, ox, oy = self.note_drag
             n.move_to(e.x - ox, e.y - oy)
@@ -1786,6 +2211,9 @@ class Buddy:
                 self.start_held()
 
     def on_release(self, e):
+        if self.node_drag:
+            self.drop_node()
+            return
         if self.note_drag:
             self.note_drag = None
             return
@@ -1841,10 +2269,195 @@ class Buddy:
             self.say(self.line("note_gone"))
 
     def on_menu(self, e):
+        self.nodes_t = 10.0
+        self.render()
         try:
-            self.menu.tk_popup(e.x_root, e.y_root)
+            self.menu.tk_popup(int(e.x_root + 0.75 * self.S), int(e.y_root - 0.6 * self.S))
         finally:
             self.menu.grab_release()
+
+    def pick_avatar(self):
+        name = self.v_avatar.get()
+        if name != "claude":
+            self.v_avatar.set(self.avatar)
+            return
+        self.avatar = name
+        self.voice = name
+        self.v_voicename.set(name)
+        self.store["voice"] = name
+        save_state(self.store)
+
+    def pick_voice(self):
+        self.voice = self.v_voicename.get()
+        self.store["voice"] = self.voice
+        save_state(self.store)
+        if self.state in FREE:
+            self.say(self.line("voice_new"))
+
+    def pick_size(self):
+        self.size = self.v_size.get()
+        self.store["size"] = self.size
+        save_state(self.store)
+        self.S = SIZES[self.size] * self.sc
+        self.ow = max(2, int(round(3.2 * self.S / 84)))
+        self.bed = (self.W - 1.25 * self.S, self.H - 0.8 * self.S)
+        self.cv.delete("bed", "switch")
+        self.draw_bed()
+        if self.state in FREE:
+            self.clamp_pos()
+            self.say(self.line("size_" + self.size))
+            self.vh = max(self.vh, 2.4)
+
+    def pick_outfit(self, slot):
+        self.outfit[slot] = self.v_slots[slot].get()
+        self.outfit_changed(self.outfit[slot] == "none")
+
+    def strip_outfit(self):
+        for slot, _, _ in SLOTS:
+            self.outfit[slot] = OUTFIT0[slot]
+            self.v_slots[slot].set(OUTFIT0[slot])
+        self.outfit_changed(True)
+
+    def outfit_changed(self, off):
+        self.store["outfit"] = dict(self.outfit)
+        save_state(self.store)
+        self.apply_outfit()
+        if self.state in FREE or self.state == "wave":
+            self.end_activity()
+            self.set_state("wave", line=self.line("outfit_off" if off else "outfit_on"))
+
+    def apply_outfit(self):
+        o = self.outfit
+        cloth = []
+        R0 = BODY_R
+        hat = o["hat"]
+        if hat == "beanie":
+            cloth.append((tint(shell(R0, 0, 52, 4, [(72, 112, 192)], grow=1.06), lambda c: (72, 112, 192)), 1))
+            cloth.append((shell(R0, 50, 64, 2, [(236, 236, 240), (214, 214, 222)], grow=1.1), 2))
+        elif hat == "cap":
+            cloth.append((shell(R0, 0, 56, 4, [(214, 62, 62)], grow=1.06), 1))
+            cloth.append((ellipsoid(0.24, 0.03, 0.2, 10, 3, (190, 50, 50), 0.0, (0.0, 0.29, 0.42)), 2))
+        elif hat == "tophat":
+            cloth.append((moved(bucket(0.27, 0.27, 0.38, 12, side=((44, 40, 46), (50, 46, 52)), top=(56, 52, 58), bot=(44, 40, 46)), T(0.0, 0.42, 0.0)), 1))
+            cloth.append((moved(bucket(0.275, 0.275, 0.07, 12, side=((196, 52, 60), (196, 52, 60)), top=(56, 52, 58), bot=(196, 52, 60)), T(0.0, 0.47, 0.0)), 2))
+            cloth.append((ellipsoid(0.42, 0.025, 0.38, 14, 3, (44, 40, 46), 0.0, (0.0, 0.43, 0.0)), 1))
+        elif hat == "party":
+            cloth.append((moved(bucket(0.22, 0.012, 0.44, 10, side=((110, 196, 232), (250, 204, 72)), top=(250, 204, 72), bot=(110, 196, 232)), T(0.0, 0.4, 0.0)), 1))
+        elif hat == "crown":
+            cloth.append((shell(R0, 18, 34, 2, [(244, 198, 70), (222, 170, 50)], grow=1.08), 1))
+            for i in range(5):
+                a = 2 * math.pi * i / 5
+                cloth.append((ellipsoid(0.035, 0.07, 0.035, 5, 3, (244, 198, 70), 0.0, (0.27 * math.sin(a), 0.5, 0.24 * math.cos(a))), 2))
+                cloth.append((ellipsoid(0.028, 0.028, 0.02, 5, 3, (210, 40, 70), 0.0, (0.29 * math.sin(a + 0.63), 0.42, 0.26 * math.cos(a + 0.63))), 2))
+        elif hat == "bow":
+            for sgn in (-1, 1):
+                cloth.append((moved(ellipsoid(0.1, 0.06, 0.035, 8, 4, (240, 120, 170)), T(0.3 + sgn * 0.08, 0.36 + sgn * 0.02, 0.18) * R(rot_y(0.6)) * R(rot_z(sgn * 0.25))), 2))
+            cloth.append((ellipsoid(0.035, 0.035, 0.035, 6, 3, (222, 92, 146), 0.0, (0.3, 0.36, 0.2)), 3))
+        top = o["top"]
+        sleeve = None
+        decals = []
+        if top == "hoodie":
+            cloth.append((shell(R0, 106, 172, 5, [(94, 104, 130)], grow=1.045), 1))
+            cloth.append((ellipsoid(0.3, 0.16, 0.13, 10, 5, (82, 92, 118), 0.0, (0.0, 0.1, -0.42)), 1))
+            sleeve = (94, 104, 130)
+            decals.append(("pocket", (76, 86, 110)))
+            decals.append(("strings", (236, 236, 240)))
+        elif top == "sweater":
+            cloth.append((shell(R0, 106, 170, 6, [(204, 70, 70), (204, 70, 70), (244, 236, 224)], grow=1.045), 1))
+            sleeve = (204, 70, 70)
+        elif top == "scarf":
+            cloth.append((shell(R0, 101, 117, 2, [(58, 150, 112), (236, 236, 228)], grow=1.1), 2))
+            cloth.append((moved(box(0.0, -0.12, 0.0, 0.065, 0.12, 0.025, (58, 150, 112)), T(-0.17, -0.12, 0.46) * R(rot_x(-0.25)) * R(rot_z(-0.12))), 3))
+        elif top == "bowtie":
+            decals.append(("bowtie", (204, 40, 64)))
+        if o["face"] == "glasses":
+            decals.append(("glasses", (40, 34, 31)))
+        elif o["face"] == "shades":
+            decals.append(("shades", (26, 26, 32)))
+        self.cloth = cloth
+        self.cloth_decals = decals
+        self.hat_lift = HAT_LIFT.get(hat, 0.0)
+        self.hide_stalk = hat in ("tophat", "party")
+        arm = ellipsoid(0.085, 0.16, 0.085, 7, 5, IVORY, 0.0, (0.0, -0.15, 0.0))
+        if sleeve:
+            tint(arm, lambda c: IVORY if c[1] < -0.23 else sleeve)
+        self.m_arm = arm
+        foot = ellipsoid(0.13, 0.075, 0.18, 7, 4, CLAY, 0.0, (0.0, 0.075, 0.05))
+        if o["shoes"] == "sneakers":
+            tint(foot, lambda c: (214, 60, 60) if c[1] < 0.035 else ((250, 250, 250) if c[2] < 0.15 else (214, 60, 60)))
+        elif o["shoes"] == "boots":
+            tint(foot, lambda c: (70, 46, 34) if c[1] < 0.035 else (132, 86, 54))
+        self.m_foot = foot
+
+    def on_node_press(self, e):
+        items = self.cv.find_withtag("current")
+        if not items:
+            return
+        for tag in self.cv.gettags(items[0]):
+            if tag.startswith("node_"):
+                self.node_drag = [tag[5:], e.x, e.y, time.perf_counter(), 0.0, 0.0]
+                self.nodes_t = 10.0
+                self.press = None
+                return "break"
+
+    def drag_node(self, e):
+        d = self.node_drag
+        p = self.parts[d[0]]
+        now = time.perf_counter()
+        dx, dy = e.x - d[1], e.y - d[2]
+        lim = 2.6 * self.S
+        p[0] = clamp(p[0] + dx, -lim, lim)
+        p[1] = clamp(p[1] + dy, -lim, lim)
+        el = max(1e-3, now - d[3])
+        d[4] += (dx / el - d[4]) * 0.5
+        d[5] += (dy / el - d[5]) * 0.5
+        d[1], d[2], d[3] = e.x, e.y, now
+        self.nodes_t = 10.0
+        self.parts_live = True
+
+    def drop_node(self):
+        d = self.node_drag
+        p = self.parts[d[0]]
+        v = 1800 * self.sc
+        p[2] = clamp(d[4], -v, v)
+        p[3] = clamp(d[5], -v, v)
+        if math.hypot(p[0], p[1]) > 1.2 * self.S and self.state in FREE and not self.speech:
+            self.say(self.line("stretch"))
+        self.node_drag = None
+
+    def step_parts(self, dt):
+        sy = self.y - self.h * self.S
+        if self.ppos is None:
+            self.ppos = (self.x, sy)
+        vx = (self.x - self.ppos[0]) / max(dt, 1e-3)
+        vy = (sy - self.ppos[1]) / max(dt, 1e-3)
+        ax = (vx - self.pvel[0]) / max(dt, 1e-3)
+        ay = (vy - self.pvel[1]) / max(dt, 1e-3)
+        self.ppos = (self.x, sy)
+        self.pvel = (vx, vy)
+        lim = 6000 * self.sc
+        ax = clamp(ax, -lim, lim)
+        ay = clamp(ay, -lim, lim)
+        live = False
+        n = max(1, int(math.ceil(dt / 0.016)))
+        h = dt / n
+        drag = self.node_drag[0] if self.node_drag else None
+        for name, p in self.parts.items():
+            if name == drag:
+                live = True
+                continue
+            w = PART_W[name]
+            ex, ey = -ax * w * 0.012, -ay * w * 0.012
+            for _ in range(n):
+                p[2] += (-150.0 * p[0] - 7.5 * p[2] + ex) * h
+                p[3] += (-150.0 * p[1] - 7.5 * p[3] + ey) * h
+                p[0] += p[2] * h
+                p[1] += p[3] * h
+            if abs(p[0]) + abs(p[1]) < 0.15 and abs(p[2]) + abs(p[3]) < 2.0:
+                p[0] = p[1] = p[2] = p[3] = 0.0
+            else:
+                live = True
+        self.parts_live = live
 
     def toggle_voice(self):
         self.helper.on = self.v_voice.get()
@@ -1970,29 +2583,39 @@ class Buddy:
         self.sd = 0.0
         self.y = clamp(self.y, 0.45 * self.H, self.H - 0.5 * self.S)
         self.say(self.line("sd_start"))
-        self.kw["lines"] = list(LINES["sd_push"])
-        self.kw["next"] = 2.0
+        self.kw["lines"] = [self.line("sd_push") for _ in range(4)]
+        self.kw["next"] = 2.2
+        self.kw["de"] = 0.0
 
     def st_pc_off(self, dt):
         k = self.kw
         T = self.st
-        S = self.S
-        f = clamp(T / 10.0, 0.0, 1.0)
-        e = (f ** 1.25) * (self.W + 1.6 * S)
-        if T < 9.4:
-            e -= 0.03 * self.W * abs(math.sin(T * 2.2)) * f
-        self.sd = max(0.0, e)
-        edge = self.sd + 0.45 * S
+        S, W = self.S, self.W
+        if T < 8.5:
+            g = track([(a, (b, 0.0, 0.0)) for a, b in SD_KEYS], T)[0] * W
+            if k.get("pushing"):
+                g += 0.0035 * W * math.sin(T * 31)
+        else:
+            q = clamp((T - 8.5) / 1.3, 0.0, 1.0)
+            g = 0.47 * W + (W + 1.6 * S - 0.47 * W) * q * q
+        de = (g - self.sd) / max(dt, 1e-3)
+        self.sd = max(0.0, g)
+        edge = self.sd + 0.62 * S
         if not k.get("fired"):
             if not k.get("pushing"):
-                self.walk_to(edge, self.y, 3.0, dt, free=True)
+                self.walk_to(edge, self.y, 3.2, dt, free=True)
                 if self.x <= edge + 2:
                     k["pushing"] = True
-            if k.get("pushing"):
+                    self.squash = max(self.squash, 0.3)
+            else:
                 self.x = edge
-                self.yaw_t = -math.pi / 2
-                self.moving = 1
-                self.mspeed = 2.6
+                self.yaw_t = -0.8
+                k["de"] += (de - k["de"]) * min(1.0, dt * 10)
+                if k["de"] > 0.5 * S and random.random() < dt * 14:
+                    self.puffs.append([self.x + 0.3 * S + random.uniform(-4, 4) * self.sc, self.y + random.uniform(-2, 2) * self.sc, 0.0])
+                if random.random() < dt * 2.5:
+                    tx, ty = self.top
+                    self.sweat.append([tx + random.uniform(-6, 6) * self.sc, ty + 0.25 * S, random.choice((-1, 1)) * random.uniform(50, 110) * self.sc, -random.uniform(120, 200) * self.sc, 0.0])
             if T >= k["next"] and T < 8.4 and k["lines"]:
                 k["next"] = T + 2.1
                 self.say(k["lines"].pop(0))
@@ -2012,6 +2635,8 @@ class Buddy:
         self.sd0 = self.sd
         self.x = min(self.x, self.W - 0.8 * self.S)
         self.yaw_t = 0.0
+        if self.h <= 0.001:
+            self.vh = 3.2
 
     def st_pc_off_cancel(self, dt):
         self.sd = self.sd0 * (1 - smooth(self.st / 0.9))
@@ -2043,20 +2668,14 @@ class Buddy:
         if ph == "go":
             if self.walk_to(bx - 1.0 * self.S, by + 0.06 * self.S, 1.6, dt, free=True):
                 self.go_phase("in")
-                self.floor = BED_FLOOR
-                self.vh = 3.0
             return
-        self.floor = BED_FLOOR
-        if self.h > self.floor + 0.01:
-            self.x += clamp(bx - self.x, -3 * self.S * dt, 3 * self.S * dt)
-            self.y += clamp(by - self.y, -3 * self.S * dt, 3 * self.S * dt)
-        self.yaw_t = 0.25
         if ph == "in":
-            if self.h == self.floor and self.vh == 0 and self.ph_t > 0.3:
-                self.x, self.y = bx, by
+            if self.bed_hop(k):
                 self.go_phase("night")
                 self.say(self.line("sl_night"))
-        elif ph == "night":
+            return
+        self.yaw_t = 0.25
+        if ph == "night":
             if self.ph_t > 2.0:
                 self.go_phase("flick")
         elif ph == "flick":
@@ -2395,6 +3014,9 @@ class Buddy:
 
     def update(self, dt):
         self.t += dt
+        self.step_parts(dt)
+        if self.nodes_t > 0 and not self.node_drag:
+            self.nodes_t -= dt
         self.moving = 0
         self.mspeed = 0.0
         if self.u:
@@ -2450,6 +3072,13 @@ class Buddy:
                 self.step_n = n
                 fx, fz = math.sin(self.yaw), math.cos(self.yaw)
                 self.puffs.append([self.x - fx * 0.3 * self.S + random.uniform(-4, 4) * self.sc, self.y - fz * 0.3 * self.S * SP, 0.0])
+        if self.sweat:
+            for c in self.sweat:
+                c[4] += dt
+                c[3] += 700 * self.sc * dt
+                c[0] += c[2] * dt
+                c[1] += c[3] * dt
+            self.sweat = [c for c in self.sweat if c[4] < 0.7]
         if self.puffs:
             for f in self.puffs:
                 f[2] += dt
@@ -2470,8 +3099,8 @@ class Buddy:
         target = 1.0 if self.state == "dance" else 0.0
         self.disco += clamp(target - self.disco, -dt * 1.6, dt * 1.6)
         if self.t > self.next_chat:
-            self.next_chat = self.t + random.uniform(35, 80)
-            if not self.speech and self.state in FREE:
+            self.next_chat = self.t + random.uniform(70, 160)
+            if not self.speech and self.state in FREE and self.may_chat():
                 self.say(self.line("idle"))
         if self.t > self.next_break:
             self.next_break += 3600
@@ -2502,6 +3131,7 @@ class Buddy:
         mouth = None
         fs = 1.0
         swq = None
+        push_panel = False
         ph = kw.get("ph")
         if self.moving:
             spd = self.mspeed
@@ -2524,8 +3154,10 @@ class Buddy:
             w = 0.1 * math.sin(t * 14)
             arms = [[0.15, -1.35 + w], [0.15, -1.35 - w]]
         elif st == "grab" and self.grabbing:
-            arms[1] = [0.1, -1.6]
-            arms[0] = [0.4 + 0.12 * math.sin(t * 8), 0.2]
+            arms[1] = [2.8 + 0.07 * math.sin(t * 9), 0.35]
+            if math.sin(t * 1.7) > 0.3:
+                eyes = "happy"
+            mouth = ("open", 0.5 + 0.3 * abs(math.sin(t * 9)))
         elif st in ("fetch_back", "couch_in") or (st == "couch_away" and kw.get("pushing")):
             arms = [[0.12, -1.4], [0.12, -1.4]]
         elif st in ("wave", "leave"):
@@ -2559,14 +3191,23 @@ class Buddy:
             mouth = ("yawn", e)
             if e > 0.25:
                 eyes = "closed"
-        elif st == "pc_off" and kw.get("pushing"):
-            w = 0.08 * math.sin(t * 13)
-            arms = [[0.1, -1.5 + w], [0.1, -1.5 - w]]
-            lean = 0.36
-            eyes = "closed"
-            mouth = ("open", 0.6 + 0.4 * abs(math.sin(t * 6)))
+        elif st == "pc_off" and kw.get("pushing") and not kw.get("fired"):
+            push_panel = True
+            skid = clamp(kw.get("de", 0.0) / (0.9 * self.S), -1.0, 1.0)
+            lean = 0.3 + 0.05 * math.sin(t * 7) - 0.1 * max(0.0, skid)
+            roll = 0.035 * math.sin(t * 17)
+            sx *= 1 + 0.025 * abs(math.sin(t * 17))
+            if skid > 0.35:
+                feet = [[0.0, 0.2], [0.0, -0.3]]
+            else:
+                w = math.sin(t * 5.5)
+                feet = [[0.05 * max(0.0, w), 0.16 + 0.04 * w], [0.05 * max(0.0, -w), -0.26 - 0.04 * w]]
+            eyes = "strain"
+            mouth = ("grit", 0.0)
         elif st == "pc_off_cancel":
             eyes = "happy"
+            if self.st < 1.3:
+                arms = [[2.7 + 0.2 * math.sin(t * 12), 0.0], [2.7 + 0.2 * math.sin(t * 12 + 1.5), 0.0]]
         elif st == "pc_restart" and ph in ("grab", "tug"):
             swq = -1.0
             arms[1] = [0.9, 0.0]
@@ -2637,13 +3278,21 @@ class Buddy:
         sy *= 1 - 0.22 * self.squash
         sx *= 1 + 0.16 * self.squash
 
+        S = self.S
+        P = self.parts
         root = CAM * T(0.0, self.h, 0.0) * R(rot_y(self.yaw))
-        frame = root * T(0.0, PIV + bob, 0.0) * R(rot_z(roll)) * R(rot_x(lean))
+        pb = P["body"]
+        db = loc(root, (pb[0] / S, -pb[1] / S, 0.0)) if (pb[0] or pb[1]) else (0.0, 0.0, 0.0)
+        frame = root * T(db[0], PIV + bob + db[1], db[2]) * R(rot_z(roll)) * R(rot_x(lean))
         body = frame * R(scl(sx, sy, sx)) * T(0.0, BY - PIV, 0.0)
         top = frame * T(0.0, (BY - PIV + BODY_R[1]) * sy - 0.03, 0.0)
-        spark = top * T(0.0, 0.27, 0.0) * R(rot_x(-0.3)) * R(rot_z(spin)) * R(scl(pulse, pulse, pulse))
+        pst = P["star"]
+        dsv = loc(top, (pst[0] / S, -pst[1] / S, 0.0)) if (pst[0] or pst[1]) else (0.0, 0.0, 0.0)
+        sv = (dsv[0], 0.27 + self.hat_lift + dsv[1], dsv[2])
+        spark = top * T(*sv) * R(rot_x(-0.3)) * R(rot_z(spin)) * R(scl(pulse, pulse, pulse))
+        svl = math.sqrt(dot(sv, sv)) or 1e-6
+        stalk_xf = top * R(aim(mul(sv, -1.0))) * R(scl(1.0, svl / 0.27, 1.0))
         sh_y = (BY + 0.02 - PIV) * sy
-        S = self.S
         ox, oy = self.x, self.y
         croot = None
         if self.couch is not None:
@@ -2664,6 +3313,10 @@ class Buddy:
             aims[1], cup_at, e2, m2 = self.sip_pose(M)
             eyes = eyes or e2
             mouth = mouth or m2
+        elif push_panel:
+            wx = (self.sd - ox) / S
+            for i, dz in enumerate((-0.15, 0.15)):
+                aims[i] = inv_pt(frame, CAM((wx, 0.6 + 0.025 * math.sin(t * 9 + i * 2), dz)))
         elif swq == -1.0:
             tx, ty = self.outlet
             aims[0] = inv_pt(frame, CAM(((tx - ox) / S, (oy - ty) / (S * CP), 0.0)))
@@ -2686,24 +3339,36 @@ class Buddy:
         arm_xf = []
         for i, sg in enumerate((-1, 1)):
             s0 = (sg * 0.44 * sx, sh_y, 0.0)
-            if aims[i] is None:
+            ph_ = P["hand_l" if i == 0 else "hand_r"]
+            off = loc(frame, (ph_[0] / S, -ph_[1] / S, 0.0)) if (ph_[0] or ph_[1]) else None
+            if aims[i] is None and off is None:
                 arm_xf.append(frame * T(*s0) * R(rot_z(sg * arms[i][0])) * R(rot_x(arms[i][1])))
                 continue
             rest = Xf(m_mul(rot_z(sg * arms[i][0]), rot_x(arms[i][1])), s0)((0.0, -0.33, 0.0))
-            sh = lerp3(s0, (sg * 0.27 * sx, 0.36 * sy, 0.32 * sx), fk * fs)
-            d = sub(lerp3(rest, aims[i], fk), sh)
+            if aims[i] is None:
+                sh = s0
+                d = sub(add(rest, off), sh)
+            else:
+                sh = lerp3(s0, (sg * 0.27 * sx, 0.36 * sy, 0.32 * sx), fk * fs)
+                d = sub(lerp3(rest, aims[i], fk), sh)
+                if off is not None:
+                    d = add(d, off)
             ln = math.sqrt(dot(d, d)) or 1e-6
-            arm_xf.append(frame * T(*sh) * R(aim(d)) * R(scl(1.0, clamp(ln / 0.33, 0.7, 1.3), 1.0)))
+            lo, hi = (0.5, 3.5) if off is not None else (0.7, 1.3)
+            arm_xf.append(frame * T(*sh) * R(aim(d)) * R(scl(1.0, clamp(ln / 0.33, lo, hi), 1.0)))
         foot_xf = []
         for i, sg in enumerate((-1, 1)):
-            foot_xf.append(root * T(sg * 0.19, feet[i][0], feet[i][1]) * R(rot_y(sg * 0.12)))
+            pf = P["foot_l" if i == 0 else "foot_r"]
+            dfv = loc(root, (pf[0] / S, -pf[1] / S, 0.0)) if (pf[0] or pf[1]) else (0.0, 0.0, 0.0)
+            foot_xf.append(root * T(sg * 0.19 + dfv[0], feet[i][0] + dfv[1], feet[i][1] + dfv[2]) * R(rot_y(sg * 0.12)))
 
         U = []
-        U.append(([(self.m_body, body, 0)], body(self.m_body.center)[2], True))
+        U.append(([(self.m_body, body, 0)] + [(m, body, L) for m, L in self.cloth], body(self.m_body.center)[2], True))
         for i in range(2):
             U.append(([(self.m_arm, arm_xf[i], 0)], arm_xf[i](self.m_arm.center)[2] + 0.2, False))
             U.append(([(self.m_foot, foot_xf[i], 0)], foot_xf[i](self.m_foot.center)[2], False))
-        U.append(([(self.m_stalk, top, 0)], top(self.m_stalk.center)[2] + 0.02, False))
+        if not self.hide_stalk:
+            U.append(([(self.m_stalk, stalk_xf, 0)], stalk_xf(self.m_stalk.center)[2] + 0.02, False))
         U.append(([(r, spark, 0) for r in self.m_rays] + [(self.m_hub, spark, 1)], spark((0.0, 0.0, 0.0))[2] + 0.05, False))
         if kernel:
             kp = arm_xf[0]((0.0, -0.36, 0.0))
@@ -2732,6 +3397,11 @@ class Buddy:
 
         hp = arm_xf[1]((0.0, -0.31, 0.0))
         self.hand = (ox + hp[0] * S, oy - hp[1] * S)
+        npos = {}
+        for name, xf, pt in (("body", body, (0.0, -0.3, 0.36)), ("star", spark, (0.0, 0.0, 0.0)), ("hand_l", arm_xf[0], (0.0, -0.31, 0.0)), ("hand_r", arm_xf[1], (0.0, -0.31, 0.0)), ("foot_l", foot_xf[0], (0.0, 0.07, 0.1)), ("foot_r", foot_xf[1], (0.0, 0.07, 0.1))):
+            q = xf(pt)
+            npos[name] = (ox + q[0] * S, oy - q[1] * S)
+        self.node_pos = npos
         tp = spark((0.0, 0.22, 0.0))
         self.top = (ox + tp[0] * S, oy - tp[1] * S)
         mq = body(mp)
@@ -2831,6 +3501,10 @@ class Buddy:
                 out.append((a, arc_shape(0.05, 0.018, 0.011), INK))
             elif self.eyes == "happy":
                 out.append((a, arc_shape(0.05, 0.026, 0.012, up=True), INK))
+            elif self.eyes == "strain":
+                sg = -1 if a is self.a_eyes[0] else 1
+                out.append((a, seg(-0.04 * sg, 0.03, 0.03 * sg, 0.0, 0.011), INK))
+                out.append((a, seg(0.03 * sg, 0.0, -0.04 * sg, -0.03, 0.011), INK))
             else:
                 out.append((a, bar(0.785, 0.045, 0.011), INK))
                 out.append((a, bar(-0.785, 0.045, 0.011), INK))
@@ -2838,6 +3512,10 @@ class Buddy:
         m = self.mouth
         if self.mouth_shape == "o":
             out.append((a, ell(0, -0.01, 0.032, 0.04), MOUTH))
+        elif self.mouth_shape == "grit":
+            out.append((a, [(-0.058, 0.016), (0.058, 0.016), (0.062, -0.02), (-0.062, -0.02)], MOUTH))
+            out.append((a, [(-0.05, 0.01), (0.05, 0.01), (0.053, -0.014), (-0.053, -0.014)], WHITE))
+            out.append((a, seg(-0.05, -0.002, 0.05, -0.002, 0.0035), MOUTH))
         elif self.mouth_shape == "sip":
             out.append((a, ell(0.006, -0.008, 0.018 + 0.004 * m, 0.022 + 0.006 * m, 10), MOUTH))
         elif self.mouth_shape == "yawn":
@@ -2854,6 +3532,28 @@ class Buddy:
             out.append((a, [(w, 0.004), (-w, 0.004)] + pts, MOUTH))
         else:
             out.append((a, arc_shape(0.06, 0.024, 0.009), MOUTH))
+        for kind, col in self.cloth_decals:
+            if kind == "pocket":
+                out.append((self.a_pocket, [(-0.15, 0.05), (0.15, 0.05), (0.17, -0.08), (-0.17, -0.08)], col, 0.035))
+            elif kind == "strings":
+                for an in self.a_strings:
+                    out.append((an, seg(0.0, 0.02, 0.0, -0.1, 0.009), col, 0.035))
+            elif kind == "bowtie":
+                out.append((self.a_tie, [(-0.12, 0.055), (0.0, 0.0), (-0.12, -0.055)], col))
+                out.append((self.a_tie, [(0.12, 0.055), (0.0, 0.0), (0.12, -0.055)], col))
+                out.append((self.a_tie, ell(0.0, 0.0, 0.03, 0.028, 8), (160, 28, 48)))
+            elif kind == "glasses":
+                for an in self.a_eyes:
+                    for k in range(12):
+                        a1 = 2 * math.pi * k / 12
+                        a2 = 2 * math.pi * (k + 1) / 12
+                        out.append((an, seg(0.078 * math.cos(a1), 0.07 * math.sin(a1), 0.078 * math.cos(a2), 0.07 * math.sin(a2), 0.009), col, 0.02))
+                out.append((self.a_bridge, seg(-0.075, 0.0, 0.075, 0.0, 0.009), col, 0.02))
+            elif kind == "shades":
+                for an in self.a_eyes:
+                    out.append((an, ell(0.0, 0.0, 0.088, 0.066), col, 0.02))
+                    out.append((an, ell(-0.03, 0.025, 0.022, 0.012, 8), (120, 120, 140), 0.022))
+                out.append((self.a_bridge, seg(-0.075, 0.0, 0.075, 0.0, 0.011), col, 0.02))
         return out
 
     def bpoly(self, pts, fill, outline, tag, width=0, extra=""):
@@ -2956,6 +3656,9 @@ class Buddy:
         for c in self.crumbs:
             r = 2.4 * self.sc
             self.boval(c[0] - r, c[1] - r, c[0] + r, c[1] + r, "#faf0c8", OUT, "fx")
+        for c in self.sweat:
+            r = 3.2 * self.sc
+            self.bpoly([c[0], c[1] - 2.2 * r, c[0] + r, c[1] - 0.2 * r, c[0], c[1] + r, c[0] - r, c[1] - 0.2 * r], "#8fd3ff", OUT, "fx", 1, "-smooth 1")
         if held and self.plug:
             self.draw_plug(*self.plug, True)
         if self.flyer:
@@ -2970,6 +3673,10 @@ class Buddy:
             s = (9 + z[2] * 7) * self.sc * min(1.0, (2.6 - z[2]) / 0.45)
             pts = [c for u, v in Z_SHAPE for c in (z[0] + u * s, z[1] + v * s)]
             self.bpoly(pts, "white", OUT, "fx", max(1, int(1.5 * self.sc)))
+        if self.nodes_t > 0 and self.node_pos:
+            r = 6.5 * self.sc
+            for name, (x, y) in self.node_pos.items():
+                self.boval(x - r, y - r, x + r, y + r, "white", "#d97757", "{fx node node_%s}" % name, "-width %d" % max(2, int(2 * self.sc)))
         if self.disco > 0.001:
             self.draw_disco()
         if (self.state == "pc_off" and not self.kw.get("fired")) or (self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug")):
@@ -3045,13 +3752,15 @@ class Buddy:
         xf = self.decal_xf
         S = self.S
         ox, oy = self.x, self.y
-        for (p, n, t1, t2), shape, color in self.decal_list():
+        for dec in self.decal_list():
+            (p, n, t1, t2), shape, color = dec[:3]
+            lf = dec[3] if len(dec) > 3 else 0.012
             nv = m_v(xf.m, n)
             if nv[2] / (math.sqrt(dot(nv, nv)) or 1.0) < 0.2:
                 continue
             pts = []
             for u, v in shape:
-                q = xf((p[0] + t1[0] * u + t2[0] * v + n[0] * 0.012, p[1] + t1[1] * u + t2[1] * v + n[1] * 0.012, p[2] + t1[2] * u + t2[2] * v + n[2] * 0.012))
+                q = xf((p[0] + t1[0] * u + t2[0] * v + n[0] * lf, p[1] + t1[1] * u + t2[1] * v + n[1] * lf, p[2] + t1[2] * u + t2[2] * v + n[2] * lf))
                 pts.append(ox + q[0] * S)
                 pts.append(oy - q[1] * S)
             c = hexc(color)
@@ -3163,9 +3872,11 @@ class Buddy:
 
     def frame_ms(self):
         st = self.state
+        if self.parts_live or self.nodes_t > 0 or self.node_drag:
+            return 33
         if st in ("fetch_wait", "couch_wait", "break_wait") and not self.speech:
             return 250
-        if st == "sleep" and self.h == self.floor and self.vh == 0:
+        if st == "sleep" and self.kw.get("in_bed") and self.vh == 0:
             return 150
         if st in CALM and not self.moving and self.h == self.floor and self.vh == 0 and self.disco <= 0:
             return 80
