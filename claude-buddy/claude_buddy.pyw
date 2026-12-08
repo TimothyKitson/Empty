@@ -1,6 +1,8 @@
 import base64
 import ctypes
+import json
 import math
+import os
 import queue
 import random
 import re
@@ -29,6 +31,14 @@ POP_RED = (214, 64, 58)
 POP_WHITE = (246, 240, 230)
 KERNEL = (250, 240, 200)
 KERNEL2 = (246, 222, 150)
+CUP = (96, 170, 222)
+CUP2 = (84, 156, 208)
+LID = (244, 244, 240)
+STRAW = (232, 84, 96)
+CUP_REST = (0.86, 0.55, 0.0)
+SW_POS = (-0.62, 0.62, -0.12)
+RS_YAW = -0.25
+CUP_GRAB = (-0.07, 0.07, 0.0)
 DISCO = ["#ff5fa2", "#5fd7ff", "#ffe15f", "#a78bff", "#6dff9a"]
 BROWSERS = ("Chrome_WidgetWin_1", "MozillaWindowClass")
 PITCH = math.radians(26)
@@ -238,7 +248,7 @@ def torus(rx, rz, r, ry, seg, ring, color, y):
     return Mesh(vs, fs, color, (0.0, y, 0.0), fix=False)
 
 
-def bucket(r1, r2, hgt, seg):
+def bucket(r1, r2, hgt, seg, side=(POP_RED, POP_WHITE), top=KERNEL2, bot=POP_RED):
     vs = [(0.0, 0.0, 0.0), (0.0, hgt, 0.0)]
     for j in range(seg):
         a = 2 * math.pi * j / seg
@@ -250,12 +260,57 @@ def bucket(r1, r2, hgt, seg):
         j2 = (j + 1) % seg
         b0, t0, b1, t1 = 2 + 2 * j, 3 + 2 * j, 2 + 2 * j2, 3 + 2 * j2
         fs.append((b0, b1, t1, t0))
-        cols.append(POP_RED if j % 2 == 0 else POP_WHITE)
+        cols.append(side[j % 2])
         fs.append((1, t0, t1))
-        cols.append(KERNEL2)
+        cols.append(top)
         fs.append((0, b1, b0))
-        cols.append(POP_RED)
-    return Mesh(vs, fs, POP_RED, (0.0, hgt / 2, 0.0), cols)
+        cols.append(bot)
+    return Mesh(vs, fs, side[0], (0.0, hgt / 2, 0.0), cols)
+
+
+def moved(mesh, xf):
+    return Mesh([xf(v) for v in mesh.verts], mesh.faces, mesh.color, xf(mesh.center), mesh.cols, fix=False)
+
+
+def aim(d):
+    d = norm(d)
+    c = -d[1]
+    x, z = -d[2], d[0]
+    s = math.hypot(x, z)
+    if s < 1e-6:
+        return I3 if c > 0 else rot_x(math.pi)
+    x /= s
+    z /= s
+    k = 1 - c
+    return ((c + x * x * k, -z * s, x * z * k), (z * s, c, -x * s), (x * z * k, x * s, c + z * z * k))
+
+
+def lerp3(a, b, k):
+    return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k)
+
+
+def smooth(k):
+    k = clamp(k, 0.0, 1.0)
+    return k * k * (3 - 2 * k)
+
+
+def track(keys, q):
+    if q <= keys[0][0]:
+        return keys[0][1]
+    for (q0, a), (q1, b) in zip(keys, keys[1:]):
+        if q <= q1:
+            return lerp3(a, b, smooth((q - q0) / (q1 - q0))) if q1 > q0 else b
+    return keys[-1][1]
+
+
+def inv_pt(xf, p):
+    m = xf.m
+    q = sub(p, xf.t)
+    return (
+        m[0][0] * q[0] + m[1][0] * q[1] + m[2][0] * q[2],
+        m[0][1] * q[0] + m[1][1] * q[1] + m[2][1] * q[2],
+        m[0][2] * q[0] + m[1][2] * q[1] + m[2][2] * q[2],
+    )
 
 
 def hull(pts):
@@ -401,6 +456,31 @@ LINES = {
     "calm_on": ["Fine, I'll leave your mouse alone.", "Okay, no more mouse stealing. Probably."],
     "calm_off": ["Your mouse is fair game again.", "Oh, it's on now."],
     "voice_on": ["Can you hear me now?", "Testing, testing."],
+    "missed_restart": ["I missed you! See? Off and on again. Works every time."],
+    "bed_cmd": ["Okay, okay. Bedtime.", "Nap time? You don't have to ask me twice."],
+    "no_steal": ["You told me to leave your mouse alone, remember?"],
+    "drink_go": ["Getting a drink! Want anything?", "Be right back, I'm thirsty."],
+    "drink_back": ["Got one!", "Fresh drink, coming through."],
+    "drink_done": ["Ahh. Much better.", "Hydration complete.", "That hit the spot."],
+    "come": ["Coming!", "On my way!", "Be right there!"],
+    "come_done": ["What's up?", "You called?", "Here I am!"],
+    "sd_start": ["Wait, you're shutting down?!", "Huh? Shutting down? No no no!"],
+    "sd_push": ["Don't go yet!", "Wait wait wait!", "I'm not ready!", "Five more minutes!"],
+    "sd_end": ["Okay... fine. See you soon!", "Bye! I'll miss you!"],
+    "sd_cancel": ["Phew! Don't scare me like that.", "Oh, thank goodness."],
+    "sd_fail": ["Huh. Guess you're stuck with me."],
+    "sl_start": ["Sleepy time? Okay, let's go.", "Bedtime for the computer? Okay."],
+    "sl_night": ["Good night!"],
+    "sl_morning": ["Good morning!"],
+    "sl_stay": ["Okay, staying up then."],
+    "rs_start": ["Restart? I know a trick for this.", "Restart? Leave it to me."],
+    "rs_line": ["Have you tried turning it off and on again?"],
+    "rs_tug": ["Hnngh!", "Come on...", "Almost!"],
+    "rs_pop": ["Whoa!"],
+    "rs_cancel": ["Okay, okay. I'll leave the plug alone."],
+    "rs_fail": ["Huh, it didn't work. Must be a sturdy plug."],
+    "auto_on": ["I'll be here every time you start up.", "Yay, I'll be here when you turn it on."],
+    "auto_off": ["Okay, I won't start with Windows.", "Fine, you'll have to open me yourself."],
 }
 
 NOTES = [
@@ -456,6 +536,141 @@ class POINT(ctypes.Structure):
 
 class RECT(ctypes.Structure):
     _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long), ("right", ctypes.c_long), ("bottom", ctypes.c_long)]
+
+
+class LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
+
+
+APP_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "ClaudeBuddy")
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def load_state():
+    try:
+        with open(os.path.join(APP_DIR, "state.json"), "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_state(d):
+    try:
+        os.makedirs(APP_DIR, exist_ok=True)
+        with open(os.path.join(APP_DIR, "state.json"), "w", encoding="utf-8") as f:
+            json.dump(d, f)
+    except Exception:
+        pass
+
+
+def launch_cmd():
+    if getattr(sys, "frozen", False):
+        return '"%s" --startup' % sys.executable
+    exe = sys.executable
+    w = os.path.join(os.path.dirname(exe), "pythonw.exe")
+    if os.path.exists(w):
+        exe = w
+    return '"%s" "%s" --startup' % (exe, os.path.abspath(__file__))
+
+
+def set_autostart(on):
+    if not WIN:
+        return False
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+            if on:
+                winreg.SetValueEx(k, "ClaudeBuddy", 0, winreg.REG_SZ, launch_cmd())
+            else:
+                try:
+                    winreg.DeleteValue(k, "ClaudeBuddy")
+                except FileNotFoundError:
+                    pass
+        return True
+    except Exception:
+        return False
+
+
+def uptime():
+    if not WIN:
+        return 1e9
+    try:
+        k = ctypes.windll.kernel32
+        k.GetTickCount64.restype = ctypes.c_ulonglong
+        return k.GetTickCount64() / 1000.0
+    except Exception:
+        return 1e9
+
+
+_mutex = None
+
+
+def single_instance():
+    global _mutex
+    if not WIN:
+        return True
+    try:
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateMutexW.restype = ctypes.c_void_p
+        k.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        _mutex = k.CreateMutexW(None, False, "Local\\ClaudeBuddyDesktopPet")
+        return ctypes.get_last_error() != 183
+    except Exception:
+        return True
+
+
+class LUID(ctypes.Structure):
+    _fields_ = [("low", ctypes.c_uint32), ("high", ctypes.c_int32)]
+
+
+class TOKEN_PRIV(ctypes.Structure):
+    _fields_ = [("count", ctypes.c_uint32), ("luid", LUID), ("attr", ctypes.c_uint32)]
+
+
+def enable_shutdown_privilege():
+    try:
+        a = ctypes.windll.advapi32
+        k = ctypes.windll.kernel32
+        k.GetCurrentProcess.restype = ctypes.c_void_p
+        k.CloseHandle.argtypes = [ctypes.c_void_p]
+        a.OpenProcessToken.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p)]
+        a.LookupPrivilegeValueW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.POINTER(LUID)]
+        a.AdjustTokenPrivileges.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.POINTER(TOKEN_PRIV), ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p]
+        tok = ctypes.c_void_p()
+        if not a.OpenProcessToken(k.GetCurrentProcess(), 0x0020 | 0x0008, ctypes.byref(tok)):
+            return
+        tp = TOKEN_PRIV()
+        tp.count = 1
+        tp.attr = 2
+        if a.LookupPrivilegeValueW(None, "SeShutdownPrivilege", ctypes.byref(tp.luid)):
+            a.AdjustTokenPrivileges(tok, False, ctypes.byref(tp), 0, None, None)
+        k.CloseHandle(tok)
+    except Exception:
+        pass
+
+
+def tray_image(size=64):
+    try:
+        from PIL import Image, ImageDraw
+    except Exception:
+        return None
+    k = size / 64.0
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pts = []
+    for i in range(16):
+        a = math.pi / 8 * i - math.pi / 2
+        r = (13 if i % 2 == 0 else 6) * k
+        pts.append((32 * k + r * math.cos(a), 15 * k + r * math.sin(a)))
+    d.polygon(pts, fill=CLAY, outline=(43, 37, 34))
+    d.ellipse((8 * k, 18 * k, 56 * k, 62 * k), fill=IVORY, outline=(43, 37, 34), width=max(1, int(3 * k)))
+    d.ellipse((21 * k, 34 * k, 27 * k, 43 * k), fill=INK)
+    d.ellipse((37 * k, 34 * k, 43 * k, 43 * k), fill=INK)
+    d.ellipse((14 * k, 44 * k, 21 * k, 48 * k), fill=BLUSH)
+    d.ellipse((43 * k, 44 * k, 50 * k, 48 * k), fill=BLUSH)
+    d.arc((27 * k, 42 * k, 37 * k, 50 * k), 20, 160, fill=MOUTH, width=max(1, int(2 * k)))
+    return im
 
 
 def dpi_aware():
@@ -610,9 +825,15 @@ class Buddy:
                 u.GetAsyncKeyState.restype = ctypes.c_short
                 u.ClipCursor.argtypes = [ctypes.POINTER(RECT)]
                 u.keybd_event.argtypes = [ctypes.c_ubyte, ctypes.c_ubyte, ctypes.c_uint, ctypes.c_size_t]
+                u.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+                u.GetLastInputInfo.argtypes = [ctypes.POINTER(LASTINPUTINFO)]
+                u.GetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+                u.SetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
                 self.u = u
                 root.update_idletasks()
                 self.hwnd = u.GetParent(root.winfo_id())
+                ex = u.GetWindowLongW(self.hwnd, -20)
+                u.SetWindowLongW(self.hwnd, -20, (ex | 0x80) & ~0x40000)
             except Exception:
                 self.u = None
 
@@ -634,6 +855,11 @@ class Buddy:
             box(0.88, 0.42, 0.02, 0.1, 0.13, 0.42, COUCH),
         ]
         self.m_bucket = bucket(0.11, 0.15, 0.3, 10)
+        self.m_bucket_empty = bucket(0.11, 0.15, 0.3, 10, top=(128, 40, 36))
+        self.m_cup = bucket(0.07, 0.085, 0.2, 8, side=(CUP, CUP2), top=LID, bot=CUP)
+        sv = (-0.06, 0.1, -0.03)
+        sl = math.sqrt(dot(sv, sv))
+        self.m_straw = moved(box(0.0, sl / 2, 0.0, 0.014, sl / 2, 0.014, STRAW), T(0.0, 0.2, 0.0) * R(aim(mul(sv, -1.0))))
         self.m_kernels = [
             ellipsoid(0.055, 0.045, 0.055, 5, 3, KERNEL if i % 2 == 0 else KERNEL2, 0.0, (0.07 * math.cos(a), 0.32 + 0.03 * (i % 2), 0.07 * math.sin(a)))
             for i, a in enumerate([0.3, 1.9, 3.4, 4.9])
@@ -700,6 +926,41 @@ class Buddy:
         self.disco_y = 0.0
         self.couch = None
         self.popcorn = False
+        self.pop_level = 1.0
+        self.drink_level = 1.0
+        self.act = "rest"
+        self.act_t = 0.0
+        self.act_len = 1.0
+        self.act_done = False
+        self.next_act = None
+        self.lap_k = 0.0
+        self.carry_item = None
+        self.crumbs = []
+        self.puffs = []
+        self.step_n = 0
+        self.mouth_px = (0.0, 0.0)
+        self.store = load_state()
+        self.autostart = self.store.get("autostart", True)
+        if self.autostart:
+            set_autostart(True)
+        self.store["autostart"] = self.autostart
+        self.restarted = bool(self.store.pop("restart_by_me", False))
+        save_state(self.store)
+        self.missed = "--startup" in sys.argv or uptime() < 240 or self.restarted
+        self.inbox = queue.Queue()
+        self.tray = None
+        self.veil = None
+        self.veil_cv = None
+        self.switch_on = True
+        self.sd = 0.0
+        self.sd0 = 0.0
+        self.flyer = None
+        self.outlet = None
+        self.plug = None
+        self.resumed = False
+        self.wall = time.time()
+        self.ph_t = 0.0
+        self.break_force = None
         self.watch_time = 0.0
         self.break_at = 600.0
         self.break_kind = "popcorn"
@@ -729,6 +990,7 @@ class Buddy:
         cv.tag_bind("bed", "<ButtonPress-1>", self.on_bed)
         cv.tag_bind("note", "<ButtonPress-1>", self.on_note_press)
         cv.tag_bind("note", "<Double-Button-1>", self.on_note_double)
+        cv.tag_bind("cancelbtn", "<ButtonPress-1>", self.on_cancel)
         cv.bind("<B1-Motion>", self.on_motion)
         cv.bind("<ButtonRelease-1>", self.on_release)
         if not WIN:
@@ -736,23 +998,30 @@ class Buddy:
 
         self.v_voice = tk.BooleanVar(value=True)
         self.v_steal = tk.BooleanVar(value=True)
+        self.v_auto = tk.BooleanVar(value=self.autostart)
         m = tk.Menu(root, tearoff=0)
-        m.add_command(label="Say something", command=lambda: self.say(self.line("idle")))
-        m.add_command(label="Wave", command=lambda: self.cmd("wave"))
-        m.add_command(label="Dance", command=lambda: self.cmd("dance"))
-        m.add_command(label="Bring me a note", command=lambda: self.cmd("fetch"))
-        m.add_command(label="Take a nap", command=lambda: self.cmd("to_bed"))
+        do = tk.Menu(m, tearoff=0)
+        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Bring me a note", "fetch")):
+            do.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
+        pw = tk.Menu(m, tearoff=0)
+        for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
+            pw.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
+        m.add_cascade(label="Do something", menu=do)
+        m.add_cascade(label="Power", menu=pw)
         m.add_separator()
         m.add_checkbutton(label="Talk out loud", variable=self.v_voice, command=self.toggle_voice)
         m.add_checkbutton(label="Mess with my mouse", variable=self.v_steal, command=self.toggle_steal)
+        m.add_checkbutton(label="Start with Windows", variable=self.v_auto, command=self.toggle_auto)
         m.add_separator()
         m.add_command(label="Clear notes", command=self.clear_notes)
         m.add_command(label="Quit", command=self.quit)
         self.menu = m
+        self.menus = (m, do, pw)
 
         self.set_state("enter")
         self.last = time.perf_counter()
         root.after(50, self.tick)
+        self.start_tray()
 
     def cursor(self):
         if self.u:
@@ -815,6 +1084,8 @@ class Buddy:
                 self.u.SetWindowPos(self.hwnd, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
             except Exception:
                 pass
+        if self.veil is not None:
+            self.veil.lift()
 
     def line(self, cat):
         opts = LINES[cat]
@@ -900,12 +1171,6 @@ class Buddy:
         if fn:
             fn()
 
-    def cmd(self, name):
-        if self.state not in POKE_CHASE + ("sleep",) or not self.visible():
-            return
-        self.end_activity()
-        self.set_state(name)
-
     def end_activity(self):
         self.carry = None
         self.grabbing = False
@@ -932,13 +1197,19 @@ class Buddy:
             self.set_state(choice)
 
     def on_enter(self):
-        self.x = -0.9 * self.S
+        self.side = random.choice((-1, 1)) if self.missed else -1
+        self.x = -0.9 * self.S if self.side < 0 else self.W + 0.9 * self.S
         self.y = self.H * 0.75
-        self.tx = self.W * 0.28
+        self.tx = self.W * (0.28 if self.side < 0 else 0.72)
 
     def st_enter(self, dt):
-        if self.walk_to(self.tx, self.y, 1.1, dt, free=True):
-            self.set_state("wave", line=self.greeting())
+        if self.walk_to(self.tx, self.y, 2.3 if self.missed else 1.1, dt, free=True):
+            if self.missed:
+                self.missed = False
+                self.vh = 3.0
+                self.set_state("wave", line=self.line("missed_restart") if self.restarted else "I missed you!")
+            else:
+                self.set_state("wave", line=self.greeting())
 
     def on_idle(self):
         self.idle_for = random.uniform(1.8, 4.5)
@@ -1011,16 +1282,28 @@ class Buddy:
 
     def st_to_bed(self, dt):
         bx, by = self.bed
-        if self.walk_to(bx, by, 1.4, dt, free=True):
-            self.set_state("sleep", dur=self.nap_for)
+        k = self.kw
+        if k.get("yawn") is None:
+            if self.walk_to(bx - 1.0 * self.S, by + 0.06 * self.S, 1.4, dt, free=True):
+                k["yawn"] = self.st
+            return
+        self.yaw_t = 0.35
+        if self.st - k["yawn"] > 1.6:
+            self.set_state("sleep", dur=self.nap_for, line=k.get("after"))
 
     def on_sleep(self):
         self.floor = BED_FLOOR
-        self.vh = 2.4
+        self.vh = 3.0
         self.yaw_t = 0.25
         self.nap_for = self.kw.get("dur", 20.0)
+        if self.kw.get("line"):
+            self.say(self.kw["line"])
 
     def st_sleep(self, dt):
+        bx, by = self.bed
+        if self.h > self.floor + 0.01:
+            self.x += clamp(bx - self.x, -3 * self.S * dt, 3 * self.S * dt)
+            self.y += clamp(by - self.y, -3 * self.S * dt, 3 * self.S * dt)
         self.yaw_t = 0.25
         if self.st > self.nap_for:
             self.wake(False)
@@ -1163,6 +1446,8 @@ class Buddy:
     def st_shorts_hit(self, dt):
         self.yaw_t = 0.0
         k = self.kw
+        if not k.get("jumped"):
+            self.squash = max(self.squash, 0.55 * min(1.0, self.st / 0.3))
         if not k.get("jumped") and self.st > 0.35:
             k["jumped"] = True
             self.vh = 3.8
@@ -1188,6 +1473,10 @@ class Buddy:
 
     def st_couch_wait(self, dt):
         if self.st > 0.9:
+            self.pop_level = 1.0
+            self.drink_level = 1.0
+            self.lap_k = 0.0
+            self.carry_item = None
             self.couch = [self.x - 1.55 * self.S, self.y]
             self.set_state("couch_in")
 
@@ -1206,26 +1495,77 @@ class Buddy:
         cx, cy = self.couch
         k = self.kw
         if not k.get("hop"):
-            if self.walk_to(cx + 1.45 * self.S, cy, 1.4, dt, free=True):
+            if k.get("crouch") is None:
+                if self.walk_to(cx + 1.45 * self.S, cy, 1.4, dt, free=True):
+                    k["crouch"] = self.st
+                return
+            self.yaw_t = -math.pi / 2
+            self.squash = max(self.squash, 0.5 * min(1.0, (self.st - k["crouch"]) / 0.25))
+            if self.st - k["crouch"] > 0.3:
                 k["hop"] = True
                 self.floor = SEAT_FLOOR
-                self.vh = 3.4
+                self.vh = 3.6
             return
-        if self.walk_to(cx + 0.38 * self.S, cy, 2.0, dt, free=True) and self.h == self.floor and self.vh == 0:
+        if self.walk_to(cx + 0.3 * self.S, cy, 2.0, dt, free=True) and self.h == self.floor and self.vh == 0:
             self.popcorn = True
             self.set_state("watch", back=k.get("back"))
 
     def on_watch(self):
         self.floor = SEAT_FLOOR
+        self.yaw_t = 0.0
         self.next_comment = self.t + random.uniform(60, 120)
         back = self.kw.get("back")
+        if self.carry_item == "bucket":
+            self.lap_k = 1.0
+        self.carry_item = None
+        self.act = "rest"
+        self.act_t = 0.0
+        self.act_len = 1.2
+        self.act_done = True
+        self.next_act = "sip" if back == "drink" else "eat"
         if back:
             self.say(self.line("back_" + back))
         else:
             self.say(self.line("watch_start"))
 
+    def next_action(self):
+        opts = [("rest", 2.0)]
+        if self.pop_level > 0:
+            opts.append(("eat", 6.0))
+        if self.drink_level > 0 and self.act != "sip":
+            opts.append(("sip", 2.5))
+        choice = self.next_act
+        self.next_act = None
+        if choice not in [o[0] for o in opts]:
+            r = random.uniform(0, sum(w for _, w in opts))
+            choice = opts[-1][0]
+            for name, w in opts:
+                r -= w
+                if r <= 0:
+                    choice = name
+                    break
+        self.act = choice
+        self.act_t = 0.0
+        self.act_done = False
+        self.act_len = {"eat": 3.6, "sip": 4.4}.get(choice) or random.uniform(1.5, 3.5)
+
     def st_watch(self, dt):
-        self.yaw_t = wrap(math.pi + 0.4)
+        self.yaw_t = 0.0
+        self.act_t += dt
+        q = self.act_t / self.act_len
+        if not self.act_done:
+            if self.act == "eat" and q >= 0.5:
+                self.act_done = True
+                self.pop_level = max(0.0, self.pop_level - 1.0 / 150)
+                mx, my = self.mouth_px
+                sc = self.sc
+                for _ in range(3):
+                    self.crumbs.append([mx + random.uniform(-6, 6) * sc, my + 2 * sc, random.uniform(-50, 50) * sc, random.uniform(-90, -20) * sc, 0.0])
+            elif self.act == "sip" and q >= 0.7:
+                self.act_done = True
+                self.drink_level = max(0.0, self.drink_level - 1.0 / 30)
+        if self.act_t >= self.act_len:
+            self.next_action()
         self.watch_time += dt
         if not self.video_on:
             self.set_state("couch_away")
@@ -1239,7 +1579,18 @@ class Buddy:
             self.say(self.line("watch"), voice=False)
 
     def on_break_out(self):
-        self.break_kind = random.choice(["popcorn", "bathroom", "drink"])
+        opts = [("popcorn", 1 + 3 * (self.pop_level < 0.35)), ("bathroom", 1), ("drink", 1 + 3 * (self.drink_level < 0.35))]
+        r = random.uniform(0, sum(w for _, w in opts))
+        self.break_kind = "drink"
+        for name, w in opts:
+            r -= w
+            if r <= 0:
+                self.break_kind = name
+                break
+        if self.break_force:
+            self.break_kind = self.break_force
+            self.break_force = None
+        self.carry_item = {"popcorn": "bucket", "drink": "cup"}.get(self.break_kind)
         self.say(self.line("brk_" + self.break_kind))
         self.vh = 2.6
         self.tx, self.ty = self.W + 1.0 * self.S, self.couch[1]
@@ -1252,9 +1603,14 @@ class Buddy:
         if not self.video_on:
             self.set_state("couch_away")
         elif self.st > (6.0 if self.break_kind == "bathroom" else 4.0):
+            if self.break_kind == "popcorn":
+                self.pop_level = 1.0
+            elif self.break_kind == "drink":
+                self.drink_level = 1.0
             self.set_state("couch_climb", back=self.break_kind)
 
     def on_couch_away(self):
+        self.carry_item = None
         self.say(self.line("couch_done"))
         if self.h > 0:
             self.vh = max(self.vh, 2.4)
@@ -1389,6 +1745,10 @@ class Buddy:
             self.alive = False
 
     def poke(self):
+        if self.state == "pc_sleep" and self.kw.get("ph") in ("go", "in", "night"):
+            self.say(self.line("sl_stay"))
+            self.set_state("idle")
+            return
         if self.state == "sleep":
             self.wake(True)
             return
@@ -1408,7 +1768,7 @@ class Buddy:
             self.yaw_t = 0.0
 
     def on_press(self, e):
-        if self.state in ("leave", "thrown", "grab", "shorts_hit"):
+        if self.state in ("leave", "thrown", "grab", "shorts_hit") or self.state.startswith("pc_"):
             return
         self.press = (e.x, e.y)
 
@@ -1502,6 +1862,444 @@ class Buddy:
         self.notes = []
         self.carry = None
         self.note_drag = None
+
+    def menu_cmd(self, name):
+        if name == "toggle_voice":
+            self.v_voice.set(not self.helper.on)
+            self.toggle_voice()
+            return
+        if name == "toggle_steal":
+            self.v_steal.set(not self.steal)
+            self.toggle_steal()
+            return
+        if name == "toggle_auto":
+            self.v_auto.set(not self.autostart)
+            self.toggle_auto()
+            return
+        if name == "clear":
+            self.clear_notes()
+            return
+        if name == "quit":
+            self.quit()
+            return
+        if self.state in ("leave", "held", "thrown", "pc_off", "pc_off_cancel", "pc_sleep", "pc_restart"):
+            return
+        if self.state == "watch" and name == "drink":
+            self.break_force = "drink"
+            self.set_state("break_out")
+            return
+        self.end_activity()
+        self.unlock_cursor()
+        self.press = None
+        if self.carry_item == "bucket":
+            self.lap_k = 0.0
+        self.carry_item = None
+        if not self.visible() or self.state in ("fetch_wait", "couch_wait", "break_wait", "drink_wait"):
+            self.x = clamp(self.x, 0.6 * self.S, self.W - 0.6 * self.S)
+            self.y = clamp(self.y, 0.4 * self.H, self.H - 0.45 * self.S)
+        if self.h > 0:
+            self.vh = max(self.vh, 2.4)
+        if name == "bed":
+            self.set_state("to_bed", dur=300.0, line=self.line("bed_cmd"))
+        elif name == "chase":
+            if self.steal:
+                self.say(self.line("poke_chase"))
+                self.set_state("chase", delay=0.4, poked=True)
+            else:
+                self.say(self.line("no_steal"))
+                self.set_state("idle")
+        elif name in ("drink", "dance", "wave", "come", "fetch", "pc_off", "pc_sleep", "pc_restart"):
+            self.set_state({"drink": "drink_go"}.get(name, name))
+
+    def on_drink_go(self):
+        self.say(self.line("drink_go"))
+        self.side = -1 if self.x < self.W / 2 else 1
+        self.tx = -1.2 * self.S if self.side < 0 else self.W + 1.2 * self.S
+        self.ty = clamp(self.y, 0.45 * self.H, self.H - 0.5 * self.S)
+
+    def st_drink_go(self, dt):
+        if self.walk_to(self.tx, self.ty, 1.8, dt, free=True):
+            self.set_state("drink_wait")
+
+    def st_drink_wait(self, dt):
+        if self.st > 2.5:
+            self.carry_item = "cup"
+            self.set_state("drink_back")
+
+    def on_drink_back(self):
+        self.tx = (0.28 if self.side < 0 else 0.72) * self.W + random.uniform(-0.08, 0.08) * self.W
+
+    def st_drink_back(self, dt):
+        if self.walk_to(self.tx, self.ty, 1.3, dt, free=True):
+            self.set_state("drink_sip")
+
+    def on_drink_sip(self):
+        self.yaw_t = 0.0
+        self.say(self.line("drink_back"))
+
+    def st_drink_sip(self, dt):
+        self.yaw_t = 0.0
+        if self.st > 7.3 and not self.kw.get("done"):
+            self.kw["done"] = True
+            self.say(self.line("drink_done"))
+        if self.st > 8.8:
+            self.toss_cup()
+            self.carry_item = None
+            self.set_state("idle")
+
+    def toss_cup(self):
+        hx, hy = self.hand
+        self.flyer = [hx, self.y + 0.05 * self.S, (self.y - hy) / (self.S * CP), random.choice((-1, 1)) * 1.6 * self.S, -1.4 * self.S, 5.0, 0.0]
+        self.vh = max(self.vh, 1.8)
+
+    def on_come(self):
+        self.say(self.line("come"))
+
+    def st_come(self, dt):
+        cx, cy = self.cursor()
+        tx = clamp(cx, 0.6 * self.S, self.W - 0.6 * self.S)
+        ty = clamp(cy + 0.75 * self.S, 1.5 * self.S, self.H - 0.2 * self.S)
+        if self.walk_to(tx, ty, 2.4, dt) or self.st > 9:
+            self.set_state("wave", line=self.line("come_done"))
+
+    def on_pc_off(self):
+        self.sd = 0.0
+        self.y = clamp(self.y, 0.45 * self.H, self.H - 0.5 * self.S)
+        self.say(self.line("sd_start"))
+        self.kw["lines"] = list(LINES["sd_push"])
+        self.kw["next"] = 2.0
+
+    def st_pc_off(self, dt):
+        k = self.kw
+        T = self.st
+        S = self.S
+        f = clamp(T / 10.0, 0.0, 1.0)
+        e = (f ** 1.25) * (self.W + 1.6 * S)
+        if T < 9.4:
+            e -= 0.03 * self.W * abs(math.sin(T * 2.2)) * f
+        self.sd = max(0.0, e)
+        edge = self.sd + 0.45 * S
+        if not k.get("fired"):
+            if not k.get("pushing"):
+                self.walk_to(edge, self.y, 3.0, dt, free=True)
+                if self.x <= edge + 2:
+                    k["pushing"] = True
+            if k.get("pushing"):
+                self.x = edge
+                self.yaw_t = -math.pi / 2
+                self.moving = 1
+                self.mspeed = 2.6
+            if T >= k["next"] and T < 8.4 and k["lines"]:
+                k["next"] = T + 2.1
+                self.say(k["lines"].pop(0))
+            if T >= 8.4 and not k.get("bye"):
+                k["bye"] = True
+                self.say(self.line("sd_end"))
+            if T >= 10.4:
+                k["fired"] = T
+                if not self.power("off"):
+                    k["fail"] = True
+        elif k.get("fail") or T - k["fired"] > 30:
+            self.x = self.W - 0.8 * self.S
+            self.set_state("pc_off_cancel", line=self.line("sd_fail"))
+
+    def on_pc_off_cancel(self):
+        self.say(self.kw.get("line") or self.line("sd_cancel"))
+        self.sd0 = self.sd
+        self.x = min(self.x, self.W - 0.8 * self.S)
+        self.yaw_t = 0.0
+
+    def st_pc_off_cancel(self, dt):
+        self.sd = self.sd0 * (1 - smooth(self.st / 0.9))
+        if self.st > 1.6:
+            self.sd = 0.0
+            self.set_state("idle")
+
+    def on_cancel(self, e=None):
+        if self.state == "pc_off" and not self.kw.get("fired"):
+            self.set_state("pc_off_cancel")
+        elif self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug"):
+            self.say(self.line("rs_cancel"))
+            self.set_state("idle")
+        return "break"
+
+    def go_phase(self, name):
+        self.kw["ph"] = name
+        self.ph_t = 0.0
+
+    def on_pc_sleep(self):
+        self.say(self.line("sl_start"))
+        self.go_phase("go")
+
+    def st_pc_sleep(self, dt):
+        k = self.kw
+        ph = k["ph"]
+        self.ph_t += dt
+        bx, by = self.bed
+        if ph == "go":
+            if self.walk_to(bx - 1.0 * self.S, by + 0.06 * self.S, 1.6, dt, free=True):
+                self.go_phase("in")
+                self.floor = BED_FLOOR
+                self.vh = 3.0
+            return
+        self.floor = BED_FLOOR
+        if self.h > self.floor + 0.01:
+            self.x += clamp(bx - self.x, -3 * self.S * dt, 3 * self.S * dt)
+            self.y += clamp(by - self.y, -3 * self.S * dt, 3 * self.S * dt)
+        self.yaw_t = 0.25
+        if ph == "in":
+            if self.h == self.floor and self.vh == 0 and self.ph_t > 0.3:
+                self.x, self.y = bx, by
+                self.go_phase("night")
+                self.say(self.line("sl_night"))
+        elif ph == "night":
+            if self.ph_t > 2.0:
+                self.go_phase("flick")
+        elif ph == "flick":
+            if self.ph_t > 0.45 and self.switch_on:
+                self.switch_on = False
+                self.squash = max(self.squash, 0.15)
+            if self.ph_t > 1.0:
+                self.go_phase("fade")
+        elif ph == "fade":
+            self.veil_alpha(min(1.0, self.ph_t / 1.6))
+            if self.ph_t > 1.9:
+                self.go_phase("zz")
+                self.resumed = False
+                k["mon"] = False
+                self.root.update_idletasks()
+                if not self.power("sleep"):
+                    k["fail"] = True
+        elif ph == "zz":
+            if self.resumed or (not WIN and self.ph_t > 4.0):
+                if not self.locked():
+                    self.go_phase("wake")
+            elif WIN and not k["mon"] and self.ph_t > 3.0:
+                k["mon"] = True
+                k["inp"] = self.last_input()
+                self.monitor_off()
+            elif k["mon"] and self.last_input() != k["inp"] and not self.locked():
+                self.go_phase("wake")
+        elif ph == "wake":
+            self.veil_alpha(1.0 - smooth(self.ph_t / 4.0))
+            if self.ph_t > 1.0 and not k.get("gm"):
+                k["gm"] = True
+                self.say(self.line("sl_morning"))
+            if self.ph_t > 2.65 and not self.switch_on:
+                self.switch_on = True
+            if self.ph_t > 4.2:
+                self.veil_alpha(0.0)
+                self.floor = 0.0
+                self.vh = 2.6
+                self.set_state("idle")
+
+    def on_pc_restart(self):
+        self.say(self.line("rs_start"))
+        S = self.S
+        self.outlet = (0.9 * S, self.H - 1.15 * S)
+        self.kw["spot"] = (self.outlet[0] + 0.86 * S, self.outlet[1] + CP * 0.58 * S)
+        self.plug = self.outlet
+        self.go_phase("go")
+
+    def st_pc_restart(self, dt):
+        k = self.kw
+        ph = k["ph"]
+        self.ph_t += dt
+        S = self.S
+        sx, sy = k["spot"]
+        if ph == "go":
+            if self.walk_to(sx, sy, 1.9, dt, free=True):
+                self.go_phase("face")
+                self.say(self.line("rs_line"))
+            return
+        if ph == "face":
+            self.yaw_t = RS_YAW
+            if self.ph_t > 3.2:
+                self.go_phase("grab")
+        elif ph == "grab":
+            self.yaw_t = RS_YAW
+            if self.ph_t > 0.6:
+                self.go_phase("tug")
+                k["tugs"] = 0
+        elif ph == "tug":
+            self.yaw_t = RS_YAW
+            n = int(self.ph_t / 0.85)
+            if n > k["tugs"] and n <= 3:
+                k["tugs"] = n
+                self.say(LINES["rs_tug"][min(n, 3) - 1])
+            w = math.sin(min(1.0, (self.ph_t % 0.85) / 0.85) * math.pi)
+            self.x = sx + 0.1 * S * w
+            self.moving = -1
+            self.mspeed = 1.8
+            if self.ph_t > 0.85 * 3 + 0.4:
+                self.go_phase("pop")
+                self.say(self.line("rs_pop"))
+                self.vh = 3.2
+                k["stars"] = True
+                k["spark"] = 0.0
+        elif ph == "pop":
+            self.yaw_t = RS_YAW
+            if self.h > 0 or self.ph_t < 0.2:
+                self.x += 2.6 * S * dt
+            if self.ph_t > 1.8:
+                k["stars"] = False
+                self.go_phase("crt")
+                self.veil_alpha(1.0)
+        elif ph == "crt":
+            self.draw_crt(self.ph_t / 0.8)
+            if self.ph_t > 0.95:
+                self.go_phase("fire")
+                self.store["restart_by_me"] = True
+                save_state(self.store)
+                if not self.power("restart"):
+                    k["fail"] = True
+        elif ph == "fire":
+            if k.get("fail") or self.ph_t > 30:
+                self.store.pop("restart_by_me", None)
+                save_state(self.store)
+                self.veil_alpha(0.0)
+                self.say(self.line("rs_fail"))
+                self.set_state("idle")
+
+    def power(self, what):
+        if not WIN:
+            return False
+        try:
+            if what == "sleep":
+                enable_shutdown_privilege()
+                p = ctypes.windll.powrprof
+                p.SetSuspendState.argtypes = [ctypes.c_bool, ctypes.c_bool, ctypes.c_bool]
+                return bool(p.SetSuspendState(False, False, False))
+            subprocess.Popen(["shutdown", "/s" if what == "off" else "/r", "/t", "0"], creationflags=0x08000000)
+            return True
+        except Exception:
+            return False
+
+    def monitor_off(self):
+        if self.u:
+            try:
+                self.u.PostMessageW(ctypes.c_void_p(0xFFFF), 0x0112, 0xF170, 2)
+            except Exception:
+                pass
+
+    def last_input(self):
+        if not self.u:
+            return 0
+        try:
+            li = LASTINPUTINFO()
+            li.cbSize = ctypes.sizeof(LASTINPUTINFO)
+            self.u.GetLastInputInfo(ctypes.byref(li))
+            return li.dwTime
+        except Exception:
+            return 0
+
+    def locked(self):
+        if not self.u:
+            return False
+        try:
+            return not self.u.GetForegroundWindow()
+        except Exception:
+            return False
+
+    def veil_alpha(self, a):
+        if a <= 0.001:
+            if self.veil is not None:
+                self.veil.destroy()
+                self.veil = None
+                self.veil_cv = None
+            return
+        if self.veil is None:
+            v = tk.Toplevel(self.root)
+            v.overrideredirect(True)
+            v.geometry("%dx%d+0+0" % (self.W, self.H))
+            v.configure(bg="black")
+            v.attributes("-topmost", True)
+            c = tk.Canvas(v, width=self.W, height=self.H, bg="black", highlightthickness=0, bd=0)
+            c.pack()
+            self.veil = v
+            self.veil_cv = c
+        try:
+            self.veil.attributes("-alpha", a)
+        except tk.TclError:
+            pass
+        self.veil.lift()
+
+    def draw_crt(self, q):
+        c = self.veil_cv
+        if c is None:
+            return
+        c.delete("all")
+        W, H = self.W, self.H
+        cx, cy = W / 2, H / 2
+        if q < 0.35:
+            k = smooth(q / 0.35)
+            h = max(2.0, H * (1 - k) / 2)
+            c.create_rectangle(0, cy - h, W, cy + h, fill="white", outline="")
+        elif q < 0.7:
+            k = smooth((q - 0.35) / 0.35)
+            w = max(3.0, W * (1 - k) / 2)
+            c.create_rectangle(cx - w, cy - 2, cx + w, cy + 2, fill="white", outline="")
+        elif q < 1.0:
+            r = 4 * self.sc * (1 - (q - 0.7) / 0.3)
+            c.create_oval(cx - r, cy - r, cx + r, cy + r, fill="white", outline="")
+
+    def toggle_auto(self):
+        self.autostart = self.v_auto.get()
+        set_autostart(self.autostart)
+        self.store["autostart"] = self.autostart
+        save_state(self.store)
+        self.say(self.line("auto_on" if self.autostart else "auto_off"))
+
+    def start_tray(self):
+        if not WIN:
+            return
+        try:
+            import pystray
+        except Exception:
+            return
+        try:
+            img = tray_image()
+            if img is None:
+                return
+
+            def act(name):
+                return lambda icon, item: self.inbox.put(name)
+
+            I = pystray.MenuItem
+            menu = pystray.Menu(
+                I("Come here", act("come"), default=True),
+                I("Do something", pystray.Menu(
+                    I("Go to bed", act("bed")),
+                    I("Grab a drink", act("drink")),
+                    I("Dance", act("dance")),
+                    I("Say hi", act("wave")),
+                    I("Chase my mouse", act("chase")),
+                    I("Bring me a note", act("fetch")),
+                )),
+                I("Power", pystray.Menu(
+                    I("Sleep", act("pc_sleep")),
+                    I("Restart", act("pc_restart")),
+                    I("Shut down", act("pc_off")),
+                )),
+                pystray.Menu.SEPARATOR,
+                I("Talk out loud", act("toggle_voice"), checked=lambda item: self.helper.on),
+                I("Mess with my mouse", act("toggle_steal"), checked=lambda item: self.steal),
+                I("Start with Windows", act("toggle_auto"), checked=lambda item: self.autostart),
+                I("Clear notes", act("clear")),
+                I("Quit", act("quit")),
+            )
+            self.tray = pystray.Icon("ClaudeBuddy", img, "Claude Buddy", menu)
+            threading.Thread(target=self.tray.run, daemon=True).start()
+        except Exception:
+            self.tray = None
+
+    def stop_tray(self):
+        if self.tray is not None:
+            try:
+                self.tray.stop()
+            except Exception:
+                pass
+            self.tray = None
 
     def poll_screen(self):
         u = self.u
@@ -1597,8 +2395,10 @@ class Buddy:
         self.mspeed = 0.0
         if self.u:
             if self.u.GetAsyncKeyState(0x1B) & 0x8000:
+                if self.state in ("pc_off", "pc_restart"):
+                    self.on_cancel()
                 self.esc += dt
-                if self.esc > 1.0:
+                if self.esc > 1.0 and not self.state.startswith("pc_"):
                     self.quit()
             else:
                 self.esc = 0.0
@@ -1626,13 +2426,43 @@ class Buddy:
         if self.state == "sleep" and self.st > 1.2:
             self.z_t -= dt
             if self.z_t <= 0:
-                self.z_t = 1.1
-                self.zs.append([self.top[0] + 0.2 * self.S, self.top[1] + 0.1 * self.S, 0.0])
+                self.z_t = 0.95
+                self.zs.append([self.top[0] + 0.18 * self.S, self.top[1] + 0.12 * self.S, 0.0])
         for z in self.zs:
             z[2] += dt
-            z[1] -= 24 * self.sc * dt
-            z[0] += math.sin(z[2] * 3) * 12 * self.sc * dt + 8 * self.sc * dt
-        self.zs = [z for z in self.zs if z[2] < 2.4]
+            z[1] -= 26 * self.sc * dt
+            z[0] += math.sin(z[2] * 3) * 14 * self.sc * dt + 10 * self.sc * dt
+        self.zs = [z for z in self.zs if z[2] < 2.6]
+        if self.crumbs:
+            for c in self.crumbs:
+                c[4] += dt
+                c[3] += 900 * self.sc * dt
+                c[0] += c[2] * dt
+                c[1] += c[3] * dt
+            self.crumbs = [c for c in self.crumbs if c[4] < 0.45]
+        if self.moving and self.mspeed >= 1.8 and self.h <= 0.001 and self.floor == 0:
+            n = int(math.floor(self.phase / math.pi))
+            if n != self.step_n:
+                self.step_n = n
+                fx, fz = math.sin(self.yaw), math.cos(self.yaw)
+                self.puffs.append([self.x - fx * 0.3 * self.S + random.uniform(-4, 4) * self.sc, self.y - fz * 0.3 * self.S * SP, 0.0])
+        if self.puffs:
+            for f in self.puffs:
+                f[2] += dt
+                f[1] -= 10 * self.sc * dt
+            self.puffs = [f for f in self.puffs if f[2] < 0.45]
+        self.lap_k += clamp((1.0 if self.state == "watch" else 0.0) - self.lap_k, -dt * 2.5, dt * 2.5)
+        if self.flyer:
+            f = self.flyer
+            f[0] += f[3] * dt
+            f[1] += f[4] * dt
+            f[5] -= G * dt
+            f[2] += f[5] * dt
+            f[6] += dt * 9
+            if f[2] <= 0:
+                for _ in range(3):
+                    self.puffs.append([f[0] + random.uniform(-8, 8) * self.sc, f[1], 0.0])
+                self.flyer = None
         target = 1.0 if self.state == "dance" else 0.0
         self.disco += clamp(target - self.disco, -dt * 1.6, dt * 1.6)
         if self.t > self.next_chat:
@@ -1651,6 +2481,7 @@ class Buddy:
     def build(self):
         t = self.t
         st = self.state
+        kw = self.kw
         br = math.sin(t * (1.3 if st == "sleep" else 2.4))
         bob = 0.0
         lean = 0.0
@@ -1659,33 +2490,39 @@ class Buddy:
         sy = 1 + (0.04 if st == "sleep" else 0.022) * br
         side = 0.2 + 0.03 * br
         arms = [[side, 0.0], [side, 0.0]]
+        aims = [None, None]
         feet = [[0.0, 0.0], [0.0, 0.0]]
         spin = t * 0.6
         pulse = 1.0
-        kernel = False
-        chew = False
+        eyes = None
+        mouth = None
+        fs = 1.0
+        swq = None
+        ph = kw.get("ph")
         if self.moving:
             spd = self.mspeed
             amp = min(1.0, spd)
-            run = clamp((spd - 1.4) / 1.4, 0.0, 1.0)
+            run = clamp((spd - 1.4) / 1.2, 0.0, 1.0)
             s = math.sin(self.phase)
             c = math.cos(self.phase)
-            stride = (0.1 + 0.06 * run) * amp
-            lift = (0.06 + 0.05 * run) * amp
+            stride = (0.1 + 0.07 * run) * amp
+            lift = (0.06 + 0.08 * run) * amp
             feet[0] = [lift * max(0.0, c), stride * s]
             feet[1] = [lift * max(0.0, -c), -stride * s]
-            bob = 0.035 * abs(c) * amp
-            roll = 0.07 * s * amp
-            arms[0][1] = 0.5 * s * amp
-            arms[1][1] = -0.5 * s * amp
-            lean = (0.06 + 0.2 * run) if self.moving > 0 else -0.05
+            bob = (0.035 + 0.06 * run) * abs(c) * amp
+            roll = (0.07 - 0.03 * run) * s * amp
+            sw = (0.5 + 0.45 * run) * amp
+            arms[0] = [side + 0.12 * run, sw * s - 0.3 * run]
+            arms[1] = [side + 0.12 * run, -sw * s - 0.3 * run]
+            lean = (0.06 + 0.24 * run) if self.moving > 0 else -0.05
+            sy *= 1 + 0.06 * run * (abs(c) - 0.5)
         if st == "chase":
             w = 0.1 * math.sin(t * 14)
             arms = [[0.15, -1.35 + w], [0.15, -1.35 - w]]
         elif st == "grab" and self.grabbing:
             arms[1] = [0.1, -1.6]
             arms[0] = [0.4 + 0.12 * math.sin(t * 8), 0.2]
-        elif st in ("fetch_back", "couch_in") or (st == "couch_away" and self.kw.get("pushing")):
+        elif st in ("fetch_back", "couch_in") or (st == "couch_away" and kw.get("pushing")):
             arms = [[0.12, -1.4], [0.12, -1.4]]
         elif st in ("wave", "leave"):
             arms[1] = [2.75 + 0.4 * math.sin(t * 11), -0.2]
@@ -1710,6 +2547,68 @@ class Buddy:
             lean = 0.08 * math.cos(t * 4.5)
             spin = t * 7
             arms = [[0.45, 0.2 * math.sin(t * 4)], [0.45, -0.2 * math.sin(t * 4)]]
+        elif st == "to_bed" and kw.get("yawn") is not None:
+            e = math.sin(clamp((self.st - kw["yawn"]) / 1.5, 0.0, 1.0) * math.pi)
+            arms = [[side + 2.4 * e, -0.2 * e], [side + 2.4 * e, -0.2 * e]]
+            sy *= 1 + 0.08 * e
+            lean = -0.14 * e
+            mouth = ("yawn", e)
+            if e > 0.25:
+                eyes = "closed"
+        elif st == "pc_off" and kw.get("pushing"):
+            w = 0.08 * math.sin(t * 13)
+            arms = [[0.1, -1.5 + w], [0.1, -1.5 - w]]
+            lean = 0.36
+            eyes = "closed"
+            mouth = ("open", 0.6 + 0.4 * abs(math.sin(t * 6)))
+        elif st == "pc_off_cancel":
+            eyes = "happy"
+        elif st == "pc_restart" and ph in ("grab", "tug"):
+            swq = -1.0
+            arms[1] = [0.9, 0.0]
+            if ph == "tug":
+                w = math.sin(min(1.0, (self.ph_t % 0.85) / 0.85) * math.pi)
+                roll = -0.22 * w
+                arms[1] = [0.9 + 0.5 * w, 0.0]
+                if w > 0.4:
+                    eyes = "closed"
+                mouth = ("open", 0.3 + 0.6 * w)
+        elif st == "pc_restart" and ph in ("pop", "crt", "fire"):
+            if self.h > 0.02:
+                arms = [[1.6 + 0.3 * math.sin(t * 14), -0.4], [1.6 + 0.3 * math.sin(t * 14 + 2), -0.4]]
+                mouth = ("o", 0.0)
+            else:
+                bob = -0.1
+                feet = [[0.0, 0.2], [0.0, 0.2]]
+                lean = -0.22
+                arms = [[0.5, -0.3], [0.5, -0.3]]
+                eyes = "x"
+        elif st == "pc_sleep" and ph not in (None, "go"):
+            sit = min(1.0, self.ph_t * 1.5) if ph == "in" else 1.0
+            bob = -0.08 * sit
+            feet = [[0.0, 0.18 * sit], [0.0, 0.18 * sit]]
+            lean = -0.25 * sit
+            arms = [[0.35, -0.25 * sit], [0.35, -0.25 * sit]]
+            spin = t * 0.2
+            if ph == "night":
+                eyes = "happy"
+                arms[1] = [2.4 + 0.35 * math.sin(t * 10), -0.2]
+            elif ph == "flick":
+                swq = self.ph_t / 0.9
+            elif ph == "fade":
+                eyes = "closed"
+            elif ph == "zz":
+                eyes = "closed"
+                mouth = ("snore", (br + 1) / 2)
+            elif ph == "wake":
+                if self.ph_t < 1.0:
+                    eyes = "closed"
+                elif self.ph_t < 2.0:
+                    e = math.sin((self.ph_t - 1.0) * math.pi)
+                    arms = [[side + 2.3 * e, -0.2 * e], [side + 2.3 * e, -0.2 * e]]
+                    eyes = "happy"
+                elif self.ph_t < 2.9:
+                    swq = (self.ph_t - 2.0) / 0.9
         elif st == "sleep":
             sit = min(1.0, self.st * 1.5)
             bob = -0.08 * sit
@@ -1717,26 +2616,15 @@ class Buddy:
             lean = -0.25 * sit
             arms = [[0.35, -0.25 * sit], [0.35, -0.25 * sit]]
             spin = t * 0.2
+            if self.st > 1.0:
+                mouth = ("snore", (br + 1) / 2)
         elif st == "watch":
             bob = -0.05
             feet = [[0.03, 0.17], [0.03, 0.17]]
-            lean = -0.08
-            p = (self.st % 4.5) / 4.5
-            if p < 0.2:
-                k = p / 0.2
-                arms[1] = [0.2 + 1.0 * k, 0.25 * k]
-            elif p < 0.42:
-                k = (p - 0.2) / 0.22
-                arms[1] = [1.2 - 1.05 * k, 0.25 - 1.95 * k]
-                kernel = True
-            elif p < 0.7:
-                arms[1] = [0.15, -1.7]
-                chew = True
-            else:
-                k = (p - 0.7) / 0.3
-                arms[1] = [0.15 + 0.05 * k, -1.7 * (1 - k)]
-            if chew:
-                bob += 0.012 * abs(math.sin(t * 14))
+            lean = -0.06
+            if self.act == "eat" and 0.5 <= self.act_t / self.act_len < 0.86:
+                bob += 0.012 * abs(math.sin(t * 11))
+                sx *= 1 + 0.015 * abs(math.sin(t * 11))
         talking = self.speech is not None and self.sp_t < self.sp_talk
         if talking:
             k = abs(math.sin(t * 10))
@@ -1751,9 +2639,57 @@ class Buddy:
         top = frame * T(0.0, (BY - PIV + BODY_R[1]) * sy - 0.03, 0.0)
         spark = top * T(0.0, 0.27, 0.0) * R(rot_x(-0.3)) * R(rot_z(spin)) * R(scl(pulse, pulse, pulse))
         sh_y = (BY + 0.02 - PIV) * sy
+        S = self.S
+        ox, oy = self.x, self.y
+        croot = None
+        if self.couch is not None:
+            cx, cy = self.couch
+            croot = CAM * T((cx - ox) / S, 0.0, (cy - oy) / (S * SP))
+        mp = self.a_mouth[0]
+        M = (mp[0] * sx, (mp[1] + BY - PIV) * sy, mp[2] * sx)
+        fk = 1.0
+        kernel = False
+        cup_at = None
+        carrying = self.carry_item if st in ("break_out", "break_wait", "couch_climb", "drink_back", "drink_sip") else None
+        if st == "watch":
+            fk = smooth(self.st / 0.5)
+            aims, kernel, cup_at, e2, m2 = self.watch_pose(frame, croot, M)
+            eyes = eyes or e2
+            mouth = mouth or m2
+        elif st == "drink_sip":
+            aims[1], cup_at, e2, m2 = self.sip_pose(M)
+            eyes = eyes or e2
+            mouth = mouth or m2
+        elif swq == -1.0:
+            tx, ty = self.outlet
+            aims[0] = inv_pt(frame, CAM(((tx - ox) / S, (oy - ty) / (S * CP), 0.0)))
+            fs = 0.0
+            fk = smooth(self.ph_t / 0.5) if ph == "grab" else 1.0
+        elif swq is not None:
+            bx, by = self.bed
+            tgt = inv_pt(frame, CAM(((bx - ox) / S + SW_POS[0], SW_POS[1], (by - oy) / (S * SP) + SW_POS[2])))
+            if 0.45 < swq < 0.75:
+                tgt = (tgt[0], tgt[1] - 0.04, tgt[2])
+            aims[0] = tgt
+            fs = 0.0
+            fk = smooth(swq / 0.35) if swq < 0.5 else smooth((1 - swq) / 0.35)
+        elif carrying == "bucket":
+            aims = [(-0.13, 0.12, 0.52), (0.13, 0.12, 0.52)]
+        elif carrying == "cup":
+            aims[1] = (0.26, 0.2, 0.44)
+            cup_at = sub(aims[1], CUP_GRAB)
+
         arm_xf = []
         for i, sg in enumerate((-1, 1)):
-            arm_xf.append(frame * T(sg * 0.44 * sx, sh_y, 0.0) * R(rot_z(sg * arms[i][0])) * R(rot_x(arms[i][1])))
+            s0 = (sg * 0.44 * sx, sh_y, 0.0)
+            if aims[i] is None:
+                arm_xf.append(frame * T(*s0) * R(rot_z(sg * arms[i][0])) * R(rot_x(arms[i][1])))
+                continue
+            rest = Xf(m_mul(rot_z(sg * arms[i][0]), rot_x(arms[i][1])), s0)((0.0, -0.33, 0.0))
+            sh = lerp3(s0, (sg * 0.27 * sx, 0.36 * sy, 0.32 * sx), fk * fs)
+            d = sub(lerp3(rest, aims[i], fk), sh)
+            ln = math.sqrt(dot(d, d)) or 1e-6
+            arm_xf.append(frame * T(*sh) * R(aim(d)) * R(scl(1.0, clamp(ln / 0.33, 0.7, 1.3), 1.0)))
         foot_xf = []
         for i, sg in enumerate((-1, 1)):
             foot_xf.append(root * T(sg * 0.19, feet[i][0], feet[i][1]) * R(rot_y(sg * 0.12)))
@@ -1766,18 +2702,26 @@ class Buddy:
         U.append(([(self.m_stalk, top, 0)], top(self.m_stalk.center)[2] + 0.02, False))
         U.append(([(r, spark, 0) for r in self.m_rays] + [(self.m_hub, spark, 1)], spark((0.0, 0.0, 0.0))[2] + 0.05, False))
         if kernel:
-            kx = arm_xf[1] * T(0.0, -0.33, 0.0)
-            U.append(([(self.m_kernel, kx, 0)], kx((0.0, 0.0, 0.0))[2] + 0.25, False))
-        S = self.S
-        ox, oy = self.x, self.y
-        if self.couch is not None:
-            cx, cy = self.couch
-            croot = CAM * T((cx - ox) / S, 0.0, (cy - oy) / (S * SP)) * R(rot_y(math.pi))
+            kp = arm_xf[0]((0.0, -0.36, 0.0))
+            U.append(([(self.m_kernel, Xf(frame.m, kp), 0)], kp[2] + 0.3, False))
+        if croot is not None:
             for mesh in self.m_couch:
                 U.append(([(mesh, croot, 0)], croot(mesh.center)[2], False))
-            if self.popcorn:
-                bx = croot * T(0.5, 0.45, 0.0)
-                U.append(([(self.m_bucket, bx, 0)] + [(m, bx, 1) for m in self.m_kernels], bx((0.0, 0.15, 0.0))[2], False))
+            bm = self.m_bucket if self.pop_level > 0 else self.m_bucket_empty
+            nk = int(math.ceil(self.pop_level * 4 - 1e-9))
+            if carrying == "bucket":
+                bxf = Xf(frame.m, frame((0.0, -0.04, 0.52)))
+            else:
+                k = smooth(self.lap_k)
+                bxf = Xf(frame.m if k > 0.5 else croot.m, lerp3(croot((-0.42, 0.45, 0.05)), frame((-0.1, -0.07, 0.48)), k))
+            U.append(([(bm, bxf, 0)] + [(m, bxf, 1) for m in self.m_kernels[:nk]], bxf((0.0, 0.15, 0.0))[2], False))
+        cxf = None
+        if cup_at is not None:
+            cxf = Xf(frame.m, frame(cup_at))
+        elif croot is not None:
+            cxf = Xf(croot.m, croot(CUP_REST))
+        if cxf is not None:
+            U.append(([(self.m_cup, cxf, 0), (self.m_straw, cxf, 1)], cxf((0.0, 0.1, 0.0))[2] + (0.15 if cup_at is not None else 0.0), False))
         U.sort(key=lambda u: u[1])
         self.units = U
         self.decal_xf = body
@@ -1786,15 +2730,22 @@ class Buddy:
         self.hand = (ox + hp[0] * S, oy - hp[1] * S)
         tp = spark((0.0, 0.22, 0.0))
         self.top = (ox + tp[0] * S, oy - tp[1] * S)
+        mq = body(mp)
+        self.mouth_px = (ox + mq[0] * S, oy - mq[1] * S)
+        if st == "pc_restart" and ph in ("tug", "pop", "crt", "fire"):
+            a = arm_xf[0]((0.0, -0.36, 0.0))
+            self.plug = (ox + a[0] * S, oy - a[1] * S)
 
         self.stars = []
-        if st == "dizzy":
+        if st == "dizzy" or kw.get("stars"):
             for k in range(3):
                 a = t * 3.2 + k * 2 * math.pi / 3
                 p = frame((0.34 * math.cos(a), (BY - PIV + BODY_R[1]) * sy + 0.08, 0.34 * math.sin(a)))
                 self.stars.append((ox + p[0] * S, oy - p[1] * S))
 
-        if st == "sleep":
+        if eyes is not None:
+            self.eyes = eyes
+        elif st == "sleep":
             self.eyes = "closed"
         elif st in ("wave", "dance", "leave"):
             self.eyes = "happy"
@@ -1804,13 +2755,65 @@ class Buddy:
             self.eyes = "closed"
         else:
             self.eyes = "open"
-        if st in ("held", "thrown") or (st == "chase" and self.st < 0.6):
+        if mouth is not None and not talking:
+            self.mouth_shape, self.mouth = mouth
+        elif st in ("held", "thrown") or (st == "chase" and self.st < 0.6):
             self.mouth_shape = "o"
-        elif talking or chew:
+        elif talking:
             self.mouth_shape = "open"
             self.mouth = 0.3 + 0.7 * abs(math.sin(t * 13))
         else:
             self.mouth_shape = "smile"
+
+    def watch_pose(self, frame, croot, M):
+        rest_l = (-0.24, 0.14, 0.52)
+        rest_r = (0.27, 0.08, 0.42)
+        al, ar = rest_l, rest_r
+        kernel = False
+        cup_at = None
+        eyes = None
+        mouth = None
+        t = self.t
+        q = self.act_t / self.act_len
+        if self.act == "eat":
+            above = (-0.1, 0.33, 0.48)
+            inside = (-0.1 + 0.025 * math.sin(t * 22), 0.17, 0.48)
+            bite = (M[0] - 0.06, M[1] - 0.02, M[2] + 0.09)
+            al = track([(0.0, rest_l), (0.14, above), (0.2, inside), (0.27, inside), (0.34, above), (0.5, bite), (0.55, bite), (0.72, rest_l)], q)
+            kernel = 0.27 <= q < 0.5
+            if 0.36 <= q < 0.5:
+                mouth = ("open", 0.4 + 0.6 * smooth((q - 0.36) / 0.12))
+            elif 0.5 <= q < 0.86:
+                mouth = ("open", 0.35 * abs(math.sin(t * 11)))
+                eyes = "happy"
+        elif self.act == "sip" and croot is not None:
+            grab = add(inv_pt(frame, croot(CUP_REST)), CUP_GRAB)
+            hold = add(add(M, (0.09, -0.305, 0.05)), CUP_GRAB)
+            ar = track([(0.0, rest_r), (0.16, grab), (0.2, grab), (0.36, hold), (0.7, hold), (0.84, grab), (0.88, grab), (1.0, rest_r)], q)
+            if 0.18 <= q < 0.86:
+                cup_at = sub(ar, CUP_GRAB)
+            if 0.36 <= q < 0.7:
+                mouth = ("sip", 0.5 + 0.5 * math.sin(t * 9))
+                eyes = "closed"
+            elif 0.7 <= q < 0.84:
+                mouth = ("open", 0.55)
+                eyes = "happy"
+        return [al, ar], kernel, cup_at, eyes, mouth
+
+    def sip_pose(self, M):
+        low = (0.26, 0.2, 0.44)
+        hold = add(add(M, (0.09, -0.305, 0.05)), CUP_GRAB)
+        q = (self.st % 3.6) / 3.6
+        ar = track([(0.0, low), (0.2, hold), (0.62, hold), (0.82, low)], q)
+        eyes = None
+        mouth = None
+        if 0.2 <= q < 0.62:
+            mouth = ("sip", 0.5 + 0.5 * math.sin(self.t * 9))
+            eyes = "closed"
+        elif 0.62 <= q < 0.78:
+            mouth = ("open", 0.55)
+            eyes = "happy"
+        return ar, sub(ar, CUP_GRAB), eyes, mouth
 
     def decal_list(self):
         out = []
@@ -1828,8 +2831,15 @@ class Buddy:
                 out.append((a, bar(0.785, 0.045, 0.011), INK))
                 out.append((a, bar(-0.785, 0.045, 0.011), INK))
         a = self.a_mouth
+        m = self.mouth
         if self.mouth_shape == "o":
             out.append((a, ell(0, -0.01, 0.032, 0.04), MOUTH))
+        elif self.mouth_shape == "sip":
+            out.append((a, ell(0.006, -0.008, 0.018 + 0.004 * m, 0.022 + 0.006 * m, 10), MOUTH))
+        elif self.mouth_shape == "yawn":
+            out.append((a, ell(0, -0.02, 0.032 + 0.016 * m, 0.03 + 0.05 * m), MOUTH))
+        elif self.mouth_shape == "snore":
+            out.append((a, ell(0, -0.008, 0.016 + 0.008 * m, 0.012 + 0.016 * m, 10), MOUTH))
         elif self.mouth_shape == "open":
             w = 0.055
             depth = 0.02 + 0.045 * self.mouth
@@ -1908,6 +2918,13 @@ class Buddy:
         self.boval(bx - 0.98 * S, by - 0.32 * S, bx + 0.98 * S, by + 0.32 * S, "#262626", "", "bed", "-stipple gray50")
         units = [([(self.m_cushion, CAM, 0), (self.m_rim, CAM, 1)], 0.0, False), ([(self.m_pillow, CAM, 0)], 1.0, False)]
         self.draw_units(units, bx, by, "bed")
+        x1, y1 = self.bed_pt((SW_POS[0], 0.24, SW_POS[2]))
+        x2, y2 = self.bed_pt((SW_POS[0], SW_POS[1] - 0.08, SW_POS[2]))
+        cx, cy = self.bed_pt(SW_POS)
+        sc = self.sc
+        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, OUT, max(4, int(7 * sc))))
+        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill #9aa0aa -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, max(2, int(3.5 * sc))))
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #f4efe6 -outline %s -width %d -tags switch" % (self.cvw, cx - 0.085 * S, cy - 0.11 * S, cx + 0.085 * S, cy + 0.11 * S, OUT, max(2, int(2 * sc))))
         self.flush()
 
     def render(self):
@@ -1920,19 +2937,105 @@ class Buddy:
         if self.floor == 0:
             sw = 0.52 * S / (1 + 0.8 * self.h)
             self.boval(ox - sw, oy - sw * 0.36, ox + sw, oy + sw * 0.36, "#262626", "", "fx", "-stipple gray50")
+        self.draw_lever()
+        if self.sd > 0:
+            self.draw_panel()
+        held = self.state == "pc_restart" and self.kw.get("ph") in ("tug", "pop", "crt", "fire")
+        if self.state == "pc_restart" and self.outlet:
+            self.draw_outlet(not held)
         if self.disco > 0.5:
             self.draw_spots()
+        for f in self.puffs:
+            r = (4 + 26 * f[2]) * self.sc * (1 - 0.5 * f[2] / 0.45)
+            self.boval(f[0] - r, f[1] - r * 0.6, f[0] + r, f[1] + r * 0.6, "#efe9df", "#c9c1b5", "fx", "-stipple gray50")
         self.draw_units(self.units, ox, oy, "char", self.draw_decals)
+        for c in self.crumbs:
+            r = 2.4 * self.sc
+            self.boval(c[0] - r, c[1] - r, c[0] + r, c[1] + r, "#faf0c8", OUT, "fx")
+        if held and self.plug:
+            self.draw_plug(*self.plug, True)
+        if self.flyer:
+            f = self.flyer
+            r = 0.14 * S
+            self.boval(f[0] - r, f[1] - r * 0.36, f[0] + r, f[1] + r * 0.36, "#262626", "", "fx", "-stipple gray50")
+            xf = CAM * T(0.0, f[2], 0.0) * R(rot_z(f[6])) * R(rot_x(f[6] * 0.6))
+            self.draw_units([([(self.m_cup, xf, 0), (self.m_straw, xf, 1)], 0.0, False)], f[0], f[1], "fx")
         for sx, sy in self.stars:
             self.draw_star(sx, sy)
         for z in self.zs:
-            s = (7 + z[2] * 5) * self.sc
+            s = (9 + z[2] * 7) * self.sc * min(1.0, (2.6 - z[2]) / 0.45)
             pts = [c for u, v in Z_SHAPE for c in (z[0] + u * s, z[1] + v * s)]
             self.bpoly(pts, "white", OUT, "fx", max(1, int(1.5 * self.sc)))
         if self.disco > 0.001:
             self.draw_disco()
+        if (self.state == "pc_off" and not self.kw.get("fired")) or (self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug")):
+            self.draw_cancel("Cancel shutdown" if self.state == "pc_off" else "Cancel restart")
         self.flush()
         self.draw_bubble()
+
+    def bed_pt(self, p):
+        q = CAM(p)
+        return self.bed[0] + q[0] * self.S, self.bed[1] - q[1] * self.S
+
+    def draw_lever(self):
+        cx, cy = self.bed_pt(SW_POS)
+        S = self.S
+        if self.switch_on:
+            y1, y2 = cy - 0.075 * S, cy - 0.005 * S
+        else:
+            y1, y2 = cy + 0.005 * S, cy + 0.075 * S
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill %s -outline %s -width %d -tags fx" % (self.cvw, cx - 0.032 * S, y1, cx + 0.032 * S, y2, hexc(CLAY), OUT, max(1, int(1.5 * self.sc))))
+
+    def draw_panel(self):
+        e = self.sd
+        W, H, sc = self.W, self.H, self.sc
+        cv = self.cvw
+        self.batch.append("%s create rectangle -10 -10 %.1f %d -fill #0b5cad -outline {} -tags fx" % (cv, e, H + 10))
+        cx, cy = e - W / 2, H / 2
+        for i in range(5):
+            a = self.t * 5.0 - i * 0.38
+            a += 0.6 * math.sin(a)
+            r = 3.2 * sc
+            x = cx + 20 * sc * math.cos(a - math.pi / 2)
+            y = cy - 46 * sc + 20 * sc * math.sin(a - math.pi / 2)
+            self.batch.append("%s create oval %.1f %.1f %.1f %.1f -fill white -outline {} -tags fx" % (cv, x - r, y - r, x + r, y + r))
+        self.batch.append("%s create text %.1f %.1f -text {Shutting down} -fill white -font {{Segoe UI Light} 22} -tags fx" % (cv, cx, cy + 14 * sc))
+
+    def draw_cancel(self, label):
+        sc = self.sc
+        cx, y = self.W / 2, 22 * sc
+        w = 78 * sc
+        cv = self.cvw
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill white -outline %s -width %d -tags {fx cancelbtn}" % (cv, cx - w, y, cx + w, y + 34 * sc, OUT, max(2, int(2 * sc))))
+        self.batch.append("%s create text %.1f %.1f -text {%s} -fill %s -font {{Segoe UI} 11} -tags {fx cancelbtn}" % (cv, cx, y + 17 * sc, label, OUT))
+
+    def draw_plug(self, px, py, out):
+        S, sc, cv = self.S, self.sc, self.cvw
+        w = max(2, int(2 * sc))
+        if out:
+            for dy in (-0.045, 0.045):
+                self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #d9d4cc -outline %s -width 1 -tags fx" % (cv, px - 0.19 * S, py + (dy - 0.014) * S, px - 0.11 * S, py + (dy + 0.014) * S, OUT))
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #4a4a4a -outline %s -width %d -tags fx" % (cv, px - 0.12 * S, py - 0.09 * S, px + 0.12 * S, py + 0.09 * S, OUT, w))
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #5c5c5c -outline {} -tags fx" % (cv, px - 0.09 * S, py - 0.065 * S, px + 0.0 * S, py + 0.065 * S))
+
+    def draw_outlet(self, plug_in):
+        S, sc, cv = self.S, self.sc, self.cvw
+        ox, oy = self.outlet
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #f4efe6 -outline %s -width %d -tags fx" % (cv, ox - 0.17 * S, oy - 0.22 * S, ox + 0.17 * S, oy + 0.22 * S, OUT, max(2, int(2 * sc))))
+        for dx in (-0.055, 0.055):
+            self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #3a3530 -outline {} -tags fx" % (cv, ox + (dx - 0.015) * S, oy - 0.05 * S, ox + (dx + 0.015) * S, oy + 0.03 * S))
+        ph = self.kw.get("ph")
+        px, py = self.outlet if plug_in or not self.plug else self.plug
+        pts = (px + 0.12 * S, py + 0.02 * S, px + 0.3 * S, py + 0.15 * S, px + 0.3 * S, py + 0.55 * S, ox + 0.3 * S, self.H - 0.2 * S, ox + 0.2 * S, self.H + 12)
+        coords = " ".join("%.1f" % c for c in pts)
+        self.batch.append("%s create line %s -fill %s -width %d -smooth 1 -capstyle round -tags fx" % (cv, coords, OUT, max(4, int(9 * sc))))
+        self.batch.append("%s create line %s -fill #4a4a4a -width %d -smooth 1 -capstyle round -tags fx" % (cv, coords, max(2, int(5 * sc))))
+        if plug_in:
+            self.draw_plug(px, py, False)
+        if ph == "pop" and self.ph_t < 0.45:
+            for i in range(3):
+                a = i * 2.1 + self.ph_t * 6
+                self.draw_star(ox + 0.25 * S * math.cos(a), oy + 0.2 * S * math.sin(a))
 
     def draw_decals(self):
         xf = self.decal_xf
@@ -2062,7 +3165,9 @@ class Buddy:
             return 150
         if st in CALM and not self.moving and self.h == self.floor and self.vh == 0 and self.disco <= 0:
             return 80
-        if st in ("walk", "to_bed", "enter", "fetch", "fetch_back", "couch_out", "couch_in", "couch_climb", "couch_away", "break_out"):
+        if st in ("fetch_wait", "couch_wait", "break_wait", "drink_wait") or (st == "pc_sleep" and self.kw.get("ph") == "zz"):
+            return 250
+        if st in ("walk", "to_bed", "enter", "fetch", "fetch_back", "couch_out", "couch_in", "couch_climb", "couch_away", "break_out", "drink_go", "drink_back"):
             return 40
         return 33
 
@@ -2072,11 +3177,22 @@ class Buddy:
         start = time.perf_counter()
         dt = min(0.25, start - self.last)
         self.last = start
+        now = time.time()
+        if now - self.wall > 8.0:
+            self.resumed = True
+        self.wall = now
         try:
+            while True:
+                try:
+                    name = self.inbox.get_nowait()
+                except queue.Empty:
+                    break
+                self.menu_cmd(name)
             self.update(dt)
             if not self.alive:
                 self.unlock_cursor()
                 self.helper.close()
+                self.stop_tray()
                 self.root.destroy()
                 return
             self.build()
@@ -2101,7 +3217,9 @@ class Buddy:
         finally:
             self.unlock_cursor()
             self.helper.close()
+            self.stop_tray()
 
 
 if __name__ == "__main__":
-    Buddy().run()
+    if single_instance():
+        Buddy().run()
