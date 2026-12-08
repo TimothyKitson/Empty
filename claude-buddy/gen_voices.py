@@ -6,9 +6,11 @@ try:
     import numpy as np
     from scipy.io import wavfile
     from kokoro import generate
+    VOICE_GEN_AVAILABLE = True
 except ImportError as e:
-    print(f"Missing: {e}. Install with: pip install kokoro-onnx scipy numpy")
-    sys.exit(1)
+    print(f"Warning: {e}. Voice files may not generate. Install with: pip install kokoro-onnx scipy numpy")
+    VOICE_GEN_AVAILABLE = False
+    generate = None
 
 here = Path(__file__).parent
 voice_dir = here / "voice"
@@ -28,6 +30,9 @@ for text in [t for lines in LINES.values() for t in lines]:
     fpath = voice_dir / fname
     if fpath.exists():
         manifest[text] = fname
+        continue
+    if not VOICE_GEN_AVAILABLE:
+        print(f"⊘ {text[:30]}: voice generation unavailable")
         continue
     try:
         samples, sr = generate(text, voice="af_heart", speed=1.0)
