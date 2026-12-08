@@ -3704,7 +3704,7 @@ class Buddy:
         return out
 
     def bpoly(self, pts, fill, outline, tag, width=0, extra=""):
-        s = "%s create polygon %s -fill %s -outline %s -tags %s" % (self.cvw, " ".join(["%.1f" % c for c in pts]), fill, outline or "{}", tag)
+        s = "%s create polygon %s -fill %s -outline %s -tags %s" % (self.cvw, " ".join(["%.1f" % c for c in pts]), fill or "{}", outline or "{}", tag)
         if width:
             s += " -width %d" % width
         if extra:
@@ -3712,7 +3712,7 @@ class Buddy:
         self.batch.append(s)
 
     def boval(self, x1, y1, x2, y2, fill, outline, tag, extra=""):
-        s = "%s create oval %.1f %.1f %.1f %.1f -fill %s -outline %s -tags %s" % (self.cvw, x1, y1, x2, y2, fill, outline or "{}", tag)
+        s = "%s create oval %.1f %.1f %.1f %.1f -fill %s -outline %s -tags %s" % (self.cvw, x1, y1, x2, y2, fill or "{}", outline or "{}", tag)
         if extra:
             s += " " + extra
         self.batch.append(s)
