@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     import numpy as np
     from scipy.io import wavfile
-    import kokoro
+    from kokoro import generate
 except ImportError as e:
     print(f"Missing: {e}. Install with: pip install kokoro-onnx scipy numpy")
     sys.exit(1)
@@ -30,7 +30,7 @@ for text in [t for lines in LINES.values() for t in lines]:
         manifest[text] = fname
         continue
     try:
-        samples, sr = kokoro.generate(text, voice="af_heart", speed=1.0)
+        samples, sr = generate(text, voice="af_heart", speed=1.0)
         samples = np.clip(samples * 32767, -32768, 32767).astype(np.int16)
         wavfile.write(str(fpath), sr, samples)
         manifest[text] = fname
