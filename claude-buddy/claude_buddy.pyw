@@ -1403,7 +1403,9 @@ class Buddy:
         self.prank_t = -999.0
         self.prank_kind = None
         self.prank_img = None
+        self._voice_manifest = {}
         self.asking = False
+        self.load_voice_manifest()
         self.ask_t = 0.0
         self.ask_hwnd = None
         self.ask_title = ""
@@ -1624,6 +1626,35 @@ class Buddy:
         self.sp_end = max(len(text) / 40.0, self.sp_talk) + 1.8 + len(text) * 0.02
         if talk:
             self.helper.say(text)
+        if voice and self.voice == "girl":
+            self.play_voice_file(text)
+
+    def load_voice_manifest(self):
+        if not WIN:
+            return
+        try:
+            import json
+            manifest_path = os.path.join(os.path.dirname(__file__), "voice", "manifest.json")
+            if os.path.exists(manifest_path):
+                with open(manifest_path) as f:
+                    self._voice_manifest = json.load(f)
+        except Exception:
+            pass
+
+    def play_voice_file(self, text):
+        if not WIN or not self._voice_manifest:
+            return
+        filename = self._voice_manifest.get(text)
+        if not filename:
+            return
+        try:
+            import ctypes
+            voice_path = os.path.join(os.path.dirname(__file__), "voice", filename)
+            if os.path.exists(voice_path):
+                mcmd = f'play "{voice_path}"'
+                ctypes.windll.winmm.mciSendStringW(mcmd, None, 0, 0)
+        except Exception:
+            pass
 
     def rand_point(self):
         bx, by = self.bed
