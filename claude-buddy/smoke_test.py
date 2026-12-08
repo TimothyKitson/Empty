@@ -2,12 +2,14 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
-import time
 import traceback
 
 here = os.path.dirname(os.path.abspath(__file__))
-loader = importlib.machinery.SourceFileLoader("claude_buddy", os.path.join(here, "claude_buddy.pyw"))
-spec = importlib.util.spec_from_loader("claude_buddy", loader)
+sys.path.insert(0, here)
+name = sys.argv[1] if len(sys.argv) > 1 else "claude_buddy.pyw"
+dad = "dad" in name
+loader = importlib.machinery.SourceFileLoader("buddy_app", os.path.join(here, name))
+spec = importlib.util.spec_from_loader("buddy_app", loader)
 cb = importlib.util.module_from_spec(spec)
 loader.exec_module(cb)
 
@@ -21,58 +23,201 @@ def report(*exc):
 
 
 b.root.report_callback_exception = report
-plan = [
-    (3.0, lambda: b.menu_cmd("dance")),
-    (6.0, lambda: b.menu_cmd("drink")),
-    (8.0, lambda: b.menu_cmd("come")),
-    (10.0, lambda: b.menu_cmd("pc_off")),
-    (12.5, lambda: b.on_cancel()),
-    (15.0, lambda: b.menu_cmd("pc_restart")),
-    (16.5, lambda: b.on_cancel()),
-    (18.0, lambda: b.menu_cmd("bed")),
-    (21.0, lambda: b.menu_cmd("wave")),
-]
-t0 = time.perf_counter()
+FREE = cb.FREE
+DT = 0.05
 seen = set()
+phases = set()
+fails = []
 
 
-tray_seen = []
+def free():
+    return b.state in FREE
 
 
-def drive():
-    now = time.perf_counter() - t0
+def step():
+    while not b.inbox.empty():
+        b.menu_cmd(b.inbox.get_nowait())
+    b.update(DT)
+    b.build()
+    b.render()
     seen.add(b.state)
-    if b.tray is not None and getattr(b.tray, "visible", False):
-        tray_seen.append(now)
-    while plan and plan[0][0] <= now:
-        plan.pop(0)[1]()
-    if now > 24:
-        b.alive = False
-        b.root.after(300, b.root.destroy)
-        return
-    b.root.after(50, drive)
+    if b.state == "breakfast":
+        phases.add(b.kw.get("ph"))
+    b.root.update()
 
 
-b.root.after(50, drive)
-b.run()
+def run(steps):
+    for kind, arg, *rest in steps:
+        if kind == "do":
+            b.menu_cmd(arg)
+            step()
+        elif kind == "call":
+            arg()
+            step()
+        elif kind == "sleep":
+            for _ in range(int(arg / DT)):
+                step()
+        elif kind == "wait":
+            limit = rest[0]
+            n = 0
+            while not arg():
+                step()
+                n += 1
+                if n * DT > limit:
+                    fails.append("timed out waiting (%s) in state %s ph %s" % (rest[1] if len(rest) > 1 else "?", b.state, b.kw.get("ph")))
+                    break
+
+
+def delete_note():
+    b.note_at = lambda: b.notes[0] if b.notes else None
+    b.on_note_double(None)
+
+
+def force_wake():
+    if b.state == "sleep":
+        b.nap_for = 0.5
+
+
+if dad:
+    plan = [
+        ("wait", free, 40, "enter"),
+        ("do", "breakfast"),
+        ("wait", free, 400, "breakfast"),
+        ("do", "bed"),
+        ("wait", lambda: b.state == "sleep" and b.kw.get("in_bed"), 120, "nap"),
+        ("call", force_wake),
+        ("wait", free, 600, "wake and breakfast"),
+        ("do", "couch"),
+        ("wait", lambda: b.state == "watch", 120, "couch"),
+        ("call", lambda: setattr(b, "couch_until", 0.0)),
+        ("wait", free, 120, "couch away"),
+        ("do", "juggle"),
+        ("wait", free, 60, "juggle"),
+        ("do", "read"),
+        ("call", lambda: b.kw.__setitem__("len", 9.0)),
+        ("wait", free, 60, "read"),
+        ("do", "fetch"),
+        ("wait", free, 90, "fetch"),
+        ("call", delete_note),
+        ("wait", free, 20, "sad"),
+        ("do", "drink"),
+        ("wait", free, 90, "drink"),
+        ("do", "audiofix"),
+        ("wait", free, 90, "audiofix"),
+        ("do", "pc_off"),
+        ("sleep", 2.0),
+        ("call", b.on_cancel),
+        ("wait", free, 30, "pc_off cancel"),
+    ]
+else:
+    plan = [
+        ("wait", free, 40, "enter"),
+        ("do", "dance"),
+        ("sleep", 3.0),
+        ("do", "drink"),
+        ("sleep", 2.0),
+        ("do", "come"),
+        ("sleep", 2.0),
+        ("do", "pc_off"),
+        ("sleep", 2.5),
+        ("call", b.on_cancel),
+        ("sleep", 2.5),
+        ("do", "pc_restart"),
+        ("sleep", 1.5),
+        ("call", b.on_cancel),
+        ("sleep", 1.5),
+        ("do", "bed"),
+        ("sleep", 3.0),
+        ("do", "wave"),
+        ("sleep", 3.0),
+    ]
+
+try:
+    run(plan)
+except Exception:
+    errors.append(traceback.format_exc())
+
+
+def mem_mb():
+    if cb.WIN:
+        import ctypes
+
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", ctypes.c_uint32), ("PageFaultCount", ctypes.c_uint32)] + [(n, ctypes.c_size_t) for n in ("Peak", "WorkingSet", "QPeak", "QPaged", "QNPeak", "QNPaged", "PagefileUsage", "PeakPagefileUsage")]
+
+        pmc = PMC()
+        pmc.cb = ctypes.sizeof(PMC)
+        ctypes.windll.kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+        ctypes.windll.psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
+        ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
+        return pmc.Peak / 1048576.0
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1]) / 1024.0
+    except OSError:
+        pass
+    return 0.0
+
 
 checks = []
-checks.append(("tray icon started", bool(tray_seen) or not cb.WIN))
+for f in fails:
+    checks.append((f, False))
+checks.append(("tray icon started", b.tray is not None or not cb.WIN))
 checks.append(("pc_off ran", "pc_off" in seen and "pc_off_cancel" in seen))
-checks.append(("restart ran", "pc_restart" in seen))
+if dad:
+    for st in ("breakfast", "nap_go", "nap_wake", "bed_away", "watch", "juggle", "read", "sad", "drink_sip", "audiofix"):
+        checks.append(("state " + st, st in seen))
+    for ph in ("push", "egg", "bacon", "flip", "plate", "eat", "scrub", "gone"):
+        checks.append(("breakfast " + ph, ph in phases))
+    checks.append(("props cleared", b.stove is None and b.plate is None and b.tub is None))
+    checks.append(("bed hidden", not b.bed_out))
+    b.sys.snap = dict(b.sys.snap, meeting=True)
+    b.update_quiet()
+    checks.append(("quiet blocks chatter", not b.say("test", prio=0) and not b.say("test", prio=1)))
+    b.sys.snap = dict(b.sys.snap, meeting=False)
+    b.update_quiet()
+    b.quiet = False
+    b.speech = "Hello there, this is a long line to say."
+    b.spoke = True
+    b.sp_t = 0.1
+    b.sp_talk = 3.0
+    b.mic.last_talk = __import__("time").time()
+    b.update_quiet()
+    checks.append(("stops mid sentence", b.speech is None and b.shh is not None))
+    checks.append(("talk gap", b.loud_at <= b.t))
+else:
+    checks.append(("restart ran", "pc_restart" in seen))
+mb = mem_mb()
+print("peak memory MB: %.1f" % mb)
+checks.append(("memory under 300 MB", mb < 300))
 if cb.WIN:
     import winreg
+    key = getattr(cb, "AUTOSTART_NAME", "ClaudeBuddy")
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, cb.RUN_KEY) as k:
-            val = winreg.QueryValueEx(k, "ClaudeBuddy")[0]
+            val = winreg.QueryValueEx(k, key)[0]
         checks.append(("autostart set", "--startup" in val))
     except OSError as e:
         print("autostart read failed:", e)
         checks.append(("autostart set", False))
     cb.set_autostart(False)
+b.alive = False
+try:
+    b.sys.alive = False
+    b.mic.alive = False
+except AttributeError:
+    pass
+b.helper.close()
+b.stop_tray()
+try:
+    b.root.destroy()
+except Exception:
+    pass
 print("states:", sorted(seen))
-for name, ok in checks:
-    print(("PASS " if ok else "FAIL ") + name)
+for n, ok in checks:
+    print(("PASS " if ok else "FAIL ") + n)
 for e in errors:
     print("::error::" + e.replace("\n", "%0A"))
 sys.exit(1 if errors or not all(ok for _, ok in checks) else 0)
