@@ -1394,6 +1394,9 @@ class Buddy:
         self.game_since = None
         self.game_on = False
         self.claude_seen_t = -999.0
+        self.prank_t = -999.0
+        self.prank_kind = None
+        self.prank_img = None
         self.asking = False
         self.ask_t = 0.0
         self.ask_hwnd = None
@@ -2267,6 +2270,10 @@ class Buddy:
             self.yaw_t = 0.0
 
     def on_press(self, e):
+        if self.prank_kind:
+            self.prank_kind = None
+            self.say(self.line("prank_fix"))
+            return
         if self.state in ("leave", "thrown", "grab", "shorts_hit") or self.state.startswith("pc_"):
             return
         self.press = (e.x, e.y)
@@ -3058,6 +3065,13 @@ class Buddy:
                     if self.state in FREE and self.may_chat():
                         self.say(self.line("claude_seen"))
                         self.claude_seen_t = self.t - 10
+                if self.prank_kind is None and self.state in FREE and random.random() < 0.05 * dt:
+                    self.prank_t = self.t
+                    self.prank_kind = random.choice(["cursor", "screen"])
+                    self.say(self.line("prank_" + self.prank_kind))
+            if self.prank_kind and self.t - self.prank_t > 5.0:
+                self.prank_kind = None
+                self.say(self.line("prank_fix"))
         shorts_now = self.yt_mode == "shorts" and self.t - self.yt_seen < 5
         if shorts_now:
             self.shorts_time += dt
@@ -3114,11 +3128,15 @@ class Buddy:
         self.mspeed = 0.0
         if self.u:
             if self.u.GetAsyncKeyState(0x1B) & 0x8000:
-                if self.state in ("pc_off", "pc_restart"):
+                if self.prank_kind:
+                    self.prank_kind = None
+                    self.say(self.line("prank_fix"))
+                elif self.state in ("pc_off", "pc_restart"):
                     self.on_cancel()
-                self.esc += dt
-                if self.esc > 1.0 and not self.state.startswith("pc_"):
-                    self.quit()
+                else:
+                    self.esc += dt
+                    if self.esc > 1.0 and not self.state.startswith("pc_"):
+                        self.quit()
             else:
                 self.esc = 0.0
         self.youtube(dt)
@@ -3774,6 +3792,18 @@ class Buddy:
             self.draw_disco()
         if (self.state == "pc_off" and not self.kw.get("fired")) or (self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug")):
             self.draw_cancel("Cancel shutdown" if self.state == "pc_off" else "Cancel restart")
+        if self.prank_kind == "cursor":
+            mx, my = self.root.winfo_pointerxy()
+            mx, my = mx - self.root.winfo_x(), my - self.root.winfo_y()
+            r = 40.0 * self.sc
+            self.boval(mx - r, my - r, mx + r, my + r, "", "#ff6b6b", "fx", "-width %d" % max(2, int(3 * self.sc)))
+        elif self.prank_kind == "screen":
+            mid_x, mid_y = self.W / 2, self.H / 2
+            r = 80.0 * self.sc
+            for i in range(3):
+                r_i = r * (1 - 0.2 * i)
+                col = ["#ff6b6b", "#ffd93d", "#6bcf7f"][i]
+                self.boval(mid_x - r_i, mid_y - r_i, mid_x + r_i, mid_y + r_i, "", col, "fx", "-width %d" % max(1, int(2 * self.sc)))
         self.flush()
         self.draw_bubble()
 
