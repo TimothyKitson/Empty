@@ -519,6 +519,10 @@ LINES = {
         "Hmm, interesting.",
         "Okay, that's actually impressive.",
         "Can I help? I can't, but can I?",
+        "Looks complicated. I like it.",
+        "You're really focused right now.",
+        "That's pretty cool!",
+        "I wonder what that does.",
     ],
     "chase": [
         "Ooh, a cursor!",
@@ -1354,7 +1358,7 @@ class Buddy:
         self.mouth_px = (0.0, 0.0)
         self.autostart = self.store.get("autostart", True)
         self.avatar = self.store.get("avatar", "claude")
-        self.voice = self.store.get("voice", "claude")
+        self.voice = self.store.get("voice", "claude" if self.avatar == "claude" else "af_heart")
         self.outfit = dict(OUTFIT0)
         self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
         self.apply_outfit()
@@ -1436,7 +1440,7 @@ class Buddy:
         av = tk.Menu(cu, tearoff=0)
         self.v_avatar = tk.StringVar(value=self.avatar)
         av.add_radiobutton(label="Claude", variable=self.v_avatar, value="claude", command=self.pick_avatar)
-        av.add_radiobutton(label="Girl (model coming soon)", variable=self.v_avatar, value="girl", command=self.pick_avatar, state="disabled")
+        av.add_radiobutton(label="Girl", variable=self.v_avatar, value="girl", command=self.pick_avatar)
         vo = tk.Menu(cu, tearoff=0)
         self.v_voicename = tk.StringVar(value=self.voice)
         vo.add_radiobutton(label="Claude voice", variable=self.v_voicename, value="claude", command=self.pick_voice)
@@ -2454,14 +2458,22 @@ class Buddy:
 
     def pick_avatar(self):
         name = self.v_avatar.get()
-        if name != "claude":
-            self.v_avatar.set(self.avatar)
+        if name == self.avatar:
             return
+        self.store["outfit"] = dict(self.outfit)
         self.avatar = name
-        self.voice = name
-        self.v_voicename.set(name)
-        self.store["voice"] = name
+        self.voice = "claude" if name == "claude" else "af_heart"
+        self.v_voicename.set(self.voice)
+        self.store["avatar"] = name
+        self.store["voice"] = self.voice
+        self.outfit = dict(self.store.get("outfit_" + name, OUTFIT0))
+        for slot, _, _ in SLOTS:
+            self.v_slots[slot].set(self.outfit[slot])
         save_state(self.store)
+        self.apply_outfit()
+        if self.state in FREE or self.state == "wave":
+            self.end_activity()
+            self.set_state("wave", line=self.line("voice_new"))
 
     def pick_voice(self):
         self.voice = self.v_voicename.get()
@@ -2495,6 +2507,7 @@ class Buddy:
         self.outfit_changed(True)
 
     def outfit_changed(self, off):
+        self.store["outfit_" + self.avatar] = dict(self.outfit)
         self.store["outfit"] = dict(self.outfit)
         save_state(self.store)
         self.apply_outfit()

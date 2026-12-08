@@ -519,6 +519,10 @@ LINES = {
         "Hmm, interesting.",
         "Okay, that's actually impressive.",
         "Can I help? I can't, but can I?",
+        "Looks complicated. I like it.",
+        "You're really focused right now.",
+        "That's pretty cool!",
+        "I wonder what that does.",
     ],
     "chase": [
         "Ooh, a cursor!",
