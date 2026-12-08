@@ -1,4 +1,4 @@
-# Plan: Realistic Character, Red Jumpsuit
+# Plan: Character, Red Jumpsuit (game quality, GTA V level)
 
 ## Brief
 
@@ -7,84 +7,82 @@
 | Subject | Adult woman, 18, realistic proportions that clearly read as adult |
 | Outfit | Solid red one-piece jumpsuit, fitted close to the body (follows the skin, a few mm off it), long sleeves, full-length legs, front zip, plain shoes |
 | Visible skin | Face, ears, neck above the collar, hands |
-| Style | Photoreal, Cycles |
-| Target | Portfolio renders + GLB for the web viewer (same setup as the G16 model) |
+| Quality | Real-time game character, roughly GTA V level: believable at normal distance, not film close-up |
+| Target | Renders + GLB for the web viewer (same setup as the G16 model) |
 | Pose | Relaxed standing pose, plus A-pose for the rig |
-| Budget | Base mesh ~15k quads, Subdivision 2 at render; hair ~60k strands; 4K textures |
 | Height | 1.65 m |
 
-The body under the suit is a plain base mesh with no explicit anatomy, and every part of it hidden by the suit gets masked out (stops poke-through and keeps the file light, standard practice for clothed characters).
+The body under the suit is a plain base mesh with no explicit anatomy, and every part of it hidden by the suit gets deleted (stops poke-through and saves polys, standard for game characters).
 
-## What "every feature" covers
+## Budget
 
-- Head: skull shape, jaw, cheekbones, nose with nostrils, lips, philtrum, chin, ears with full cartilage folds
-- Eyes: separate eyeball, iris with depth, refractive cornea, pupil, sclera veins, tear line and wet edge, caruncle
-- Eyelids, eyelashes (curve strands), eyebrows (curve strands)
-- Mouth interior: teeth, gums, tongue
-- Hands: knuckles, creases, fingernails, cuticles
-- Skin: subsurface scattering, pores, fine wrinkles, slight color variation (redness on nose/cheeks/knuckles), peach fuzz on the face, roughness map for oily T-zone
-- Hair: shoulder length, curve-based groom with clumping, frizz and flyaways
-- Rig: full body + face shape keys for basic expressions
+| Part | Triangles | Textures |
+|---|---|---|
+| Head, neck, ears | ~7k | 2K albedo / normal / roughness |
+| Hands | ~2k | shares body 2K set |
+| Jumpsuit + zip | ~8k | 2K albedo / normal / roughness |
+| Shoes | ~1.5k | 1K |
+| Eyes, teeth, tongue | ~2k | 512 each |
+| Hair cards, brows, lashes | ~5k | 1K alpha atlas |
+| Total | ~25k | |
+
+No subdivision, no multires, no hair strands, no cloth sim, no heavy subsurface. Detail lives in baked normal maps.
+
+## Features
+
+- Head: jaw, cheekbones, nose with nostrils, lips, ears with basic folds
+- Eyes: eyeball with iris texture, simple glossy cornea shell, no refraction
+- Eyelashes and eyebrows as alpha cards
+- Teeth and tongue (low poly, mostly hidden)
+- Hands with nails, knuckle creases from the normal map
+- Skin: baked normal for pores and wrinkles at 2K, albedo with slight warm variation, roughness map for shinier T-zone and lips, cheap SSS (small radius) or none
+- Hair: shoulder length, hair cards with an alpha atlas, a few layers for volume
+- Rig: body skeleton + a few face shape keys (blink, smile, jaw open)
 
 ## Steps
 
 ### 0. Tooling
 - Blender isn't in the container right now. Install it: `pip install bpy` (matching Python version) or the Linux tarball from blender.org.
-- Install the MPFB2 add-on (MakeHuman for Blender) and its CC0 asset packs. That gives a realistic, properly topologized human base with eyes, teeth, tongue, brows, lashes and a rig, which beats building a face from primitives.
+- Install the MPFB2 add-on (MakeHuman for Blender) and its CC0 assets. Use its game-ready proxy mesh, not the high-res one.
 - Everything runs headless from `blender/build_character.py`, like the G16 build.
 
 ### 1. Base human
-- Generate an MPFB2 human: female, age slider set to 18 adult, average build, 1.65 m.
-- Tune face proportions with the MPFB targets (eye spacing, nose, lips, jaw) so she looks like a specific person instead of the default.
-- Add the MPFB eyes, eyebrows, eyelashes, teeth and tongue proxies.
+- Generate an MPFB2 human: female, age 18 adult, average build, 1.65 m, low-poly proxy topology.
+- Tune face proportions with MPFB targets (eyes, nose, lips, jaw) so she looks like a specific person.
+- Add MPFB low-poly eyes, brows, lashes, teeth, tongue.
 - Collections: `COL_Body`, `COL_Eyes`, `COL_Hair`, `COL_Suit`, `COL_Rig`, `COL_Lights`, `CAM_*`.
 
-### 2. Face and hand detail
-- Multires on the head and hands for sculpted detail: lip lines, nasolabial area, under-eye, knuckle wrinkles, nail beds.
-- Bake a normal map from the multires down to the base level.
-- Procedural pore and micro-wrinkle normal layered on top (noise + voronoi in the shader, masked to the face and hands).
+### 2. Textures
+- Skin albedo and roughness from MPFB skin, warmed up a bit on cheeks, nose, ears, knuckles.
+- Pore and wrinkle detail as a procedural normal, baked once to a 2K map.
 
-### 3. Skin shader
-- Principled BSDF, Random Walk SSS, subsurface radius tuned for skin (red scatters farthest).
-- Albedo: base tone + painted variation masks (cheeks, nose, ears, knuckles warmer).
-- Roughness map: shinier T-zone and lips, matte cheeks.
-- Separate materials for lips, nails, teeth, gums, tongue, eye parts.
+### 3. Jumpsuit
+- Take the body faces from neck to wrists and ankles, push them out ~3 mm, no solidify (single-sided with backface culling off).
+- Clean edge loops at the collar, cuffs and ankles; simple collar, cuff bands, low-poly zip with a pull tab.
+- Wrinkles and seam stitches baked into the suit normal map (quick sculpt on a temp high-res copy, bake, delete the copy).
+- Material: solid red (around #B0141C), roughness ~0.6, fine weave in the normal.
+- Delete body faces fully covered by the suit.
+- Shoes: plain black sneakers, low poly.
 
-### 4. Eyes
-- Eyeball with iris texture and concave iris geometry, refractive cornea shell (IOR 1.376), clear-coat wet layer.
-- Tear line mesh along the lower lid, slight AO shadow mesh at the lid edges.
+### 4. Hair
+- 4 to 6 layers of hair cards shaped around the head, shoulder length, natural brown.
+- Alpha-hashed material so it works in real time.
 
-### 5. Hair
-- Hair curves (Geometry Nodes groom): guides, interpolate, clump, curl, frizz, a few flyaways.
-- Brows and lashes as short curves following the MPFB placement.
-- Principled Hair BSDF (Chiang), natural brown, melanin ~0.6.
-- Peach fuzz: very short sparse curves on the cheeks and jaw.
+### 5. Rig and pose
+- MPFB game rig, weights checked at shoulders, elbows, hips, knees.
+- Suit copies body weights with Data Transfer, then Armature modifier.
+- Face shape keys: blink, smile, jaw open.
+- Pose: relaxed standing, slight weight shift.
 
-### 6. Jumpsuit
-- Duplicate the body faces from neck to wrists and ankles, push them out ~3 mm along normals, add Solidify for 1.5 mm fabric thickness.
-- Clean the edge loops at the collar, cuffs and ankles; add a folded collar, cuff bands and a front zipper with a pull tab.
-- Seam lines: shoulders, side seams, inseam, waist; small stitch normal along each seam.
-- Wrinkles: short cloth sim pinned at shoulders and waist, settled, applied; light sculpt pass for creases at elbows, knees and hips.
-- Material: solid red (around #B0141C), fabric sheen, fine weave normal, roughness ~0.6.
-- Mask modifier on the body using a `hidden_under_suit` vertex group so only the face, neck, hands stay.
-- Shoes: plain black sneakers, simple mesh.
+### 6. Render (cheap)
+- Simple 3-light setup + gray backdrop.
+- Eevee if it runs headless here, otherwise Cycles at 64 samples + denoise, 1080p.
+- Renders to `renders/`: full body front, 3/4, side, face close-up.
 
-### 7. Rig and pose
-- MPFB rig (or Rigify), weights checked at shoulders, elbows, hips, knees.
-- Suit gets a Data Transfer of the body weights + Armature modifier so it moves with her.
-- Face shape keys: blink, smile, brow raise, jaw open.
-- Pose: relaxed standing, slight weight shift, arms down.
-
-### 8. Lighting and render
-- Studio setup: soft key at 45 degrees, fill, rim light for the hair, neutral gray backdrop, HDRI for reflections.
-- Camera: 85 mm portrait for the face close-up, 50 mm full body.
-- Cycles, 512 samples + denoise, AgX view transform, filmic contrast.
-- Renders to `renders/`: full body front, 3/4, side, back, face close-up, hand close-up.
-
-### 9. Check and ship
-- Screenshot loop: render, list what looks fake (plastic skin, dead eyes, helmet hair, suit too smooth), fix, repeat up to 3 times.
-- Check: no suit poke-through in any render, no stray hidden geometry, names follow `SM_ / MAT_ / ARM_ / CAM_ / LGT_`.
-- Export GLB (decimated hair cards for web, since curves don't export) to `site/` and add a page to the viewer.
+### 7. Check and ship
+- One render-review-fix pass for anything that looks off (suit poke-through, hair gaps, plastic skin).
+- Check triangle count stays near 25k, names follow `SM_ / MAT_ / ARM_ / CAM_ / LGT_`.
+- Export GLB to `site/` and add a viewer page.
 - Commit the `.blend`, build script, renders and GLB.
 
 ## Files
