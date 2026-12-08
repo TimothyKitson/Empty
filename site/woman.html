@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Woman — Red Jumpsuit</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(120% 90% at 50% 15%, #2a2f3a 0%, #12141a 65%);
+    color: #e7e9ef;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud {
+    position: fixed; left: 16px; top: 14px; z-index: 5; pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  }
+  #hud h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .3px; }
+  #hud p { margin: 4px 0 0; font-size: 12px; color: #9aa3b4; }
+  #tip {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5;
+    font-size: 12px; color: #8f98a9; pointer-events: none;
+  }
+  #load {
+    position: fixed; inset: 0; display: grid; place-items: center; z-index: 10;
+    font-size: 13px; color: #aab2c2; background: #12141a; transition: opacity .5s;
+  }
+  #load.done { opacity: 0; pointer-events: none; }
+  button.view {
+    pointer-events: auto; margin-right: 6px; margin-top: 8px;
+    background: rgba(255,255,255,.08); color: #e7e9ef; border: 1px solid rgba(255,255,255,.15);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  button.view:hover { background: rgba(255,255,255,.16); }
+  #controls { position: fixed; left: 16px; bottom: 16px; z-index: 6; }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="3D model of a woman in a red jumpsuit. Drag to orbit, scroll to zoom."></canvas>
+<div id="hud">
+  <h1>Woman — Red Jumpsuit</h1>
+  <p>Game-ready character · rigged · ~52k tris</p>
+</div>
+<div id="controls">
+  <button class="view" data-v="front">Front</button>
+  <button class="view" data-v="face">Face</button>
+  <button class="view" data-v="back">Back</button>
+  <button class="view" data-v="spin">Auto-spin</button>
+</div>
+<div id="tip">Drag to orbit · scroll to zoom · right-drag to pan</div>
+<div id="load">Loading model…</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14161c);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.01, 100);
+camera.position.set(0, 1.0, 3.0);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.target.set(0, 0.95, 0);
+controls.minDistance = 0.4;
+controls.maxDistance = 8;
+
+// lights
+const key = new THREE.DirectionalLight(0xfff3e6, 2.2);
+key.position.set(-2, 3, 2.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+key.shadow.bias = -0.0003;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfeaff, 0.7);
+fill.position.set(2.5, 1.5, 2);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+rim.position.set(1, 2.5, -3);
+scene.add(rim);
+
+// ground
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(6, 64),
+  new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.95 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+let spin = true;
+const loadEl = document.getElementById('load');
+new GLTFLoader().load('./woman.glb', (gltf) => {
+  const model = gltf.scene;
+  model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(model);
+  // frame it
+  const box = new THREE.Box3().setFromObject(model);
+  const c = box.getCenter(new THREE.Vector3());
+  const h = box.max.y - box.min.y;
+  ground.position.y = box.min.y;
+  controls.target.set(c.x, c.y, c.z);
+  camera.position.set(0, c.y + h * 0.12, h * 1.9);
+  controls.update();
+  loadEl.classList.add('done');
+}, (ev) => {
+  if (ev.total) loadEl.textContent = 'Loading model… ' + Math.round(ev.loaded / ev.total * 100) + '%';
+}, (err) => { loadEl.textContent = 'Failed to load model.'; console.error(err); });
+
+const views = {
+  front: () => place(0, 0.12, 1.9),
+  back:  () => place(Math.PI, 0.12, 1.9),
+  face:  () => place(0, 0.42, 0.75),
+};
+function place(angle, yf, dist) {
+  spin = false;
+  const box = new THREE.Box3().setFromObject(scene);
+  const h = 1.6;
+  const ty = controls.target.y;
+  camera.position.set(Math.sin(angle) * h * dist, ty + h * yf, Math.cos(angle) * h * dist);
+  controls.update();
+}
+document.querySelectorAll('button.view').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.v;
+  if (v === 'spin') { spin = !spin; return; }
+  (views[v] || (()=>{}))();
+}));
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setSize(innerWidth, innerHeight);
+
+renderer.setAnimationLoop(() => {
+  if (spin) controls.target && (scene.rotation.y += 0.0035);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
