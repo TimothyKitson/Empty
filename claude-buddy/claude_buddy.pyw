@@ -1265,9 +1265,11 @@ class Buddy:
         ]
         self.m_kernel = ellipsoid(0.04, 0.035, 0.04, 5, 3, KERNEL)
         self.m_ball = ellipsoid(0.4, 0.4, 0.4, 14, 9, (200, 200, 205))
+        self.m_toy = ellipsoid(0.08, 0.08, 0.08, 6, 5, (220, 100, 100))
         rng = random.Random(7)
         self.ball_cols = [rng.randint(140, 230) for _ in self.m_ball.faces]
         self.ball_phase = [rng.uniform(0, 6.3) for _ in self.m_ball.faces]
+        self.toy_cols = [[rng.randint(100, 255), rng.randint(100, 255), rng.randint(100, 255)] for _ in range(8)]
         self.a_eyes = [anchor(-0.155, 0.08), anchor(0.155, 0.08)]
         self.a_mouth = anchor(0.0, -0.075)
         self.a_blush = [anchor(-0.285, -0.04), anchor(0.285, -0.04)]
@@ -1341,6 +1343,10 @@ class Buddy:
         self.next_act = None
         self.lap_k = 0.0
         self.carry_item = None
+        self.toy_box = None
+        self.toys = []
+        self.toy_target = None
+        self.toy_kick_t = 0.0
         self.crumbs = []
         self.sweat = []
         self.puffs = []
@@ -1456,7 +1462,7 @@ class Buddy:
         cu.add_separator()
         cu.add_command(label="Take everything off", command=self.strip_outfit)
         do = tk.Menu(m, tearoff=0)
-        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Bring me a note", "fetch")):
+        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Grab a toy", "toy"), ("Bring me a note", "fetch")):
             do.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
         pw = tk.Menu(m, tearoff=0)
         for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
@@ -1582,6 +1588,32 @@ class Buddy:
             self.note_queue = NOTES[:]
             random.shuffle(self.note_queue)
         return self.note_queue.pop()
+
+    def update_toys(self, dt):
+        new_toys = []
+        for toy in self.toys:
+            x, y, z, vx, vy, vz, col_i = toy
+            vz -= G * dt
+            x += vx * dt
+            y += vy * dt
+            z += vz * dt
+            if z < 0:
+                z = 0
+                vz *= -0.6
+                vx *= 0.95
+                vy *= 0.95
+            if 0 <= x < self.W and 0 <= y < self.H and (x > 0.1 or y < self.H * 0.9):
+                new_toys.append([x, y, z, vx, vy, vz, col_i])
+        self.toys = new_toys
+        if self.toy_target is None and len(self.toys) > 0 and self.state in FREE:
+            if random.random() < 0.08 * dt:
+                toy = self.toys[0]
+                self.toy_target = toy
+                self.set_state("toy_chase")
+        if self.toy_target and self.toy_target not in self.toys:
+            self.toy_target = None
+            if self.state == "toy_chase":
+                self.set_state("idle")
 
     def say(self, text, voice=True):
         self.speech = text
@@ -1961,6 +1993,16 @@ class Buddy:
     def couch_spot(self):
         return self.W * 0.5, self.H - 0.35 * self.S
 
+    def grab_toy(self):
+        if self.toy_box and len(self.toys) < 6:
+            x, y = self.toy_box
+            vx = random.uniform(-3, 3)
+            vy = random.uniform(1, 3)
+            self.toys.append([x, y, 0.0, vx, vy, 0.0, random.randint(0, 7)])
+            self.say(self.line("toy_out"))
+            return True
+        return False
+
     def on_couch_out(self):
         self.say(self.line("couch_get"))
         self.tx, self.ty = -1.0 * self.S, self.couch_spot()[1]
@@ -2137,6 +2179,36 @@ class Buddy:
             self.break_at = 600.0
             self.say(self.line("couch_gone"))
             self.set_state("idle")
+
+    def st_toy_chase(self, dt):
+        if self.toy_target is None:
+            self.set_state("idle")
+            return
+        tx, ty, tz, _, _, _, _ = self.toy_target
+        if self.walk_to(tx, ty, 2.0, dt):
+            self.toy_kick_t = 0.0
+            self.set_state("toy_kick")
+
+    def st_toy_kick(self, dt):
+        if self.toy_target is None:
+            self.set_state("idle")
+            return
+        self.toy_kick_t += dt
+        if self.toy_kick_t < 0.5:
+            self.say(self.line("toy_kick"), voice=False)
+            tx, ty, tz, _, _, _, _ = self.toy_target
+            kx = random.choice([-1, 1])
+            ky = random.choice([-1, 1])
+            self.toy_target[3] = kx * random.uniform(2.5, 4.5)
+            self.toy_target[4] = ky * random.uniform(2.5, 4.5)
+            self.set_state("toy_bring")
+
+    def st_toy_bring(self, dt):
+        if self.toy_target is None:
+            self.set_state("idle")
+            return
+        self.say(self.line("toy_bring"), voice=False)
+        self.set_state("idle")
 
     def start_held(self):
         if self.state == "grab":
@@ -2604,6 +2676,11 @@ class Buddy:
                 self.set_state("chase", delay=0.4, poked=True)
             else:
                 self.say(self.line("no_steal"))
+                self.set_state("idle")
+        elif name == "toy":
+            if self.grab_toy():
+                pass
+            else:
                 self.set_state("idle")
         elif name in ("drink", "dance", "wave", "come", "fetch", "pc_off", "pc_sleep", "pc_restart"):
             self.set_state({"drink": "drink_go"}.get(name, name))
@@ -3124,6 +3201,7 @@ class Buddy:
         self.step_parts(dt)
         if self.nodes_t > 0 and not self.node_drag:
             self.nodes_t -= dt
+        self.update_toys(dt)
         self.moving = 0
         self.mspeed = 0.0
         if self.u:
@@ -3740,6 +3818,8 @@ class Buddy:
         self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, OUT, max(4, int(7 * sc))))
         self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill #9aa0aa -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, max(2, int(3.5 * sc))))
         self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #f4efe6 -outline %s -width %d -tags switch" % (self.cvw, cx - 0.085 * S, cy - 0.11 * S, cx + 0.085 * S, cy + 0.11 * S, OUT, max(2, int(2 * sc))))
+        self.toy_box = (bx - 1.4 * S, by + 0.35 * S)
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #a0601f -outline %s -width %d -tags bed" % (self.cvw, self.toy_box[0] - 0.18 * S, self.toy_box[1] - 0.15 * S, self.toy_box[0] + 0.18 * S, self.toy_box[1] + 0.15 * S, OUT, max(2, int(2 * sc))))
         self.flush()
 
     def render(self):
@@ -3780,6 +3860,11 @@ class Buddy:
             self.draw_units([([(self.m_cup, xf, 0), (self.m_straw, xf, 1)], 0.0, False)], f[0], f[1], "fx")
         for sx, sy in self.stars:
             self.draw_star(sx, sy)
+        for toy in self.toys:
+            x, y, z, _, _, _, col_i = toy
+            r = 6.0 * self.sc
+            col = self.toy_cols[col_i % len(self.toy_cols)]
+            self.boval(x - r, y - r - 3 * z * self.sc, x + r, y + r - 3 * z * self.sc, hexc(col), OUT, "fx")
         for z in self.zs:
             s = (9 + z[2] * 7) * self.sc * min(1.0, (2.6 - z[2]) / 0.45)
             pts = [c for u, v in Z_SHAPE for c in (z[0] + u * s, z[1] + v * s)]
