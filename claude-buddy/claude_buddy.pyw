@@ -1186,7 +1186,7 @@ class Buddy:
         root.title("Claude Buddy")
         root.overrideredirect(True)
         if WIN:
-            self.W, self.H = root.winfo_screenwidth(), root.winfo_screenheight() - 1
+            self.W, self.H = root.winfo_screenwidth(), root.winfo_screenheight() - 40
         else:
             self.W, self.H = 1280, 800
         root.geometry("%dx%d+0+0" % (self.W, self.H))
@@ -2452,6 +2452,9 @@ class Buddy:
             self.say(self.line("note_gone"))
 
     def on_menu(self, e):
+        if self.nodes_t > 0:
+            self.nodes_t = 0.0
+            return
         self.nodes_t = 10.0
         self.render()
         try:
@@ -3237,7 +3240,9 @@ class Buddy:
         self.mspeed = 0.0
         if self.u:
             if self.u.GetAsyncKeyState(0x1B) & 0x8000:
-                if self.prank_kind:
+                if self.nodes_t > 0:
+                    self.nodes_t = 0.0
+                elif self.prank_kind:
                     self.prank_kind = None
                     self.say(self.line("prank_fix"))
                 elif self.state in ("pc_off", "pc_restart"):
