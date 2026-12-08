@@ -12,6 +12,8 @@ ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 bpy.ops.preferences.addon_enable(module=MOD)
 HS = importlib.import_module(MOD + ".services.humanservice").HumanService
+MS = importlib.import_module(MOD + ".services.materialservice").MaterialService
+NS = importlib.import_module(MOD + ".services.nodeservice").NodeService
 
 
 def srgb(r, g, b):
@@ -127,6 +129,86 @@ def make_skin():
     return m
 
 
+def apply_mpfb_skin(body):
+    MS.create_v2_skin_material("MAT_Skin", body)
+    m = body.data.materials[0]
+    nt = m.node_tree
+    master = None
+    for n in nt.nodes:
+        if n.type == 'GROUP' and n.node_tree and "SkinColor" in [s.name for s in n.inputs]:
+            master = n
+            break
+    if master is None:
+        print("SKIN master not found")
+        return m
+
+    def put_in(name, val):
+        if name in master.inputs:
+            master.inputs[name].default_value = val
+            return True
+        return False
+
+    put_in("SkinColor", srgb(237, 202, 185))
+    put_in("SkinOverride", 1.0)
+    put_in("LipsColor", srgb(201, 118, 110))
+    put_in("LipsOverride", 1.0)
+    put_in("EyelidColor", srgb(206, 149, 138))
+    put_in("EyelidOverride", 0.55)
+    put_in("SpotColor", srgb(166, 114, 90))
+    put_in("SpotOverride", 0.30)
+    imgs = [n.image.name for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image]
+    print("SKIN imgs", imgs)
+    print("SKIN inputs", [s.name for s in master.inputs])
+    return m
+
+
+def make_suit_mat():
+    m = bpy.data.materials.new("MAT_Jumpsuit")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = srgb(146, 7, 11)
+    b.inputs["Roughness"].default_value = 0.52
+    if "Sheen Weight" in b.inputs:
+        b.inputs["Sheen Weight"].default_value = 0.1
+    if "Specular IOR Level" in b.inputs:
+        b.inputs["Specular IOR Level"].default_value = 0.3
+    if "Emission Color" in b.inputs:
+        b.inputs["Emission Color"].default_value = srgb(150, 7, 9)
+        b.inputs["Emission Strength"].default_value = 1.15
+    return m
+
+
+def make_iris_mat():
+    m = bpy.data.materials.new("MAT_Iris")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.12
+    for cn in ("Coat Weight", "Clearcoat Weight", "Clearcoat"):
+        if cn in b.inputs:
+            b.inputs[cn].default_value = 1.0
+    for cn in ("Coat Roughness", "Clearcoat Roughness"):
+        if cn in b.inputs:
+            b.inputs[cn].default_value = 0.03
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    gr = nt.nodes.new("ShaderNodeTexGradient")
+    gr.gradient_type = 'SPHERICAL'
+    nt.links.new(tc.outputs["Generated"], gr.inputs["Vector"])
+    rp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = rp.color_ramp
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = srgb(34, 20, 11)
+    cr.elements[1].position = 1.0
+    cr.elements[1].color = srgb(140, 100, 65)
+    e = cr.elements.new(0.42)
+    e.color = srgb(103, 69, 44)
+    e = cr.elements.new(0.80)
+    e.color = srgb(122, 85, 55)
+    nt.links.new(gr.outputs["Color"], rp.inputs["Fac"])
+    nt.links.new(rp.outputs["Color"], b.inputs["Base Color"])
+    return m
+
+
 # --------------------------------------------------------------- jumpsuit
 def build_jumpsuit(body, arm):
     neck_z = bone_head(arm, "neck_01").z
@@ -180,7 +262,7 @@ def build_jumpsuit(body, arm):
     sub.levels = 1
     sub.render_levels = 1
 
-    set_mat(dup, mat("MAT_Jumpsuit", srgb(196, 12, 18), rough=0.5, sheen=0.35))
+    set_mat(dup, make_suit_mat())
     # rig the suit to the body armature
     am = dup.modifiers.new("Armature", 'ARMATURE')
     am.object = arm
@@ -197,7 +279,7 @@ def build_hair(arm, body, eval_me, M):
 
     V = eval_me.vertices
     crown = max((M @ v.co).z for v in V)
-    cap_lo = crown - 0.095
+    cap_lo = crown - 0.11
     face_lo = crown - 0.02
 
     bm = bmesh.new()
@@ -217,13 +299,18 @@ def build_hair(arm, body, eval_me, M):
     bm.verts.ensure_lookup_table()
     bm.normal_update()
     shoulder = crown - 0.44
-    # lift the cap off the scalp, with extra crown volume + soft waves
+    part_x = 0.03
+    # lift the cap off the scalp: fuller crown, a side part, swept to one side
     for v in bm.verts:
-        up = max(0.0, (v.co.z - cap_lo) / 0.1)
-        v.co = v.co + v.normal * 0.016 + Vector((0, 0, 0.009 * up))
+        up = max(0.0, (v.co.z - cap_lo) / 0.12)
+        v.co = v.co + v.normal * 0.017 + Vector((0, 0, 0.012 * up))
+        # pile a little more volume on the +x side so the part reads off-centre
+        v.co.z += 0.009 * up * (0.5 + 0.5 * math.tanh((v.co.x - part_x) * 28))
+        # sweep the top mass across toward -x (side-swept fringe)
+        v.co.x -= 0.024 * up
         t = (crown - v.co.z)
-        v.co.x += 0.006 * math.sin(t * 30 + v.co.x * 40)
-        v.co.y += 0.004 * math.sin(t * 24)
+        v.co.x += 0.007 * math.sin(t * 26 + v.co.x * 38)
+        v.co.y += 0.004 * math.sin(t * 22)
 
     # extrude the back/side rim downward into wavy, shoulder-length hair
     def rim_edges():
@@ -246,10 +333,11 @@ def build_hair(arm, body, eval_me, M):
             w.z -= 0.058
             if w.z < shoulder:
                 w.z = shoulder + (w.z - shoulder) * 0.2
-            w.x += (0.016 * math.sin(depth * 1.5 + w.x * 24) + 0.008 * math.sin(depth * 3.1)) * (0.6 + abs(w.x) * 2)
-            w.y += 0.010 * math.sin(depth * 1.1 + w.x * 18) + 0.004
+            w.x += (0.022 * math.sin(depth * 1.4 + w.x * 22) + 0.011 * math.sin(depth * 2.7)) * (0.7 + abs(w.x) * 2)
+            w.x += math.copysign(0.004, w.x)       # flare the sides out for body
+            w.y += 0.013 * math.sin(depth * 1.0 + w.x * 16) + 0.004
             if w.y > -0.03:
-                w.y += 0.006                       # keep a little back volume
+                w.y += 0.007                       # keep a little back volume
         cur = [g for g in res["geom"] if isinstance(g, bmesh.types.BMEdge) and len(g.link_faces) == 1
                and ((g.verts[0].co + g.verts[1].co) / 2).y > -0.05]
         if not cur:
@@ -265,7 +353,7 @@ def build_hair(arm, body, eval_me, M):
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
     bpy.ops.object.shade_smooth()
-    set_mat(o, mat("MAT_Hair", srgb(66, 44, 30), rough=0.33))   # warm chocolate brunette
+    set_mat(o, mat("MAT_Hair", srgb(64, 42, 28), rough=0.46))   # warm chocolate brunette
     return o
 
 
@@ -273,8 +361,8 @@ def build_hair(arm, body, eval_me, M):
 def build_eyes(body, eval_me, M):
     from mathutils import kdtree
     objs = []
-    scler = mat("MAT_Sclera", srgb(228, 224, 219), rough=0.3)
-    iris = mat("MAT_Iris", srgb(96, 64, 42), rough=0.18)
+    scler = mat("MAT_Sclera", srgb(230, 227, 223), rough=0.22)
+    iris = make_iris_mat()
     pup = mat("MAT_Pupil", (0.01, 0.01, 0.01, 1), rough=0.1)
     # kd-tree of the evaluated (posed) surface, to seat eyes where the body renders
     kd = kdtree.KDTree(len(eval_me.vertices))
@@ -296,8 +384,8 @@ def build_eyes(body, eval_me, M):
         c0 = sum(pts, Vector()) / len(pts)
         c0 = Vector((c0.x * k, c0.y * k, c0.z * k))   # into collapsed space
         surf, _, _ = kd.find(c0)               # nearest point on the rendered head
-        c = surf + Vector((0, 0.007, 0))       # seat eyeball just into the socket
-        r = 0.0118
+        c = surf + Vector((0, 0.006, 0.004))   # seat eyeball into socket, a touch up
+        r = 0.0126
         bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=20, radius=r, location=c)
         e = bpy.context.active_object
         e.name = "SM_Eye_%s" % side
@@ -307,14 +395,14 @@ def build_eyes(body, eval_me, M):
         objs.append(e)
         # iris + pupil, seated at the front surface of the eyeball
         fwd = Vector((0, -1, 0))
-        ic = c + fwd * (r * 0.995)
-        bpy.ops.mesh.primitive_circle_add(vertices=48, radius=r * 0.52, fill_type='NGON', location=ic)
+        ic = c + fwd * (r * 0.985)
+        bpy.ops.mesh.primitive_circle_add(vertices=48, radius=r * 0.56, fill_type='NGON', location=ic)
         ir = bpy.context.active_object
         ir.name = "SM_Iris_%s" % side
         ir.rotation_euler = (math.radians(90), 0, 0)
         set_mat(ir, iris)
         put(ir, "COL_Eyes")
-        bpy.ops.mesh.primitive_circle_add(vertices=32, radius=r * 0.26, fill_type='NGON',
+        bpy.ops.mesh.primitive_circle_add(vertices=32, radius=r * 0.3, fill_type='NGON',
                                           location=ic + fwd * 0.0008)
         pp = bpy.context.active_object
         pp.name = "SM_Pupil_%s" % side
@@ -322,39 +410,44 @@ def build_eyes(body, eval_me, M):
         set_mat(pp, pup)
         put(pp, "COL_Eyes")
         objs += [ir, pp]
-        # eyebrow: a small flattened arc above the eye
-        bc = surf + Vector((0, -0.004, 0.019))
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=10, radius=1.0, location=bc)
+        # eyebrow: a long thin arc just above the eye
+        bc = surf + Vector((0, -0.005, 0.013))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=10, radius=1.0, location=bc)
         br = bpy.context.active_object
         br.name = "SM_Brow_%s" % side
-        br.scale = (0.019, 0.006, 0.0045)
-        br.rotation_euler = (0, math.radians(-6 if side == "L" else 6), 0)
+        br.scale = (0.026, 0.0072, 0.0023)
+        br.rotation_euler = (0, math.radians(-8 if side == "L" else 8), 0)
         bpy.ops.object.shade_smooth()
-        set_mat(br, mat("MAT_Brow", srgb(70, 48, 34), rough=0.5))
+        set_mat(br, mat("MAT_Brow", srgb(74, 50, 34), rough=0.7))
         put(br, "COL_Eyes")
         objs.append(br)
-        # upper eyelash line
-        lc = surf + Vector((0, -0.006, 0.006))
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=8, radius=1.0, location=lc)
+        # thin upper eyelash line, capping the top lid edge
+        lc = surf + Vector((0, -0.0092, 0.0108))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=8, radius=1.0, location=lc)
         la = bpy.context.active_object
         la.name = "SM_Lash_%s" % side
-        la.scale = (0.015, 0.006, 0.0025)
+        la.scale = (0.0165, 0.0033, 0.0010)
+        la.rotation_euler = (math.radians(-24), 0, 0)
         bpy.ops.object.shade_smooth()
-        set_mat(la, mat("MAT_Lash", srgb(30, 22, 18), rough=0.4))
+        set_mat(la, mat("MAT_Lash", srgb(44, 32, 26), rough=0.5))
         put(la, "COL_Eyes")
         objs.append(la)
     return objs
 
 
 def build_lips(body):
-    lipmat = mat("MAT_Lips", srgb(198, 116, 110), rough=0.32)
+    lipmat = mat("MAT_Lips", srgb(196, 110, 103), rough=0.30, sss=0.12,
+                 sss_rad=(0.36, 0.12, 0.09))
     body.data.materials.append(lipmat)
     idx = len(body.data.materials) - 1
-    M = body.matrix_world
+    lipg = [g.index for g in body.vertex_groups if g.name.lower() == "lips"]
+    if not lipg:
+        return
+    V = body.data.vertices
     n = 0
     for p in body.data.polygons:
-        c = M @ p.center
-        if -0.135 < c.y < -0.082 and 1.443 < c.z < 1.492 and abs(c.x) < 0.033:
+        hit = sum(1 for vi in p.vertices if any(gr.group in lipg for gr in V[vi].groups))
+        if hit >= len(p.vertices) * 0.5:
             p.material_index = idx
             n += 1
     print("LIP faces", n)
@@ -495,7 +588,8 @@ def main():
                            feet_on_ground=True, scale=0.1, macro_detail_dict=macro)
     body.name = "SM_Body"
     put(body, "COL_Body")
-    set_mat(body, make_skin())
+    apply_mpfb_skin(body)
+    build_lips(body)
 
     arm = HS.add_builtin_rig(body, "game_engine")
     arm.name = "ARM_Woman"
@@ -520,7 +614,6 @@ def main():
     cam_full = add_camera("CAM_Full", (0.0, -3.2, 1.0), (0, 0, 0.95), 50)
     cam_34 = add_camera("CAM_ThreeQ", (-1.5, -2.6, 1.1), (0, 0, 0.98), 60)
     cam_face = add_camera("CAM_Face", (0.0, -0.60, 1.44), (0, -0.05, 1.40), 78)
-    cam_back = add_camera("CAM_Back", (0.0, 3.0, 1.0), (0, 0, 0.95), 50)
 
     os.makedirs(os.path.join(ROOT, "renders"), exist_ok=True)
     tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -539,7 +632,6 @@ def main():
         render(os.path.join(ROOT, "renders", "woman-face.png"), cam_face, res=(820, 950), samples=64)
     if "render34" in ARGV:
         render(os.path.join(ROOT, "renders", "woman-34.png"), cam_34, samples=72)
-        render(os.path.join(ROOT, "renders", "woman-back.png"), cam_back, samples=64)
 
 
 main()
