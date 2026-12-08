@@ -3242,6 +3242,12 @@ class Buddy:
         if idle_time > self.idle_timeout and not self.idle_alerted and self.state in FREE:
             self.idle_alerted = True
             self.say(self.line("idle_alert"))
+        elif idle_time <= self.idle_timeout and self.idle_alerted:
+            self.idle_alerted = False
+            if self.couch is not None:
+                self.set_state("couch_away")
+            elif self.state != "walk" and self.state in FREE:
+                self.set_state("leave", dur=1.5)
         self.top_t -= dt
         if self.top_t <= 0:
             self.top_t = 2.0
