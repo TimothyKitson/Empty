@@ -7,24 +7,26 @@
 | Subject | Adult woman, 18, realistic proportions that clearly read as adult |
 | Outfit | Solid red one-piece jumpsuit, fitted close to the body (follows the skin, a few mm off it), long sleeves, full-length legs, front zip, plain shoes |
 | Visible skin | Face, ears, neck above the collar, hands |
+| Body | Full female body kept under the suit so another session can swap in other clothes |
 | Quality | Real-time game character, roughly GTA V level: believable at normal distance, not film close-up |
 | Target | Renders + GLB for the web viewer (same setup as the G16 model) |
 | Pose | Relaxed standing pose, plus A-pose for the rig |
 | Height | 1.65 m |
 
-The body under the suit is a plain base mesh with no explicit anatomy, and every part of it hidden by the suit gets deleted (stops poke-through and saves polys, standard for game characters).
+The full body stays complete under the suit: female shape with breasts, waist, hips, collarbones, shoulder blades, navel, knees, feet with toes and nails. Chest and groin stay smooth with no explicit detail, same as game base bodies. The suit is a separate object, so it can be removed or replaced with other clothes.
 
 ## Budget
 
 | Part | Triangles | Textures |
 |---|---|---|
 | Head, neck, ears | ~7k | 2K albedo / normal / roughness |
+| Body (torso, arms, legs, feet) | ~8k | 2K albedo / normal / roughness |
 | Hands | ~2k | shares body 2K set |
 | Jumpsuit + zip | ~8k | 2K albedo / normal / roughness |
 | Shoes | ~1.5k | 1K |
 | Eyes, teeth, tongue | ~2k | 512 each |
 | Hair cards, brows, lashes | ~5k | 1K alpha atlas |
-| Total | ~25k | |
+| Total | ~33k | |
 
 No subdivision, no multires, no hair strands, no cloth sim, no heavy subsurface. Detail lives in baked normal maps.
 
@@ -35,6 +37,7 @@ No subdivision, no multires, no hair strands, no cloth sim, no heavy subsurface.
 - Eyelashes and eyebrows as alpha cards
 - Teeth and tongue (low poly, mostly hidden)
 - Hands with nails, knuckle creases from the normal map
+- Body: female proportions, breasts, waist, hips, collarbones, shoulder blades, navel, knees, feet with toes and toenails
 - Skin: baked normal for pores and wrinkles at 2K, albedo with slight warm variation, roughness map for shinier T-zone and lips, cheap SSS (small radius) or none
 - Hair: shoulder length, hair cards with an alpha atlas, a few layers for volume
 - Rig: body skeleton + a few face shape keys (blink, smile, jaw open)
@@ -61,7 +64,8 @@ No subdivision, no multires, no hair strands, no cloth sim, no heavy subsurface.
 - Clean edge loops at the collar, cuffs and ankles; simple collar, cuff bands, low-poly zip with a pull tab.
 - Wrinkles and seam stitches baked into the suit normal map (quick sculpt on a temp high-res copy, bake, delete the copy).
 - Material: solid red (around #B0141C), roughness ~0.6, fine weave in the normal.
-- Delete body faces fully covered by the suit.
+- Keep the body whole. Hide poke-through with a Mask modifier on a `hidden_under_suit` vertex group, toggled off when the suit is swapped.
+- Suit is its own object `SM_Jumpsuit` so the other session can delete or replace it.
 - Shoes: plain black sneakers, low poly.
 
 ### 4. Hair
@@ -81,7 +85,7 @@ No subdivision, no multires, no hair strands, no cloth sim, no heavy subsurface.
 
 ### 7. Check and ship
 - One render-review-fix pass for anything that looks off (suit poke-through, hair gaps, plastic skin).
-- Check triangle count stays near 25k, names follow `SM_ / MAT_ / ARM_ / CAM_ / LGT_`.
+- Check triangle count stays near 33k, body looks right with the suit hidden, names follow `SM_ / MAT_ / ARM_ / CAM_ / LGT_`.
 - Export GLB to `site/` and add a viewer page.
 - Commit the `.blend`, build script, renders and GLB.
 
