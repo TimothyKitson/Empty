@@ -979,6 +979,51 @@ def enable_shutdown_privilege():
         pass
 
 
+def get_process_path(hwnd):
+    if not WIN:
+        return ""
+    try:
+        u = ctypes.windll.user32
+        k = ctypes.windll.kernel32
+        u.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32)]
+        k.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_bool, ctypes.c_uint32]
+        k.OpenProcess.restype = ctypes.c_void_p
+        k.QueryFullProcessImageNameW.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_uint32)]
+        k.QueryFullProcessImageNameW.restype = ctypes.c_bool
+        k.CloseHandle.argtypes = [ctypes.c_void_p]
+        pid = ctypes.c_uint32()
+        u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        proc = k.OpenProcess(0x0400, False, pid.value)
+        if not proc:
+            return ""
+        path_buf = ctypes.create_unicode_buffer(260)
+        path_len = ctypes.c_uint32(260)
+        if k.QueryFullProcessImageNameW(proc, 0, path_buf, ctypes.byref(path_len)):
+            k.CloseHandle(proc)
+            return path_buf.value.lower()
+        k.CloseHandle(proc)
+        return ""
+    except Exception:
+        return ""
+
+
+def is_game(proc_path):
+    if not proc_path:
+        return False
+    patterns = [
+        r"steamapps\common",
+        r"robloxplayerbeta",
+        r"epicgames",
+        r"riot games",
+        r"ubisoft",
+        r"bethesda",
+        r"rockstar",
+        r"garena",
+        r"genshin",
+    ]
+    return any(p in proc_path for p in patterns)
+
+
 def tray_image(size=64):
     try:
         from PIL import Image, ImageDraw
@@ -1325,6 +1370,8 @@ class Buddy:
         self.video_on = False
         self.shorts_time = 0.0
         self.shorts_last = -999.0
+        self.game_since = None
+        self.game_on = False
         self.asking = False
         self.ask_t = 0.0
         self.ask_hwnd = None
@@ -1993,7 +2040,8 @@ class Buddy:
         if self.act_t >= self.act_len:
             self.next_action()
         self.watch_time += dt
-        if not self.video_on:
+        watching = self.video_on or self.game_on
+        if not watching:
             self.set_state("couch_away")
             return
         if self.watch_time >= self.break_at:
@@ -2002,7 +2050,8 @@ class Buddy:
             return
         if self.t > self.next_comment:
             self.next_comment = self.t + random.uniform(90, 200)
-            self.say(self.line("watch"), voice=False)
+            line_cat = "game_watch" if self.game_on else "watch"
+            self.say(self.line(line_cat), voice=False)
 
     def on_break_out(self):
         opts = [("popcorn", 1 + 3 * (self.pop_level < 0.35)), ("bathroom", 1), ("drink", 1 + 3 * (self.drink_level < 0.35))]
@@ -2026,7 +2075,8 @@ class Buddy:
             self.set_state("break_wait")
 
     def st_break_wait(self, dt):
-        if not self.video_on:
+        watching = self.video_on or self.game_on
+        if not watching:
             self.set_state("couch_away")
         elif self.st > (6.0 if self.break_kind == "bathroom" else 4.0):
             if self.break_kind == "popcorn":
@@ -2037,7 +2087,8 @@ class Buddy:
 
     def on_couch_away(self):
         self.carry_item = None
-        self.say(self.line("couch_done"))
+        was_game = self.game_on
+        self.say(self.line("game_done" if was_game else "couch_done"))
         if self.h > 0:
             self.vh = max(self.vh, 2.4)
 
@@ -2930,6 +2981,9 @@ class Buddy:
             return
         fg = u.GetForegroundWindow()
         if fg and fg != self.hwnd:
+            proc_path = get_process_path(fg)
+            if is_game(proc_path):
+                self.game_since = self.t
             title = self.win_text(fg)
             if "YouTube" in title and self.win_class(fg) in BROWSERS:
                 if not self.asking or self.t - self.ask_t > 8:
@@ -2944,6 +2998,8 @@ class Buddy:
                 self.yt_mode = None
         if self.yt_mode == "video" and self.yt_hwnd and clean_title(self.win_text(self.yt_hwnd)) == self.video_title:
             self.yt_seen = self.t
+        if self.game_since is not None and self.t - self.game_since > 20:
+            self.game_since = None
 
     def on_url(self, url):
         self.asking = False
@@ -2986,11 +3042,19 @@ class Buddy:
         else:
             self.video_since = None
         self.video_on = video_now and self.t - self.video_since > 6
+        game_now = self.game_since is not None and self.t - self.game_since < 20
+        if game_now:
+            if self.game_on is False:
+                self.game_on = True
+                self.say(self.line("game_get"))
+        else:
+            self.game_on = False
+        watching = self.video_on or self.game_on
         if self.state in FREE:
             if shorts_now and self.shorts_time > 300:
                 self.end_activity()
                 self.set_state("shorts_go")
-            elif self.video_on:
+            elif watching:
                 self.end_activity()
                 self.set_state("couch_climb" if self.couch else "couch_out")
             elif self.couch is not None:
