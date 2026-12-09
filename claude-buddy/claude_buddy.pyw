@@ -51,6 +51,7 @@ BODY_R = (0.5, 0.5, 0.44)
 TAPER = 0.1
 BED_FLOOR = 0.14
 SEAT_FLOOR = 0.38
+COUCH_YAW = math.pi
 FREE = ("idle", "walk", "look")
 POKE_CHASE = ("idle", "walk", "look", "wave", "dance", "dizzy", "to_bed", "chase")
 CALM = ("idle", "look", "watch", "dizzy")
@@ -2043,7 +2044,7 @@ class Buddy:
 
     def on_watch(self):
         self.floor = SEAT_FLOOR
-        self.yaw_t = 0.0
+        self.yaw_t = COUCH_YAW
         self.next_comment = self.t + random.uniform(60, 120)
         back = self.kw.get("back")
         if self.carry_item == "bucket":
@@ -2081,7 +2082,7 @@ class Buddy:
         self.act_len = {"eat": 3.6, "sip": 4.4}.get(choice) or random.uniform(1.5, 3.5)
 
     def st_watch(self, dt):
-        self.yaw_t = 0.0
+        self.yaw_t = COUCH_YAW
         self.act_t += dt
         q = self.act_t / self.act_len
         if not self.act_done:
@@ -3382,7 +3383,7 @@ class Buddy:
         croot = None
         if self.couch is not None:
             cx, cy = self.couch
-            croot = CAM * T((cx - ox) / S, 0.0, (cy - oy) / (S * SP))
+            croot = CAM * T((cx - ox) / S, 0.0, (cy - oy) / (S * SP)) * R(rot_y(COUCH_YAW))
         mp = self.a_mouth[0]
         M = (mp[0] * sx, (mp[1] + BY - PIV) * sy, mp[2] * sx)
         fk = 1.0
