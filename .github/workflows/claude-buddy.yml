@@ -11,39 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  voices:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install TTS
-        run: python -m pip install kokoro-onnx lameenc numpy
-      - uses: actions/cache@v4
-        with:
-          path: tts-model
-          key: kokoro-v1.0-int8
-      - name: Download voice model
-        run: |
-          mkdir -p tts-model
-          [ -f tts-model/kokoro.onnx ] || curl -sSL -o tts-model/kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
-          [ -f tts-model/voices.bin ] || curl -sSL -o tts-model/voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
-      - uses: actions/cache@v4
-        with:
-          path: claude-buddy/voice
-          key: voice-am_michael-${{ github.sha }}
-          restore-keys: voice-am_michael-
-      - name: Generate voice clips
-        run: python claude-buddy/gen_voices.py --model tts-model/kokoro.onnx --voices tts-model/voices.bin --voice am_michael
-      - uses: actions/upload-artifact@v4
-        with:
-          name: voice
-          path: claude-buddy/voice
-
   build:
-    needs: voices
-    if: always()
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,11 +20,6 @@ jobs:
           python-version: "3.12"
       - name: Install build tools
         run: python -m pip install pyinstaller pystray pillow
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: voice
-          path: claude-buddy/voice
       - name: Make sure voice folder exists
         run: New-Item -ItemType Directory -Force claude-buddy/voice | Out-Null
       - name: Smoke test Buddy

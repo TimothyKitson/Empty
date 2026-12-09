@@ -11,7 +11,7 @@ Download `Buddy.exe` or `ClaudeBuddy.exe` from the latest "Build Claude Buddy" r
 
 With Python: `pip install pystray pillow`, then double-click the `.pyw` file. Both need `buddy_extras.py` next to them, and Claude Buddy also needs `dadsys.py`.
 
-**Voice.** Both use a natural voice (Kokoro, "Michael") that's generated ahead of time at build time and bundled into the exe, so it works offline. Running from Python without the `voice` folder falls back to the Windows voice. To make the voice folder yourself, see `gen_voices.py`.
+**Voice.** Both use the ElevenLabs voice "Christian - Warm American Commercial". Every line is pre-generated into the `voice` folder and bundled into the exe, so it works offline with no API key. New lines need a regen: `python gen_voices.py --engine elevenlabs` with an ElevenLabs key (ELEVENLABS_API_KEY). Lines missing from the folder show as a silent bubble.
 
 **Controls page.** Right-click him and pick "Controls" to see every click, drag and key he reacts to.
 
