@@ -438,6 +438,8 @@ class Extras:
             self.ex_clear(True)
         if self.ex_race is not None and (self.state != "play" or self.kw.get("kind") != "race"):
             self.race_kill()
+        if self.ex_race is not None:
+            self.ex_race.tick()
         if not self.ex_fx:
             return
         sc = self.sc

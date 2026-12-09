@@ -4339,6 +4339,8 @@ class Buddy(Extras):
 
     def frame_ms(self):
         st = self.state
+        if getattr(self, "ex_race", None) is not None:
+            return 16
         if st in ("fetch_wait", "couch_wait", "break_wait") and not self.speech:
             return 250
         if st == "sleep" and self.kw.get("in_bed") and self.vh == 0:

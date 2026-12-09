@@ -989,9 +989,9 @@ class Race:
         self.reveal = 1.0
         self.phase = "load"
         self.after = None
+        self.last = time.perf_counter()
         self.new_race()
-        if not manual:
-            self.last = time.perf_counter()
+        if not manual and host is None:
             self.after = root.after(16, self.loop)
 
     def emit(self, ev):
@@ -1355,9 +1355,10 @@ class Race:
         self.worker = threading.Thread(target=run, daemon=True)
         self.worker.start()
 
-    def take_ready(self, n):
+    def take_ready(self, n, budget=0.004):
+        t0 = time.perf_counter()
         for _ in range(n):
-            if not self.ready:
+            if not self.ready or time.perf_counter() - t0 > budget:
                 return
             q, im, o = self.ready.pop(0)
             if q not in self.spr:
@@ -1888,7 +1889,7 @@ class Race:
             return
         cv = self.cv
         if self.hq:
-            self.take_ready(10)
+            self.take_ready(3)
         for car in self.cars:
             self.draw_car(car)
         front = self.player if self.player.y > self.buddy.y else self.buddy
@@ -2025,15 +2026,20 @@ class Race:
             else:
                 cv.itemconfigure(item, state="hidden")
 
-    def loop(self):
+    def tick(self):
         if self.closed:
             return
         now = time.perf_counter()
         dt = clamp(now - self.last, 0.001, 0.05)
         self.last = now
+        self.update(dt)
+        self.draw()
+
+    def loop(self):
+        if self.closed:
+            return
         try:
-            self.update(dt)
-            self.draw()
+            self.tick()
         finally:
             if not self.closed:
                 self.after = self.win.after(15, self.loop)

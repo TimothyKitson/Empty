@@ -159,6 +159,7 @@ def drive_race():
         if r.loaded():
             break
     race_info["new_track"] = r.track is not old and r.phase == "count"
+    print("%7.1fs new track %s %s %s" % (time.time() - T0, r.track is not old, r.phase, r.loaded()), flush=True)
     for _ in range(10):
         step()
     r.kdown(E("escape"))
