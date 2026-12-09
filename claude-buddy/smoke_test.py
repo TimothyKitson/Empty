@@ -1,9 +1,14 @@
+import faulthandler
 import importlib.machinery
 import importlib.util
 import os
 import sys
 import tempfile
+import time
 import traceback
+
+faulthandler.dump_traceback_later(1200, exit=True)
+T0 = time.time()
 
 os.environ["CBUDDY_DIR"] = tempfile.mkdtemp()
 
@@ -73,6 +78,7 @@ def step():
 
 def run(steps):
     for kind, arg, *rest in steps:
+        print("%7.1fs %s %s" % (time.time() - T0, kind, rest[-1] if rest else getattr(arg, "__name__", arg)), flush=True)
         if kind == "do":
             b.menu_cmd(arg)
             step()
@@ -138,6 +144,7 @@ def drive_race():
             r.draw()
             step()
     race_info["finished"] = r.phase == "done" and r.player.laps == 3
+    print("%7.1fs race done after %d updates" % (time.time() - T0, n), flush=True)
     for _ in range(40):
         r.update(1 / 30)
     r.draw()
@@ -145,8 +152,8 @@ def drive_race():
     old = r.track
     r.kdown(E("r"))
     r.kup(E("r"))
-    t_end = __import__("time").time() + 90
-    while __import__("time").time() < t_end:
+    t_end = time.time() + 90
+    while time.time() < t_end:
         step()
         r.update(1 / 30)
         if r.loaded():
