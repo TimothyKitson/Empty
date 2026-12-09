@@ -62,7 +62,9 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 
 **Other things he does quietly:** juggles (sometimes drops one), reads a book, gets a morning coffee, a little Friday dance, and leaves encouraging notes (at most 3 on screen). Now and then he stretches, scratches his head, taps his foot, waters his plant, does a little yoga or meditates. On school days he reminds you the kids get home at 3:30.
 
-**Play menu.** Ball, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
+**Play menu.** Ball, race, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
+
+**Race me.** He drags a rolled-up racetrack out onto your desktop, unrolls it, grabs a controller and races you. Every track is random. WASD or the arrow keys drive, Space is the handbrake (tap it to start a drift, and turning too hard at speed drifts too). Races are 3 laps. Press T for endless laps, then T again to finish after one more lap. R gives a new track, Esc makes him roll it back up. If the keys don't respond, click the track first.
 
 **Controls**
 - Customize: hover over an outfit item to try it on, click to keep it.
@@ -76,7 +78,7 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 - Click to poke, drag and throw.
 - Customize: hover over an outfit item to try it on, click to keep it.
 - Right-click menu with a Controls page, actions, a Play menu, power controls, size and outfits.
-- Play menu: ball (click the ball to kick it too), guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. He also does these on his own, plus little fidgets.
+- Play menu: ball (click the ball to kick it too), race, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. He also does these on his own, plus little fidgets.
 - Only messes with your mouse about once every 15 minutes at most, and never when you just poke or wake him. Turn it off with "Mess with my mouse".
 - Closes YouTube Shorts after 5 minutes of scrolling.
 - Pranks: now and then he warps your screen for a few seconds (stretch, squish, flip, mirror, tilt, zoom, pixelate, invert, ripple, old TV, shake, black bars, holes, flashlight). Click anywhere or press Esc to put it back.

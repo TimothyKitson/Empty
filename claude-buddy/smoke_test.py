@@ -109,6 +109,57 @@ def kick_ball():
         b.on_press(type("E", (), {"x": h[1], "y": h[2], "x_root": h[1], "y_root": h[2]})())
 
 
+race_info = {}
+
+
+def drive_race():
+    r = b.kw.get("race")
+    if r is None:
+        fails.append("race did not start")
+        return
+    race_info["on_desktop"] = r.host["cv"] is b.cv
+    E = lambda k: type("E", (), {"keysym": k})()
+    r.host["poll"] = None
+    r.polling = False
+    r.unfocused = False
+    r.auto = True
+    r.kdown(E("t"))
+    r.kup(E("t"))
+    race_info["endless"] = r.target is None
+    r.kdown(E("t"))
+    r.kup(E("t"))
+    race_info["one_more"] = r.target == 2
+    r.target = 3
+    n = 0
+    while r.phase != "done" and n < 12000:
+        r.update(1 / 30)
+        n += 1
+        if n % 20 == 0:
+            r.draw()
+            step()
+    race_info["finished"] = r.phase == "done" and r.player.laps == 3
+    for _ in range(40):
+        r.update(1 / 30)
+    r.draw()
+    step()
+    old = r.track
+    r.kdown(E("r"))
+    r.kup(E("r"))
+    for _ in range(200):
+        step()
+        if r.loaded():
+            break
+    race_info["new_track"] = r.track is not old and r.phase == "count"
+    for _ in range(10):
+        step()
+    r.kdown(E("escape"))
+    race_info["closed"] = not r.alive()
+
+
+def race_ready():
+    return b.state == "play" and b.kw.get("kind") == "race" and b.kw.get("ph") == "race"
+
+
 def ex_plan():
     out = []
     for n in EX:
@@ -116,6 +167,9 @@ def ex_plan():
         if n == "ball":
             out.append(("sleep", 1.0))
             out.append(("call", kick_ball))
+        if n == "race":
+            out.append(("wait", race_ready, 60, "race unrolled"))
+            out.append(("call", drive_race))
         out.append(("wait", free, 90, "play " + n))
     return out
 
@@ -234,6 +288,9 @@ checks.append(("tray icon started", b.tray is not None or not cb.WIN))
 for n in EX:
     checks.append(("play " + n, n in kinds))
 checks.append(("play props cleared", not b.ex_w))
+checks.append(("race packed up", b.ex_race is None and not b.cv.find_withtag("race") and not [i for i in b.cv.find_all() if any(t.startswith("race") for t in b.cv.gettags(i))]))
+for key in ("on_desktop", "endless", "one_more", "finished", "new_track", "closed"):
+    checks.append(("race " + key, bool(race_info.get(key))))
 art = cb.buddy_extras.ART
 checks.append(("art saved", {i["kind"] for i in art.items()} >= {"paint", "clay", "origami"}))
 checks.append(("md written", os.path.exists(art.md_path(cb.APP_LABEL))))

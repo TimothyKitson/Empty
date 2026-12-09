@@ -59,6 +59,10 @@
 "e_8027d9a73419.mp3",
 1.881
 ],
+"Aw, you got me. Rematch?": [
+"e_fce77bbe6b12.mp3",
+1.959
+],
 "Aw. I worked hard on that one.": [
 "e_b3b6dd344ae5.mp3",
 2.351
@@ -115,6 +119,10 @@
 "e_b90b1e8b7b18.mp3",
 3.448
 ],
+"Beep beep! Coming through!": [
+"e_c12850c6bd99.mp3",
+1.541
+],
 "Behind you! Kidding. Maybe.": [
 "e_3548a1c3dbd2.mp3",
 3.213
@@ -138,6 +146,10 @@
 "Boing!": [
 "e_f492898985f5.mp3",
 0.888
+],
+"Bonk!": [
+"e_677fcff021d4.mp3",
+0.81
 ],
 "Boop!": [
 "e_91e0fd7d9374.mp3",
@@ -335,6 +347,10 @@
 "e_c97784041245.mp3",
 2.534
 ],
+"Endless mode? You're on.": [
+"e_69050287f688.mp3",
+2.011
+],
 "Evening! Long day?": [
 "e_cbe5865b8ffc.mp3",
 1.463
@@ -358,6 +374,14 @@
 "Fashion!": [
 "e_4cbbe5de5487.mp3",
 0.862
+],
+"Final lap!": [
+"e_1e2f802b916e.mp3",
+0.993
+],
+"Final stretch, then.": [
+"e_dd2ab728561a.mp3",
+1.411
 ],
 "Finding my inner peace.": [
 "e_68ea7f03f0b3.mp3",
@@ -459,6 +483,10 @@
 "e_42c484a3c6c8.mp3",
 1.123
 ],
+"Go.": [
+"e_4d5528348c87.mp3",
+0.758
+],
 "Goal!": [
 "e_a8dff4df3a0f.mp3",
 0.81
@@ -498,6 +526,10 @@
 "Good question!": [
 "e_162c92e1b3fb.mp3",
 1.123
+],
+"Good race.": [
+"e_ef93ab8d4904.mp3",
+0.94
 ],
 "Good video. Okay, the couch goes back.": [
 "e_ad25d183a664.mp3",
@@ -579,6 +611,10 @@
 "e_12134c62b2de.mp3",
 1.045
 ],
+"Here we go!": [
+"e_3b93e2854f36.mp3",
+0.993
+],
 "Here you go. Thanks for the ride.": [
 "e_32cb221fc9e3.mp3",
 2.664
@@ -615,6 +651,10 @@
 "e_1d2a326cd830.mp3",
 3.082
 ],
+"Hey! No fair!": [
+"e_1f9adc328ecb.mp3",
+1.358
+],
 "Hey! That's attached to me!": [
 "e_ef12b86b5958.mp3",
 2.194
@@ -646,6 +686,10 @@
 "Hey, take a sip of water. For me.": [
 "e_216f64194926.mp3",
 2.795
+],
+"Hey, watch the paint!": [
+"e_8e4286207506.mp3",
+1.176
 ],
 "Hey. I'll keep you company tonight.": [
 "e_1e6f982f53f3.mp3",
@@ -747,6 +791,10 @@
 "e_b50bd8ade153.mp3",
 1.306
 ],
+"I call the orange car!": [
+"e_10deb704e7e8.mp3",
+1.646
+],
 "I can fly!": [
 "e_c4400edf0f5f.mp3",
 1.123
@@ -803,9 +851,21 @@
 "e_6ce582de0ab4.mp3",
 2.664
 ],
+"I win! I'm the champion!": [
+"e_b254e9a80691.mp3",
+1.829
+],
+"I win.": [
+"e_3aa731e6bb35.mp3",
+0.758
+],
 "I win. I was the only player.": [
 "e_ff24eda7805a.mp3",
 2.351
+],
+"I won! Rematch?": [
+"e_8489a25947f6.mp3",
+1.646
 ],
 "I wonder what that does.": [
 "e_3f6e3abd9576.mp3",
@@ -971,6 +1031,10 @@
 "e_88311653f1c9.mp3",
 0.888
 ],
+"Last lap. This is it!": [
+"e_917f33c98463.mp3",
+1.593
+],
 "Late night grind? I got you.": [
 "e_b5a2aa1df046.mp3",
 1.829
@@ -1006,6 +1070,14 @@
 "Let's put a happy little tree right here.": [
 "e_d3292d10cc61.mp3",
 2.299
+],
+"Let's race!": [
+"e_3b70892f7690.mp3",
+0.993
+],
+"Let's race.": [
+"e_2c743da45cff.mp3",
+1.045
 ],
 "Let's start with a nice sky.": [
 "e_0d2337525ebb.mp3",
@@ -1106,6 +1178,10 @@
 "New record!": [
 "e_6cbf4c53f16e.mp3",
 0.993
+],
+"Nice driving.": [
+"e_e3b239d00d7b.mp3",
+1.228
 ],
 "Nice landing.": [
 "e_6dad88d1892c.mp3",
@@ -1243,6 +1319,10 @@
 "e_eafd6b18a039.mp3",
 4.101
 ],
+"Oh, you're good.": [
+"e_2de1c6cae16e.mp3",
+1.176
+],
 "Oh, you're playing a game? Let me watch!": [
 "e_7df7d441c6dc.mp3",
 2.482
@@ -1358,6 +1438,10 @@
 "Okay, okay. Nap time.": [
 "e_cbe404380db4.mp3",
 2.717
+],
+"Okay, one more lap!": [
+"e_f2d46ce235ac.mp3",
+1.698
 ],
 "Okay, reel it in.": [
 "e_c3034b067e5c.mp3",
@@ -1567,6 +1651,10 @@
 "e_2329b2c4f75f.mp3",
 1.411
 ],
+"Pedal to the metal!": [
+"e_5dc5049ddfc6.mp3",
+1.411
+],
 "Perfect landing!": [
 "e_50ec9e7b8018.mp3",
 1.306
@@ -1578,6 +1666,10 @@
 "Phew! Don't scare me like that.": [
 "e_a91023f5c9aa.mp3",
 2.351
+],
+"Pit stop. Done racing.": [
+"e_9fa00d7ef735.mp3",
+1.698
 ],
 "Plant time.": [
 "e_58a839afe4ad.mp3",
@@ -1635,6 +1727,10 @@
 "e_92a992e94c69.mp3",
 1.123
 ],
+"Race you! Loser buys snacks.": [
+"e_177ab579b338.mp3",
+2.534
+],
 "Radical!": [
 "e_5af6e696f2c5.mp3",
 0.94
@@ -1667,6 +1763,10 @@
 "e_43524beb4f1a.mp3",
 0.888
 ],
+"Rubbing is racing!": [
+"e_0a2b18f61ce4.mp3",
+1.541
+],
 "Rude! It was a good note.": [
 "e_41bab2757be6.mp3",
 1.776
@@ -1678,6 +1778,10 @@
 "Saved it.": [
 "e_678b866c5765.mp3",
 0.862
+],
+"See ya!": [
+"e_fc32445b98e9.mp3",
+0.758
 ],
 "See you soon!": [
 "e_d91607414298.mp3",
@@ -1995,6 +2099,10 @@
 "e_0be076338e3a.mp3",
 1.28
 ],
+"Victory lap!": [
+"e_f7676a932857.mp3",
+1.123
+],
 "Wait for me!": [
 "e_ea5b024c134b.mp3",
 0.94
@@ -2083,6 +2191,10 @@
 "e_0c22f00a559a.mp3",
 1.358
 ],
+"We're never stopping!": [
+"e_b48cad010d08.mp3",
+1.541
+],
 "What's up?": [
 "e_440e1361ee5d.mp3",
 0.758
@@ -2139,6 +2251,10 @@
 "e_d7d2ab2a87fb.mp3",
 1.045
 ],
+"Whoa, nice move.": [
+"e_dd85623e5a52.mp3",
+1.515
+],
 "Whoa. Give me a sec.": [
 "e_a7bc562db7ee.mp3",
 1.698
@@ -2182,6 +2298,10 @@
 "Yes?": [
 "e_ff4537e8d3cc.mp3",
 0.705
+],
+"You beat me! Nice driving.": [
+"e_f67c94840d88.mp3",
+2.142
 ],
 "You called?": [
 "e_b4df2912b4d9.mp3",
@@ -2251,6 +2371,10 @@
 "e_5aefbd38c28c.mp3",
 1.593
 ],
+"You're too fast!": [
+"e_bdf46c5514fd.mp3",
+1.358
+],
 "You're welcome for the tour.": [
 "e_f69a4e93c930.mp3",
 1.593
@@ -2270,5 +2394,9 @@
 "Your mouse is fair game again.": [
 "e_fd98a409ad7d.mp3",
 1.881
+],
+"Zoom!": [
+"e_db4d86211e5a.mp3",
+0.758
 ]
 }

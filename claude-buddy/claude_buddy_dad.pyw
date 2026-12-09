@@ -130,7 +130,8 @@ CONTROLS = [
     ]),
     ("Menus", [
         ("Do something", "Nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound and more."),
-        ("Play", "Ball, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate."),
+        ("Play", "Ball, race, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate."),
+        ("Race", "WASD or arrows drive. Space is the handbrake, tap it to drift. T for endless laps, T again for one more lap. R new track, Esc packs it up."),
         ("Collection", "Every painting, clay sculpture and origami he makes. Also saved in Documents, cBuddy."),
         ("Customize", "Size and outfits."),
         ("Power", "Sleep, restart or shut down the PC, with an animation."),

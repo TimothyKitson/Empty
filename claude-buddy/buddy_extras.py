@@ -1,3 +1,4 @@
+import ctypes
 import math
 import random
 import threading
@@ -38,6 +39,17 @@ EX_LINES = {
     "fish": ["Gone fishing.", "Here, fishy fishy."],
     "fish_bite": ["Got one!", "Whoa, a bite!"],
     "fish_end": ["Back you go, little guy.", "Catch and release!"],
+    "race_start": ["Race you! Loser buys snacks.", "I call the orange car!", "Let's race!"],
+    "race_go": ["Go go go!", "Pedal to the metal!", "Here we go!"],
+    "race_pass": ["See ya!", "Beep beep! Coming through!", "Zoom!"],
+    "race_passed": ["Hey! No fair!", "Whoa, nice move.", "Oh, you're good."],
+    "race_bump": ["Rubbing is racing!", "Hey, watch the paint!", "Bonk!"],
+    "race_final": ["Final lap!", "Last lap. This is it!"],
+    "race_endless": ["Endless mode? You're on.", "We're never stopping!"],
+    "race_last": ["Okay, one more lap!", "Final stretch, then."],
+    "race_win": ["I win! I'm the champion!", "Victory lap!", "I won! Rematch?"],
+    "race_lose": ["You beat me! Nice driving.", "Aw, you got me. Rematch?", "You're too fast!"],
+    "race_quit": ["Good race.", "Pit stop. Done racing."],
     "plant_start": ["Gotta water my little plant.", "Grow, buddy, grow!", "Plant time."],
     "plant_end": ["Look, it bloomed!", "Smells so nice.", "Isn't it pretty?"],
     "bubbles": ["Bubbles!", "Ooh, look at that one.", "So many bubbles."],
@@ -90,10 +102,16 @@ EX_LINES_DAD = {
     "blocks_fall": ["Oops."],
     "hula": ["Hula time."],
     "skate": ["Watch this."],
+    "race_start": ["Let's race."],
+    "race_go": ["Go."],
+    "race_win": ["I win."],
+    "race_lose": ["Nice driving."],
+    "race_quit": ["Good race."],
 }
 
 EX_MENU = (
     ("Play ball", "ball"),
+    ("Race me", "race"),
     ("Play guitar", "guitar"),
     ("Paint a picture", "paint"),
     ("Clay sculpture", "clay"),
@@ -113,6 +131,8 @@ EX_MENU = (
 
 AUTO_BUDDY = (("ball", 3), ("guitar", 3), ("paint", 3), ("clay", 2), ("origami", 2), ("kite", 2), ("fish", 2), ("plant", 2), ("bubbles", 3), ("plane", 3), ("blocks", 2), ("rope", 2), ("hula", 2), ("skate", 2), ("yoga", 1), ("meditate", 1))
 AUTO_DAD = (("plant", 3), ("yoga", 2), ("meditate", 3), ("paint", 2), ("clay", 1), ("origami", 1), ("fish", 1), ("guitar", 1), ("blocks", 1), ("plane", 1))
+RACE_VK = (("w", 0x57), ("a", 0x41), ("s", 0x53), ("d", 0x44), ("up", 0x26), ("left", 0x25), ("down", 0x28), ("right", 0x27), ("space", 0x20), ("t", 0x54), ("r", 0x52), ("escape", 0x1B), ("return", 0x0D))
+RACE_EV = {"go": "race_go", "pass": "race_passed", "passed": "race_pass", "bump": "race_bump", "final": "race_final", "endless": "race_endless", "last": "race_last"}
 FIDGETS = (("stretch", 3), ("scratch", 3), ("tap", 3))
 
 WOOD = (186, 128, 78)
@@ -276,6 +296,21 @@ class Extras:
             (box(0.33, 0.045, 0.0, 0.025, 0.014, 0.1, (170, 170, 176)), 0),
             (box(-0.33, 0.045, 0.0, 0.025, 0.014, 0.1, (170, 170, 176)), 0),
         ] + [(ellipsoid(0.036, 0.036, 0.03, 6, 3, WHEEL, 0.0, (sx * 0.33, 0.034, sz * 0.1)), 0) for sx in (-1, 1) for sz in (-1, 1)]
+        PADC = (58, 58, 66)
+        M["pad"] = [
+            (box(0.0, 0.0, 0.0, 0.11, 0.028, 0.055, PADC), 0),
+            (ellipsoid(0.05, 0.036, 0.075, 8, 4, PADC, 0.0, (-0.1, -0.008, 0.035)), 0),
+            (ellipsoid(0.05, 0.036, 0.075, 8, 4, PADC, 0.0, (0.1, -0.008, 0.035)), 0),
+            (ellipsoid(0.022, 0.018, 0.022, 6, 3, (30, 30, 34), 0.0, (-0.06, 0.03, -0.012)), 1),
+            (ellipsoid(0.022, 0.018, 0.022, 6, 3, (30, 30, 34), 0.0, (0.03, 0.03, 0.022)), 1),
+            (ellipsoid(0.013, 0.01, 0.013, 5, 3, (230, 80, 70), 0.0, (0.085, 0.03, -0.012)), 1),
+            (ellipsoid(0.013, 0.01, 0.013, 5, 3, (80, 190, 110), 0.0, (0.065, 0.03, -0.032)), 1),
+            (ellipsoid(0.013, 0.01, 0.013, 5, 3, (80, 140, 230), 0.0, (0.065, 0.03, 0.008)), 1),
+            (ellipsoid(0.013, 0.01, 0.013, 5, 3, (250, 200, 60), 0.0, (0.045, 0.03, -0.012)), 1),
+            (box(0.0, 0.03, -0.02, 0.02, 0.004, 0.008, (217, 119, 87)), 1),
+        ]
+        self.ex_P = T(0.0, 0.3, 0.55) * R(rot_x(-0.5))
+        self.ex_race = None
         self.exm = M
 
     def ex_tip(self, col):
@@ -401,6 +436,8 @@ class Extras:
         self.ex_look(dt)
         if self.state != "play" and (self.ex_w or self.ex_lines):
             self.ex_clear(True)
+        if self.ex_race is not None and (self.state != "play" or self.kw.get("kind") != "race"):
+            self.race_kill()
         if not self.ex_fx:
             return
         sc = self.sc
@@ -2235,6 +2272,249 @@ class Extras:
         rx = Xf(m_mul(frame.m, m_mul(rot_x(0.75), rot_z(-0.35))), hp) * T(0.0, -0.18, 0.0)
         U.append(([(m, rx, L) for m, L in self.exm["rod"]], hp[2] + 0.3, False))
         self.ex_anchor = self.ex_scr(rx((0.0, 0.95, 0.0)))
+
+    def race_poll(self):
+        u = self.u if hasattr(self, "u") else None
+        if not u or not getattr(self, "hwnd", None):
+            return None
+        try:
+            if u.GetForegroundWindow() != self.hwnd:
+                return False
+            out = set()
+            for name, vk in RACE_VK:
+                if u.GetAsyncKeyState(vk) & 0x8000:
+                    out.add(name)
+            return out
+        except Exception:
+            return None
+
+    def race_focus(self, e=None):
+        try:
+            self.root.focus_force()
+            self.cv.focus_set()
+            if getattr(self, "u", None) and getattr(self, "hwnd", None):
+                self.u.SetForegroundWindow(ctypes.c_void_p(self.hwnd))
+        except Exception:
+            pass
+
+    def race_keys(self, on):
+        cv = self.cv
+        try:
+            if on:
+                r = self.ex_race
+                cv.bind("<KeyPress>", lambda e: r.kdown(e) if r is self.ex_race and r.alive() else None)
+                cv.bind("<KeyRelease>", lambda e: r.kup(e) if r is self.ex_race and r.alive() else None)
+                cv.tag_bind(r.tag, "<ButtonPress-1>", self.race_focus, add="+")
+                self.race_focus()
+            else:
+                cv.unbind("<KeyPress>")
+                cv.unbind("<KeyRelease>")
+        except Exception:
+            pass
+
+    def race_kill(self):
+        r = self.ex_race
+        self.ex_race = None
+        if r is not None:
+            self.race_keys(False)
+            try:
+                r.destroy()
+            except Exception:
+                pass
+
+    def xo_race(self):
+        k = self.kw
+        S = self.S
+        self.race_kill()
+        Wm = int(min(1180, self.W * 0.8))
+        Hm = int(min(800, self.H - 3.6 * S - 16))
+        Hm = max(Hm, int(min(420, self.H * 0.6)))
+        mx = int((self.W - Wm) / 2)
+        yb = min(self.H - 0.2 * S, 8 + Hm + 1.75 * S)
+        my = int(max(4, yb - 1.75 * S - Hm))
+        k.update(ev=[], quiet_t=-9.0, res=None, mx=mx, my=my, mw=Wm, mh=Hm, yb=yb, rv=0.0, sm=0.0)
+        k["race"] = None
+        try:
+            import buddy_race
+            name = "Buddy" if "Buddy" in str(APP_LABEL) else str(APP_LABEL)
+            key = self.cv.cget("bg")
+            host = {"cv": self.cv, "x": mx, "y": my, "w": Wm, "h": Hm, "key": key, "poll": self.race_poll}
+            r = buddy_race.Race(self.root, name, k["ev"].append, host=host)
+            r.hold = True
+            r.reveal = 0.0
+            k["race"] = r
+            self.ex_race = r
+        except Exception:
+            k["race"] = None
+        self.ex_say("race_start")
+        self.go_phase("walk")
+
+    def xs_race(self, dt):
+        k = self.kw
+        r = k.get("race")
+        ph = k["ph"]
+        q = self.ph_t
+        S = self.S
+        if r is None or r is not self.ex_race:
+            self.ex_done("race_quit")
+            return
+        x0, x1, yb = k["mx"], k["mx"] + k["mw"], k["yb"]
+        if ph == "walk":
+            if self.walk_to(x0 + 0.2 * S, yb, 2.4, dt) or q > 8.0:
+                self.x, self.y = x0 + 0.2 * S, yb
+                self.go_phase("grab")
+        elif ph == "grab":
+            self.face(1.0, -0.2)
+            if r.loaded():
+                r.set_reveal(0.0)
+                if q > 0.6:
+                    self.go_phase("unroll")
+            elif q > 20.0:
+                self.race_kill()
+                self.ex_done("race_quit")
+                return
+        elif ph == "unroll":
+            tx = x1 - 0.1 * S
+            done = self.walk_to(tx, yb, 2.0 if not self.EX_DAD else 1.6, dt, back=True, free=True)
+            k["rv"] = clamp((self.x - x0) / max(1.0, k["mw"]), 0.0, 1.0)
+            r.set_reveal(k["rv"])
+            if done or q > 14.0:
+                k["rv"] = 1.0
+                r.set_reveal(1.0)
+                self.ex_poof(x1, yb - 0.3 * S, 8, 18)
+                self.go_phase("seat")
+        elif ph == "seat":
+            tx = x0 + k["mw"] * 0.5
+            if self.walk_to(tx, yb, 2.4, dt, free=True) or q > 8.0:
+                self.x = tx
+                r.hold = False
+                self.race_keys(True)
+                self.go_phase("race")
+        elif ph == "race":
+            self.yaw_t = 0.0
+            evs, k["ev"][:] = list(k["ev"]), []
+            for e in evs:
+                if e == "win":
+                    k["res"] = "lose"
+                    self.ex_say("race_lose")
+                    k["quiet_t"] = self.t
+                elif e == "lose":
+                    k["res"] = "win"
+                    self.ex_say("race_win")
+                    k["quiet_t"] = self.t
+                elif e == "new":
+                    k["res"] = None
+                elif e != "closed" and self.t - k["quiet_t"] > 3.5:
+                    cat = RACE_EV.get(e)
+                    if cat and self.ex_line(cat) is not None:
+                        self.ex_say(cat, 0.5 if e == "bump" else 0.85)
+                        k["quiet_t"] = self.t
+            if r.alive() and r.phase == "done" and r.t - r.done_t > 40.0:
+                r.close()
+            if not r.alive():
+                self.race_keys(False)
+                k["rv"] = 1.0
+                self.go_phase("pack_go")
+        elif ph == "pack_go":
+            if self.walk_to(x1 - 0.1 * S, yb, 2.6, dt, free=True) or q > 8.0:
+                self.go_phase("pack")
+        elif ph == "pack":
+            done = self.walk_to(x0 + 0.2 * S, yb, 2.2, dt, back=True, free=True)
+            k["rv"] = clamp((self.x - x0) / max(1.0, k["mw"]), 0.0, 1.0)
+            r.set_reveal(k["rv"])
+            if done or q > 14.0:
+                self.ex_poof(x0, yb - 0.4 * S, 10, 20)
+                self.race_kill()
+                self.ex_done(None if k["res"] else "race_quit")
+
+    def xp_race(self, o, side, br):
+        k = self.kw
+        t = self.t
+        ph = k.get("ph")
+        r = k.get("race")
+        if ph in ("grab", "unroll", "pack"):
+            o["aims"] = [(-0.12, 0.62, 0.42), (0.12, 0.66, 0.42)]
+            o["lean"] = -0.12 if ph != "grab" else 0.0
+            o["fk"] = 1.0
+            if ph != "grab":
+                o["mouth"] = ("open", 0.2)
+            return
+        if ph != "race":
+            return
+        st = self.ph_t
+        sit = smooth(st * 2.0)
+        steer = 0.0
+        ahead = False
+        going = False
+        try:
+            if r is not None and r.alive() and r.loaded():
+                steer = clamp(r.buddy.inp[2], -1.0, 1.0)
+                going = r.phase == "race"
+                ahead = r.buddy.prog(r.track.N) > r.player.prog(r.track.N)
+        except Exception:
+            pass
+        sm = k.get("sm", 0.0)
+        sm += (steer - sm) * 0.25
+        k["sm"] = sm
+        o["bob"] = -0.08 * sit + (0.01 * math.sin(t * 9) if going else 0.0)
+        o["feet"] = [[0.0, 0.18 * sit], [0.0, 0.18 * sit]]
+        o["lean"] = -0.05 * sit
+        o["roll"] = -0.22 * sm
+        P = self.ex_P
+        w = 0.012 * math.sin(t * 14) if going else 0.0
+        o["aims"] = [P((-0.1 - 0.02 * sm, 0.03 + w, 0.03)), P((0.1 - 0.02 * sm, 0.03 - w, 0.03))]
+        o["fk"] = smooth(st / 0.5)
+        if k.get("res") == "win" or (going and ahead):
+            o["eyes"] = "happy"
+            if k.get("res") == "win":
+                o["mouth"] = ("open", 0.45)
+        elif k.get("res") == "lose":
+            o["mouth"] = ("open", 0.2)
+
+    def xu_race(self, U, frame, arm_xf):
+        k = self.kw
+        if k.get("ph") in ("grab", "unroll", "pack"):
+            self.ex_anchor = self.ex_scr(lerp3(self.ex_hand(arm_xf, 0), self.ex_hand(arm_xf, 1), 0.5))
+            return
+        self.ex_anchor = None
+        if k.get("ph") != "race":
+            return
+        sm = k.get("sm", 0.0)
+        px = frame * self.ex_P * R(rot_z(-0.25 * sm))
+        U.append(([(m, px, L) for m, L in self.exm["pad"]], px((0.0, 0.0, 0.0))[2], False))
+
+    def xd_race(self):
+        k = self.kw
+        if k.get("ph") not in ("grab", "unroll", "pack", "pack_go", "seat") or "mx" not in k:
+            return
+        r = k.get("race")
+        if r is None or not r.loaded():
+            return
+        rv = k.get("rv", 0.0)
+        if k.get("ph") in ("pack_go", "seat") and rv >= 1.0:
+            return
+        S = self.S
+        sc = self.sc
+        x = k["mx"] + k["mw"] * rv
+        y0, y1 = k["my"], k["my"] + k["mh"]
+        rad = (0.1 + 0.16 * (1.0 - rv)) * S
+        cols = ("#2f5e2a", "#3f7a36", "#58994c", "#78b867", "#58994c", "#3f7a36")
+        n = len(cols)
+        for i, c in enumerate(cols):
+            a = x - rad + 2 * rad * i / n
+            b = x - rad + 2 * rad * (i + 1) / n
+            self.bpoly([a, y0, b, y0, b, y1, a, y1], c, "", "fx", 1)
+        self.boval(x - rad, y0 - rad * 0.45, x + rad, y0 + rad * 0.45, "#6aa95c", OUT, "fx", "-width %d" % max(1, int(1.5 * sc)))
+        for f in (0.7, 0.42, 0.18):
+            self.boval(x - rad * f, y0 - rad * 0.45 * f, x + rad * f, y0 + rad * 0.45 * f, "", "#2f5e2a", "fx", "-width %d" % max(1, int(sc)))
+        self.boval(x - rad, y1 - rad * 0.45, x + rad, y1 + rad * 0.45, "#4f8c43", OUT, "fx", "-width %d" % max(1, int(1.5 * sc)))
+        cv = self.cvw
+        lw = max(1, int(1.5 * sc))
+        for xx in (x - rad, x + rad):
+            self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -tags fx" % (cv, xx, y0, xx, y1, OUT, lw))
+        if self.ex_anchor and k.get("ph") in ("unroll", "pack", "grab"):
+            hx, hy = self.ex_anchor
+            self.ex_poly([(hx, hy), (x, y1 + rad * 0.2)], "#c9a46a", max(2, int(2 * sc)))
 
     def xb_fish(self):
         p = self.ex_w.get("pond")
