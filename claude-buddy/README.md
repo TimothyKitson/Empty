@@ -53,6 +53,7 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 **Play menu.** Ball, guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
 
 **Controls**
+- Customize: hover over an outfit item to try it on, click to keep it.
 - Right-click him: Controls, Do something (nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound, and more), Play, Customize (size and outfit), Power.
 - Right-click a note to poof it. He'll be a little sad.
 - Drag and throw him around.
@@ -61,6 +62,7 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 ## Buddy
 
 - Click to poke, drag and throw.
+- Customize: hover over an outfit item to try it on, click to keep it.
 - Right-click menu with a Controls page, actions, a Play menu, power controls, size and outfits.
 - Play menu: ball (click the ball to kick it too), guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. He also does these on his own, plus little fidgets.
 - Only messes with your mouse about once every 15 minutes at most, and never when you just poke or wake him. Turn it off with "Mess with my mouse".

@@ -8,10 +8,10 @@ import time
 
 WIN = sys.platform == "win32"
 
-TALK_DB = -40.0
-TALK_DB_SELF = -24.0
+TALK_DB = -30.0
+TALK_DB_SELF = -20.0
 TALK_ABOVE_FLOOR = 10.0
-TALK_MIN_SECONDS = 0.6
+TALK_MIN_SECONDS = 1.2
 
 if WIN:
     import winreg
@@ -195,8 +195,10 @@ def meeting_window():
             return True
         if tl.startswith("meet - ") or tl.startswith("meet – "):
             return True
-        if "microsoft teams" in tl and ("meeting" in tl or "call" in tl):
-            return True
+        if "microsoft teams" in tl:
+            first = tl.split("|")[0].strip()
+            if first.startswith("meeting with") or first.startswith("call with") or first.startswith("meeting in") or first in ("meeting", "call", "meeting compact view", "call compact view"):
+                return True
         if "webex" in tl and "meeting" in tl:
             return True
         if "slack" in tl and "huddle" in tl:
@@ -559,7 +561,7 @@ class MicLevel(threading.Thread):
         self.alive = True
         self.ok = False
         self.db = -120.0
-        self.floor = -60.0
+        self.floor = -45.0
         self.last_talk = 0.0
         self.self_talk_until = 0.0
 
@@ -613,7 +615,7 @@ class MicLevel(threading.Thread):
                         if db < self.floor:
                             self.floor = max(db, self.floor - 6.0 * step)
                         else:
-                            self.floor = min(-20.0, self.floor + 0.4 * step)
+                            self.floor = min(-20.0, self.floor + 1.5 * step)
                         base = TALK_DB_SELF if time.time() < self.self_talk_until else TALK_DB
                         if db > max(base, self.floor + TALK_ABOVE_FLOOR):
                             voiced += step

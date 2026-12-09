@@ -1545,6 +1545,7 @@ class Buddy(Extras):
             self.v_slots[slot] = v
             for ol, on in opts:
                 sm.add_radiobutton(label=ol, variable=v, value=on, command=lambda sl=slot: self.pick_outfit(sl))
+            sm.bind("<<MenuSelect>>", lambda e, sl=slot, mm=sm, op=opts: self.preview_outfit(sl, mm, op))
             cu.add_cascade(label=label, menu=sm)
             subs.append(sm)
         cu.add_separator()
@@ -2688,6 +2689,37 @@ class Buddy(Extras):
             self.menu.tk_popup(int(e.x_root + 0.75 * self.S), int(e.y_root - 0.6 * self.S))
         finally:
             self.menu.grab_release()
+            self.end_preview()
+
+    def preview_outfit(self, slot, menu, opts):
+        try:
+            i = menu.index("active")
+        except tk.TclError:
+            i = None
+        if i is None or not 0 <= i < len(opts):
+            self.end_preview()
+            return
+        o = dict(self.outfit)
+        o[slot] = opts[i][1]
+        if o == getattr(self, "previewing", None) or o == self.outfit and not getattr(self, "previewing", None):
+            return
+        self.previewing = o
+        self.apply_outfit(o)
+        self.show_now()
+
+    def end_preview(self):
+        if getattr(self, "previewing", None):
+            self.previewing = None
+            self.apply_outfit()
+            self.show_now()
+
+    def show_now(self):
+        try:
+            self.build()
+            self.render()
+            self.cv.update_idletasks()
+        except tk.TclError:
+            pass
 
     def pick_size(self):
         self.size = self.v_size.get()
@@ -2704,6 +2736,7 @@ class Buddy(Extras):
             self.vh = max(self.vh, 2.4)
 
     def pick_outfit(self, slot):
+        self.previewing = None
         self.outfit[slot] = self.v_slots[slot].get()
         self.outfit_changed(self.outfit[slot] == "none")
 
@@ -2722,8 +2755,8 @@ class Buddy(Extras):
             self.end_activity()
             self.set_state("wave", line=self.line("outfit_off" if off else "outfit_on"))
 
-    def apply_outfit(self):
-        o = self.outfit
+    def apply_outfit(self, o=None):
+        o = o or self.outfit
         cloth = []
         R0 = BODY_R
         hat = o["hat"]
@@ -2732,13 +2765,13 @@ class Buddy(Extras):
             cloth.append((shell(R0, 50, 64, 2, [(236, 236, 240), (214, 214, 222)], grow=1.1), 2))
         elif hat == "cap":
             cloth.append((shell(R0, 0, 56, 4, [(214, 62, 62)], grow=1.06), 1))
-            cloth.append((ellipsoid(0.24, 0.03, 0.2, 10, 3, (190, 50, 50), 0.0, (0.0, 0.29, 0.42)), 2))
+            cloth.append((ellipsoid(0.24, 0.03, 0.2, 10, 3, (190, 50, 50), 0.0, (0.0, 0.29, 0.42)), 2, 0.0))
         elif hat == "tophat":
-            cloth.append((moved(bucket(0.27, 0.27, 0.38, 12, side=((44, 40, 46), (50, 46, 52)), top=(56, 52, 58), bot=(44, 40, 46)), T(0.0, 0.42, 0.0)), 1))
-            cloth.append((moved(bucket(0.275, 0.275, 0.07, 12, side=((196, 52, 60), (196, 52, 60)), top=(56, 52, 58), bot=(196, 52, 60)), T(0.0, 0.47, 0.0)), 2))
-            cloth.append((ellipsoid(0.42, 0.025, 0.38, 14, 3, (44, 40, 46), 0.0, (0.0, 0.43, 0.0)), 1))
+            cloth.append((moved(bucket(0.27, 0.27, 0.38, 12, side=((44, 40, 46), (50, 46, 52)), top=(56, 52, 58), bot=(44, 40, 46)), T(0.0, 0.42, 0.0)), 1, 0.5))
+            cloth.append((moved(bucket(0.275, 0.275, 0.07, 12, side=((196, 52, 60), (196, 52, 60)), top=(56, 52, 58), bot=(196, 52, 60)), T(0.0, 0.47, 0.0)), 2, 0.52))
+            cloth.append((ellipsoid(0.42, 0.025, 0.38, 14, 3, (44, 40, 46), 0.0, (0.0, 0.43, 0.0)), 1, 0.48))
         elif hat == "party":
-            cloth.append((moved(bucket(0.22, 0.012, 0.44, 10, side=((110, 196, 232), (250, 204, 72)), top=(250, 204, 72), bot=(110, 196, 232)), T(0.0, 0.4, 0.0)), 1))
+            cloth.append((moved(bucket(0.22, 0.012, 0.44, 10, side=((110, 196, 232), (250, 204, 72)), top=(250, 204, 72), bot=(110, 196, 232)), T(0.0, 0.4, 0.0)), 1, 0.5))
         elif hat == "crown":
             cloth.append((shell(R0, 18, 34, 2, [(244, 198, 70), (222, 170, 50)], grow=1.08), 1))
             for i in range(5):
@@ -2747,14 +2780,14 @@ class Buddy(Extras):
                 cloth.append((ellipsoid(0.028, 0.028, 0.02, 5, 3, (210, 40, 70), 0.0, (0.29 * math.sin(a + 0.63), 0.42, 0.26 * math.cos(a + 0.63))), 2))
         elif hat == "bow":
             for sgn in (-1, 1):
-                cloth.append((moved(ellipsoid(0.1, 0.06, 0.035, 8, 4, (240, 120, 170)), T(0.3 + sgn * 0.08, 0.36 + sgn * 0.02, 0.18) * R(rot_y(0.6)) * R(rot_z(sgn * 0.25))), 2))
-            cloth.append((ellipsoid(0.035, 0.035, 0.035, 6, 3, (222, 92, 146), 0.0, (0.3, 0.36, 0.2)), 3))
+                cloth.append((moved(ellipsoid(0.1, 0.06, 0.035, 8, 4, (240, 120, 170)), T(0.3 + sgn * 0.08, 0.36 + sgn * 0.02, 0.18) * R(rot_y(0.6)) * R(rot_z(sgn * 0.25))), 2, 0.0))
+            cloth.append((ellipsoid(0.035, 0.035, 0.035, 6, 3, (222, 92, 146), 0.0, (0.3, 0.36, 0.2)), 3, 0.01))
         top = o["top"]
         sleeve = None
         decals = []
         if top == "hoodie":
             cloth.append((shell(R0, 106, 172, 5, [(94, 104, 130)], grow=1.045), 1))
-            cloth.append((ellipsoid(0.3, 0.16, 0.13, 10, 5, (82, 92, 118), 0.0, (0.0, 0.1, -0.42)), 1))
+            cloth.append((ellipsoid(0.3, 0.16, 0.13, 10, 5, (82, 92, 118), 0.0, (0.0, 0.1, -0.42)), 1, 0.0))
             sleeve = (94, 104, 130)
             decals.append(("pocket", (76, 86, 110)))
             decals.append(("strings", (236, 236, 240)))
@@ -2763,7 +2796,7 @@ class Buddy(Extras):
             sleeve = (204, 70, 70)
         elif top == "scarf":
             cloth.append((shell(R0, 101, 117, 2, [(58, 150, 112), (236, 236, 228)], grow=1.1), 2))
-            cloth.append((moved(box(0.0, -0.12, 0.0, 0.065, 0.12, 0.025, (58, 150, 112)), T(-0.17, -0.12, 0.46) * R(rot_x(-0.25)) * R(rot_z(-0.12))), 3))
+            cloth.append((moved(box(0.0, -0.12, 0.0, 0.065, 0.12, 0.025, (58, 150, 112)), T(-0.17, -0.12, 0.46) * R(rot_x(-0.25)) * R(rot_z(-0.12))), 3, 0.02))
         elif top == "bowtie":
             decals.append(("bowtie", (204, 40, 64)))
         if o["face"] == "glasses":
@@ -3793,7 +3826,10 @@ class Buddy(Extras):
             foot_xf.append(root * T(sg * 0.19 + dfv[0], feet[i][0] + dfv[1], feet[i][1] + dfv[2]) * R(rot_y(sg * 0.12)))
 
         U = []
-        U.append(([(self.m_body, body, 0)] + [(m, body, L) for m, L in self.cloth], body(self.m_body.center)[2], True))
+        U.append(([(self.m_body, body, 0)] + [(c[0], body, c[1]) for c in self.cloth if len(c) == 2], body(self.m_body.center)[2], True))
+        for c in self.cloth:
+            if len(c) == 3:
+                U.append(([(c[0], body, 0)], body(c[0].center)[2] + c[2], False))
         for i in range(2):
             U.append(([(self.m_arm, arm_xf[i], 0)], arm_xf[i](self.m_arm.center)[2] + 0.2, False))
             U.append(([(self.m_foot, foot_xf[i], 0)], foot_xf[i](self.m_foot.center)[2], False))
