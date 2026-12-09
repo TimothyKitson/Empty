@@ -56,8 +56,9 @@ SEAT_FLOOR = 0.38
 FREE = ("idle", "walk", "look")
 POKE_CHASE = ("idle", "walk", "look", "wave", "dance", "dizzy", "to_bed", "chase")
 CALM = ("idle", "look", "watch", "dizzy", "sad", "read")
-AUTO_GAP = 2700.0
-FEAT_GAP = 600.0
+AUTO_GAP = 7200.0
+FEAT_GAP = 1800.0
+VOICE_GAP = 180.0
 QUIET_HOLD = 90.0
 NAP_SECONDS = 600.0
 STOVE_COL = (236, 234, 230)
@@ -87,7 +88,6 @@ DO_ITEMS = (
     ("Dance", "dance"),
     ("Say hi", "wave"),
     ("Come here", "come"),
-    ("Chase my mouse", "chase"),
     ("Bring me a note", "fetch"),
     ("Fix my sound", "audiofix"),
 )
@@ -1350,7 +1350,9 @@ class Buddy:
         self.press = None
         self.grabbing = False
         self.clipped = False
-        self.steal = bool(self.store.get("steal", False))
+        self.steal = False
+        self.store.pop("steal", None)
+        self.last_voice = -999.0
         self.last_steal = 15.0
         self.last_note = 0.0
         self.last_nap = 60.0
@@ -1472,9 +1474,7 @@ class Buddy:
         self.video_on = False
         self.shorts_time = 0.0
         self.shorts_last = -999.0
-        self._voice_manifest = {}
         self.asking = False
-        self.load_voice_manifest()
         self.parts_live = False
         self.ask_t = 0.0
         self.ask_hwnd = None
@@ -1499,7 +1499,6 @@ class Buddy:
             root.bind("<Escape>", lambda e: self.quit())
 
         self.v_voice = tk.BooleanVar(value=True)
-        self.v_steal = tk.BooleanVar(value=self.steal)
         self.v_listen = tk.BooleanVar(value=self.mic.on)
         self.v_auto = tk.BooleanVar(value=self.autostart)
         m = tk.Menu(root, tearoff=0)
@@ -1534,7 +1533,6 @@ class Buddy:
         m.add_separator()
         m.add_checkbutton(label="Talk out loud", variable=self.v_voice, command=self.toggle_voice)
         m.add_checkbutton(label="Stay quiet during calls (uses mic)", variable=self.v_listen, command=self.toggle_listen)
-        m.add_checkbutton(label="Mess with my mouse", variable=self.v_steal, command=self.toggle_steal)
         m.add_checkbutton(label="Start with Windows", variable=self.v_auto, command=self.toggle_auto)
         m.add_separator()
         m.add_command(label="Clear notes", command=self.clear_notes)
@@ -1666,6 +1664,8 @@ class Buddy:
             if self.t - self.last_feat_talk < FEAT_GAP or self.t - self.loud_at < 300:
                 return False
             self.last_feat_talk = self.t
+        elif self.t - self.last_voice < VOICE_GAP:
+            voice = False
         self.speech = text
         self.sp_t = 0.0
         self.last_said = self.t
@@ -1674,6 +1674,7 @@ class Buddy:
         self.sp_talk = len(text) / (14.0 if talk else 40.0)
         self.sp_end = max(len(text) / 40.0, self.sp_talk) + 1.8 + len(text) * 0.02
         if talk:
+            self.last_voice = self.t
             self.helper.say(text)
             self.mic.self_talk_until = time.time() + self.sp_talk + 1.5
         return True
@@ -1696,33 +1697,6 @@ class Buddy:
             self.loud_at = self.t
         self.quiet = why is not None
         self.quiet_why = why
-
-    def load_voice_manifest(self):
-        if not WIN:
-            return
-        try:
-            import json
-            manifest_path = os.path.join(os.path.dirname(__file__), "voice", "manifest.json")
-            if os.path.exists(manifest_path):
-                with open(manifest_path) as f:
-                    self._voice_manifest = json.load(f)
-        except Exception:
-            pass
-
-    def play_voice_file(self, text):
-        if not WIN or not self._voice_manifest:
-            return
-        filename = self._voice_manifest.get(text)
-        if not filename:
-            return
-        try:
-            import ctypes
-            voice_path = os.path.join(os.path.dirname(__file__), "voice", filename)
-            if os.path.exists(voice_path):
-                mcmd = f'play "{voice_path}"'
-                ctypes.windll.winmm.mciSendStringW(mcmd, None, 0, 0)
-        except Exception:
-            pass
 
     def rand_point(self):
         bx, by = self.bed
@@ -1825,8 +1799,6 @@ class Buddy:
             opts.append(("juggle", 5))
         if self.t - self.last_read > 1800:
             opts.append(("read", 3))
-        if self.steal and self.t - self.last_steal > 600:
-            opts.append(("chase", 2))
         r = random.uniform(0, sum(w for _, w in opts))
         choice = opts[-1][0]
         for name, w in opts:
@@ -1923,10 +1895,6 @@ class Buddy:
         if self.walk_to(self.tx, self.ty, self.wspeed, dt) or self.st > 14:
             self.set_state("idle")
 
-    def on_look(self):
-        if random.random() < 0.4:
-            self.say(self.line("look"), prio=0)
-
     def st_look(self, dt):
         cx, cy = self.cursor()
         self.face(cx - self.x, cy - self.y)
@@ -2015,11 +1983,7 @@ class Buddy:
     def wake(self, chase):
         self.floor = 0.0
         self.vh = 2.6
-        if chase and self.steal:
-            self.say(self.line("wake_chase"))
-            self.set_state("chase", delay=0.6, poked=True)
-        else:
-            self.set_state("nap_wake", poked=chase)
+        self.set_state("nap_wake", poked=chase)
 
     def on_nap_go(self):
         if self.kw.get("bored"):
@@ -3482,13 +3446,9 @@ class Buddy:
             return
         if self.h == self.floor:
             self.vh = 2.2
-        if self.steal:
-            self.say(self.line("poke_chase"))
-            self.set_state("chase", delay=0.5, poked=True)
-        else:
-            self.say(self.line("poke"))
-            self.set_state("idle")
-            self.yaw_t = 0.0
+        self.say(self.line("poke"), voice=False)
+        self.set_state("idle")
+        self.yaw_t = 0.0
 
     def on_press(self, e):
         if self.state in ("leave", "thrown", "grab", "audiofix") or self.state.startswith("pc_"):
@@ -3678,15 +3638,6 @@ class Buddy:
         if not self.mic.on:
             self.mic.last_talk = 0.0
 
-    def toggle_steal(self):
-        self.steal = self.v_steal.get()
-        self.store["steal"] = bool(self.steal)
-        save_state(self.store)
-        if not self.steal:
-            self.grabbing = False
-            self.unlock_cursor()
-        self.say(self.line("calm_off" if self.steal else "calm_on"))
-
     def clear_notes(self):
         for n in self.notes:
             n.destroy()
@@ -3698,10 +3649,6 @@ class Buddy:
         if name == "toggle_voice":
             self.v_voice.set(not self.helper.on)
             self.toggle_voice()
-            return
-        if name == "toggle_steal":
-            self.v_steal.set(not self.steal)
-            self.toggle_steal()
             return
         if name == "toggle_listen":
             self.v_listen.set(not self.mic.on)
@@ -3740,13 +3687,6 @@ class Buddy:
             self.start_routine("couch", menu=True)
         elif name in ("breakfast", "juggle", "read", "audiofix"):
             self.set_state(name)
-        elif name == "chase":
-            if self.steal:
-                self.say(self.line("poke_chase"))
-                self.set_state("chase", delay=0.4, poked=True)
-            else:
-                self.say(self.line("no_steal"))
-                self.set_state("idle")
         elif name in ("drink", "dance", "wave", "come", "fetch", "pc_off", "pc_sleep", "pc_restart"):
             self.set_state({"drink": "drink_go"}.get(name, name))
 
@@ -4136,7 +4076,6 @@ class Buddy:
                 pystray.Menu.SEPARATOR,
                 I("Talk out loud", act("toggle_voice"), checked=lambda item: self.helper.on),
                 I("Stay quiet during calls (uses mic)", act("toggle_listen"), checked=lambda item: self.mic.on),
-                I("Mess with my mouse", act("toggle_steal"), checked=lambda item: self.steal),
                 I("Start with Windows", act("toggle_auto"), checked=lambda item: self.autostart),
                 I("Clear notes", act("clear")),
                 I("Quit", act("quit")),
@@ -4339,10 +4278,6 @@ class Buddy:
             self.bubbles = [b for b in self.bubbles if b[3] < 1.0]
         if self.shh and self.t > self.shh[1]:
             self.shh = None
-        if self.t > self.next_chat:
-            self.next_chat = self.t + random.uniform(900, 1800)
-            if not self.speech and self.state in FREE:
-                self.say(self.line("idle"), prio=0)
         self.audio_watch(dt)
         self.top_t -= dt
         if self.top_t <= 0:

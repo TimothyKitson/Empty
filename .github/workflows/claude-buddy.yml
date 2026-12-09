@@ -19,20 +19,15 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build tools
-        run: python -m pip install pyinstaller pystray pillow scipy numpy kokoro-onnx
-      - name: Generate voice files
-        continue-on-error: true
-        run: python claude-buddy/gen_voices.py
-      - name: Make sure voice folder exists
-        run: New-Item -ItemType Directory -Force claude-buddy/voice | Out-Null
+        run: python -m pip install pyinstaller pystray pillow scipy numpy
       - name: Smoke test Buddy
         run: python claude-buddy/smoke_test.py claude_buddy.pyw
       - name: Smoke test Claude Buddy
         run: python claude-buddy/smoke_test.py claude_buddy_dad.pyw
       - name: Build Buddy exe
-        run: pyinstaller --noconfirm --onefile --windowed --name Buddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 --add-data "claude-buddy/voice;voice" claude-buddy/claude_buddy.pyw
+        run: pyinstaller --noconfirm --onefile --windowed --name Buddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 claude-buddy/claude_buddy.pyw
       - name: Build Claude Buddy exe
-        run: pyinstaller --noconfirm --onefile --windowed --name ClaudeBuddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 --paths claude-buddy --hidden-import dadsys --add-data "claude-buddy/voice;voice" claude-buddy/claude_buddy_dad.pyw
+        run: pyinstaller --noconfirm --onefile --windowed --name ClaudeBuddy --icon claude-buddy/icon.ico --hidden-import pystray._win32 --paths claude-buddy --hidden-import dadsys claude-buddy/claude_buddy_dad.pyw
       - uses: actions/upload-artifact@v4
         with:
           name: Buddy

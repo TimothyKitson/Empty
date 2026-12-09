@@ -2,7 +2,7 @@
 
 Two desktop pets for Windows.
 
-- **Buddy** (`claude_buddy.pyw`, `Buddy.exe`): the original. Claude by default, can switch to the girl avatar.
+- **Buddy** (`claude_buddy.pyw`, `Buddy.exe`): the original, Claude only.
 - **Claude Buddy** (`claude_buddy_dad.pyw`, `ClaudeBuddy.exe`): a calm Claude made to stay out of the way while you work.
 
 ## Run it
@@ -18,9 +18,11 @@ Both add themselves to startup the first time. Turn that off with "Start with Wi
 He lives on the laptop's built-in screen (the one you use least when a monitor is plugged in), above the taskbar. He's hidden from screen sharing and screenshots.
 
 **He barely talks.**
-- Random chatter: at most once every 45 minutes.
-- Feature lines (nap, "still working?", sound fix, idle nudge): at most once every 10 minutes.
+- No random chatter. His own lines (greetings, couch comments): at most once every 2 hours.
+- Feature lines (nap, "still working?", sound fix, idle nudge): at most once every 30 minutes.
+- Anything else he says out loud at most once every 3 minutes; the rest is a silent bubble.
 - Never during a call, and not for 10 minutes after one.
+- He never grabs or chases your mouse. The only time he moves it is the sound fix.
 
 **Calls and talking.** He stays quiet when:
 - the mic is in use by another app, or a Zoom, Meet, Teams, Webex or Slack huddle window is open;
@@ -49,7 +51,7 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 ## Buddy
 
 - Click to poke, drag and throw.
-- Right-click menu with actions, power controls, avatar switch (Claude or girl), size and outfits.
+- Right-click menu with actions, power controls, size and outfits.
 - Watches YouTube with you from the couch.
 - Fetches sticky notes. Right-click or double-click a note to remove it.
 - Shut down and restart animations can be cancelled with the Cancel button or Esc.

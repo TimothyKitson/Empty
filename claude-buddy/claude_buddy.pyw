@@ -1357,8 +1357,8 @@ class Buddy:
         self.step_n = 0
         self.mouth_px = (0.0, 0.0)
         self.autostart = self.store.get("autostart", True)
-        self.avatar = self.store.get("avatar", "claude")
-        self.voice = self.store.get("voice", "claude" if self.avatar == "claude" else "af_heart")
+        self.avatar = "claude"
+        self.voice = "claude"
         self.outfit = dict(OUTFIT0)
         self.outfit.update({k: v for k, v in self.store.get("outfit", {}).items() if k in OUTFIT0})
         self.apply_outfit()
@@ -1404,9 +1404,7 @@ class Buddy:
         self.prank_t = -999.0
         self.prank_kind = None
         self.prank_img = None
-        self._voice_manifest = {}
         self.asking = False
-        self.load_voice_manifest()
         self.parts_live = False
         self.ask_t = 0.0
         self.ask_hwnd = None
@@ -1436,24 +1434,14 @@ class Buddy:
         self.v_auto = tk.BooleanVar(value=self.autostart)
         m = tk.Menu(root, tearoff=0)
         cu = tk.Menu(m, tearoff=0)
-        av = tk.Menu(cu, tearoff=0)
-        self.v_avatar = tk.StringVar(value=self.avatar)
-        av.add_radiobutton(label="Claude", variable=self.v_avatar, value="claude", command=self.pick_avatar)
-        av.add_radiobutton(label="Girl", variable=self.v_avatar, value="girl", command=self.pick_avatar)
-        vo = tk.Menu(cu, tearoff=0)
-        self.v_voicename = tk.StringVar(value=self.voice)
-        vo.add_radiobutton(label="Claude voice", variable=self.v_voicename, value="claude", command=self.pick_voice)
-        vo.add_radiobutton(label="Girl voice", variable=self.v_voicename, value="girl", command=self.pick_voice)
         sz = tk.Menu(cu, tearoff=0)
         self.v_size = tk.StringVar(value=self.size)
         for label, name in (("Small", "small"), ("Medium", "medium"), ("Large", "large")):
             sz.add_radiobutton(label=label, variable=self.v_size, value=name, command=self.pick_size)
-        cu.add_cascade(label="Avatar", menu=av)
-        cu.add_cascade(label="Voice", menu=vo)
         cu.add_cascade(label="Size", menu=sz)
         cu.add_separator()
         self.v_slots = {}
-        subs = [cu, av, vo, sz]
+        subs = [cu, sz]
         for slot, label, opts in SLOTS:
             sm = tk.Menu(cu, tearoff=0)
             v = tk.StringVar(value=self.outfit[slot])
@@ -1627,35 +1615,6 @@ class Buddy:
         self.sp_end = max(len(text) / 40.0, self.sp_talk) + 1.8 + len(text) * 0.02
         if talk:
             self.helper.say(text)
-        if voice and self.voice == "girl":
-            self.play_voice_file(text)
-
-    def load_voice_manifest(self):
-        if not WIN:
-            return
-        try:
-            import json
-            manifest_path = os.path.join(os.path.dirname(__file__), "voice", "manifest.json")
-            if os.path.exists(manifest_path):
-                with open(manifest_path) as f:
-                    self._voice_manifest = json.load(f)
-        except Exception:
-            pass
-
-    def play_voice_file(self, text):
-        if not WIN or not self._voice_manifest:
-            return
-        filename = self._voice_manifest.get(text)
-        if not filename:
-            return
-        try:
-            import ctypes
-            voice_path = os.path.join(os.path.dirname(__file__), "voice", filename)
-            if os.path.exists(voice_path):
-                mcmd = f'play "{voice_path}"'
-                ctypes.windll.winmm.mciSendStringW(mcmd, None, 0, 0)
-        except Exception:
-            pass
 
     def rand_point(self):
         bx, by = self.bed
@@ -2454,32 +2413,6 @@ class Buddy:
             self.menu.tk_popup(int(e.x_root + 0.75 * self.S), int(e.y_root - 0.6 * self.S))
         finally:
             self.menu.grab_release()
-
-    def pick_avatar(self):
-        name = self.v_avatar.get()
-        if name == self.avatar:
-            return
-        self.store["outfit"] = dict(self.outfit)
-        self.avatar = name
-        self.voice = "claude" if name == "claude" else "af_heart"
-        self.v_voicename.set(self.voice)
-        self.store["avatar"] = name
-        self.store["voice"] = self.voice
-        self.outfit = dict(self.store.get("outfit_" + name, OUTFIT0))
-        for slot, _, _ in SLOTS:
-            self.v_slots[slot].set(self.outfit[slot])
-        save_state(self.store)
-        self.apply_outfit()
-        if self.state in FREE or self.state == "wave":
-            self.end_activity()
-            self.set_state("wave", line=self.line("voice_new"))
-
-    def pick_voice(self):
-        self.voice = self.v_voicename.get()
-        self.store["voice"] = self.voice
-        save_state(self.store)
-        if self.state in FREE:
-            self.say(self.line("voice_new"))
 
     def pick_size(self):
         self.size = self.v_size.get()
