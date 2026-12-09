@@ -46,6 +46,9 @@ def step():
     if b.state == "breakfast":
         phases.add(b.kw.get("ph"))
     b.root.update()
+    seen.add(b.state)
+    if b.state == "breakfast":
+        phases.add(b.kw.get("ph"))
 
 
 def run(steps):
