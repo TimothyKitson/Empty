@@ -41,7 +41,7 @@ def step():
     b.build()
     b.render()
     seen.add(b.state)
-    if b.away_home():
+    if dad and b.away_home():
         areas.add(b.area)
     if b.state == "breakfast":
         phases.add(b.kw.get("ph"))
