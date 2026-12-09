@@ -9,7 +9,11 @@ Two desktop pets for Windows.
 
 Download `Buddy.exe` or `ClaudeBuddy.exe` from the latest "Build Claude Buddy" run on the Actions tab (Artifacts section) and double-click it. If SmartScreen warns, click "More info", then "Run anyway".
 
-With Python: `pip install pystray pillow`, then double-click the `.pyw` file. Claude Buddy also needs `dadsys.py` next to it.
+With Python: `pip install pystray pillow`, then double-click the `.pyw` file. Both need `buddy_extras.py` next to them, and Claude Buddy also needs `dadsys.py`.
+
+**Voice.** Both use a natural voice (Kokoro, "Michael") that's generated ahead of time at build time and bundled into the exe, so it works offline. Running from Python without the `voice` folder falls back to the Windows voice. To make the voice folder yourself, see `gen_voices.py`.
+
+**Controls page.** Right-click him and pick "Controls" to see every click, drag and key he reacts to.
 
 Both add themselves to startup the first time. Turn that off with "Start with Windows" in the right-click or tray menu.
 
@@ -44,10 +48,12 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 
 **Sound fix.** If your sound is muted, at zero, or on AirPods, he walks to the corner, opens Quick Settings, picks your speakers and drags the volume to 30%. If you switch back to AirPods or mute it again, he leaves it alone for a full day. He never does this during a call, and stops if you touch the mouse.
 
-**Other things he does quietly:** juggles (sometimes drops one), reads a book, gets a morning coffee, a little Friday dance, and leaves encouraging notes (at most 3 on screen). On school days he reminds you the kids get home at 3:30.
+**Other things he does quietly:** juggles (sometimes drops one), reads a book, gets a morning coffee, a little Friday dance, and leaves encouraging notes (at most 3 on screen). Now and then he stretches, scratches his head, taps his foot, waters his plant, does a little yoga or meditates. On school days he reminds you the kids get home at 3:30.
+
+**Play menu.** Ball, guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
 
 **Controls**
-- Right-click him: Do something (nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound, and more), Customize (size and outfit), Power.
+- Right-click him: Controls, Do something (nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound, and more), Play, Customize (size and outfit), Power.
 - Right-click a note to poof it. He'll be a little sad.
 - Drag and throw him around.
 - Hold Esc for 1 second to make him leave.
@@ -55,7 +61,11 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 ## Buddy
 
 - Click to poke, drag and throw.
-- Right-click menu with actions, power controls, size and outfits.
+- Right-click menu with a Controls page, actions, a Play menu, power controls, size and outfits.
+- Play menu: ball (click the ball to kick it too), guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. He also does these on his own, plus little fidgets.
+- Only messes with your mouse about once every 15 minutes at most, and never when you just poke or wake him. Turn it off with "Mess with my mouse".
+- Closes YouTube Shorts after 5 minutes of scrolling.
+- Pranks: now and then he warps your screen for a few seconds (stretch, squish, flip, mirror, tilt, zoom, pixelate, invert, ripple, old TV, shake, black bars, holes, flashlight). Click anywhere or press Esc to put it back.
 - Watches YouTube with you from the couch.
 - Fetches sticky notes. Right-click or double-click a note to remove it.
 - Shut down and restart animations can be cancelled with the Cancel button or Esc.

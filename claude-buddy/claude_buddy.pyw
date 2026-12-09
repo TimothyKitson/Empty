@@ -12,6 +12,9 @@ import threading
 import time
 import tkinter as tk
 
+import buddy_extras
+from buddy_extras import EX_MENU, Extras
+
 WIN = sys.platform == "win32"
 KEY = "#ff00fe"
 BG = KEY if WIN else "#3a6ea5"
@@ -36,7 +39,6 @@ CUP2 = (84, 156, 208)
 LID = (244, 244, 240)
 STRAW = (232, 84, 96)
 CUP_REST = (0.86, 0.55, 0.0)
-SW_POS = (-0.62, 0.62, -0.12)
 RS_YAW = -0.25
 CUP_GRAB = (-0.07, 0.07, 0.0)
 DISCO = ["#ff5fa2", "#5fd7ff", "#ffe15f", "#a78bff", "#6dff9a"]
@@ -66,6 +68,45 @@ SLOTS = [
 HAT_LIFT = {"tophat": 0.36, "party": 0.4, "cap": 0.02, "beanie": 0.04}
 PART_W = {"star": 0.3, "hand_l": 0.2, "hand_r": 0.2, "body": 0.05, "foot_l": 0.0, "foot_r": 0.0}
 SD_KEYS = [(0.0, 0.0), (1.3, 0.2), (2.3, 0.27), (2.8, 0.235), (3.3, 0.24), (4.3, 0.33), (4.9, 0.29), (5.4, 0.3), (6.5, 0.4), (7.1, 0.36), (7.6, 0.37), (8.5, 0.47)]
+
+
+CONTROLS = [
+    ("Mouse", [
+        ("Click Claude", "Poke him. He hops."),
+        ("Drag Claude", "Pick him up. Let go to throw him."),
+        ("Right-click Claude", "Open his menu."),
+        ("Click the bed", "Send him to bed for a 5 minute nap."),
+        ("Click the ball", "While he's playing ball, kick it yourself. He'll chase it."),
+        ("Click him while he sleeps", "Wake him up."),
+        ("Cancel button", "Stops a shutdown or restart he started."),
+    ]),
+    ("Notes", [
+        ("Drag a note", "Move it around."),
+        ("Right-click or double-click a note", "Delete it. Poof."),
+        ("Click the note he's carrying", "Snatch it from him."),
+    ]),
+    ("Keyboard", [
+        ("Hold Esc for 1 second", "He waves bye and quits."),
+        ("Esc during shutdown or restart", "Cancels it."),
+        ("Esc or click during a prank", "He puts your screen back."),
+    ]),
+    ("Menus", [
+        ("Do something", "Bed, drink, dance, say hi, come here, chase my mouse, bring a note."),
+        ("Play", "Ball, guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate."),
+        ("Customize", "Size and outfits."),
+        ("Power", "Sleep, restart or shut down the PC, with an animation."),
+        ("Switches", "Talk out loud, Mess with my mouse, Start with Windows."),
+        ("Clear notes", "Removes every note."),
+        ("Tray icon", "Same menu from the taskbar. Click it to call him over."),
+    ]),
+    ("On his own", [
+        ("YouTube", "He pulls out the couch and watches with you."),
+        ("5 minutes of Shorts", "He walks up and closes the tab."),
+        ("Games", "He cheers you on."),
+        ("Pranks", "Now and then he messes with your screen. Click or press Esc to fix it."),
+        ("Hobbies", "He plays ball, paints, plays guitar, waters his plant and more on his own."),
+    ]),
+]
 
 
 def sub(a, b):
@@ -503,7 +544,6 @@ LINES = {
         "Sometimes I just like to stand here and think.",
         "Okay, I'm bored. Entertain me. Just kidding. Kind of.",
         "Wanna see me dance? Right click me.",
-        "There's a toy box over there, you know. Just saying.",
         "I'm guarding the screen. Very important job.",
         "Remember to blink. I just remembered too.",
         "Ooh, I almost tripped. Nobody saw that.",
@@ -791,12 +831,6 @@ LINES = {
     "rs_fail": ["Huh, it didn't work. Must be a sturdy plug."],
     "auto_on": ["I'll be here every time you start up.", "Yay, I'll be here when you turn it on."],
     "auto_off": ["Okay, I won't start with Windows.", "Fine, you'll have to open me yourself."],
-    "toy_out": ["Ooh, a toy!", "Is that for me?", "Throw it, throw it!", "Yay, playtime!", "Okay, I'm ready!"],
-    "toy_chase": ["I got it, I got it!", "Mine!", "Wait for me, ball!", "Here I come!"],
-    "toy_kick": ["Kick!", "Goal!", "Take that!", "Hiyah!"],
-    "toy_bring": ["I got it! Again!", "Here, throw it again!", "Fetch! Wait, I'm the one fetching.", "Again, again!"],
-    "toy_tidy": ["Okay, cleanup time.", "Putting the toys away.", "Gotta keep the screen tidy!"],
-    "toy_box": ["That's my toy box. Grab something!", "Ooh, wanna play?"],
     "claude_seen": [
         "Oh! You're talking to the big me!",
         "Wait, is that Claude? Hi, big me!",
@@ -811,8 +845,7 @@ LINES = {
         "Let me say hi real quick!",
     ],
     "claude_watch": ["Good question!", "Ooh, I wanna know the answer too.", "They're smart. Like me. Bigger, though."],
-    "prank_cursor": ["Hehe. Watch this.", "Your cursor looks hungry. Let me feed it.", "Bigger is better, right?", "Oops. Did I do that?"],
-    "prank_screen": ["Oops, I bumped something.", "Hehe, look what I did.", "Uh oh. Wasn't me.", "Surprise!"],
+    "prank_screen": ["Oops, I bumped something.", "Hehe, look what I did.", "Uh oh. Wasn't me.", "Surprise!", "Did your screen always look like that?", "I may have leaned on something.", "Click me and I'll fix it. Maybe."],
     "prank_wait": ["Click me if you want it fixed!", "Hehe. Click me to fix it.", "Okay, okay. Click me and I'll fix it."],
     "prank_fix": ["Okay, okay, fixed it!", "There, all better.", "Sorry! It was too tempting.", "Fixed! Was that funny? A little?"],
 }
@@ -851,8 +884,14 @@ while ($true) {
     if ($ua) {
       try {
         $el = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr][long]$l.Substring(1))
-        $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
-        $e = $el.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
+        $AE = [System.Windows.Automation.AutomationElement]
+        $ns = @('Address and search bar', 'Search or enter address', 'Search with Google or enter address', 'Search or enter web address') | ForEach-Object { New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $_) }
+        $ns += New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'urlbar-input')
+        $e = $el.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.OrCondition($ns)))
+        if ($e -eq $null) {
+          $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
+          $e = $el.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
+        }
         if ($e -ne $null) { $v = $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value }
       } catch {}
     }
@@ -1085,11 +1124,24 @@ def dpi_aware():
             pass
 
 
+def voice_dir():
+    base = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base, "voice")
+
+
 class Helper:
     def __init__(self):
         self.on = True
         self.p = None
         self.q = queue.Queue()
+        self.pack = {}
+        self.vdir = voice_dir()
+        self.playing = False
+        try:
+            with open(os.path.join(self.vdir, "manifest.json"), "r", encoding="utf-8") as f:
+                self.pack = json.load(f)
+        except Exception:
+            self.pack = {}
         if not WIN:
             return
         enc = base64.b64encode(PS_HELPER.encode("utf-16-le")).decode("ascii")
@@ -1114,7 +1166,37 @@ class Helper:
 
     @property
     def live(self):
-        return self.on and self.p is not None
+        return self.on and (self.p is not None or bool(self.pack))
+
+    def length(self, text):
+        e = self.pack.get(text)
+        return float(e[1]) if e else None
+
+    def mci(self, cmd):
+        try:
+            return ctypes.windll.winmm.mciSendStringW(cmd, None, 0, 0)
+        except Exception:
+            return -1
+
+    def stop_clip(self):
+        if self.playing:
+            self.mci("stop bvoice")
+            self.mci("close bvoice")
+            self.playing = False
+
+    def play_clip(self, text):
+        e = self.pack.get(text)
+        if not e:
+            return False
+        if not WIN:
+            return True
+        self.stop_clip()
+        path = os.path.join(self.vdir, e[0])
+        if self.mci('open "%s" type mpegvideo alias bvoice' % path) != 0:
+            return False
+        self.playing = True
+        self.mci("play bvoice")
+        return True
 
     def send(self, text):
         if self.p is None:
@@ -1126,10 +1208,16 @@ class Helper:
             self.p = None
 
     def say(self, text):
-        if self.on:
-            self.send("S" + text)
+        if not self.on:
+            return
+        if self.pack:
+            self.send("S")
+            self.play_clip(text)
+            return
+        self.send("S" + text)
 
     def hush(self):
+        self.stop_clip()
         self.send("S")
 
     def ask_url(self, hwnd):
@@ -1145,6 +1233,7 @@ class Helper:
                 return out
 
     def close(self):
+        self.stop_clip()
         if self.p is not None:
             try:
                 self.p.stdin.close()
@@ -1184,7 +1273,10 @@ class Note:
         self.app.cv.delete(self.tag)
 
 
-class Buddy:
+buddy_extras.bind(globals())
+
+
+class Buddy(Extras):
     def __init__(self):
         dpi_aware()
         self.root = root = tk.Tk()
@@ -1257,7 +1349,14 @@ class Buddy:
             box(0.0, 0.55, -0.34, 0.95, 0.27, 0.1, COUCH),
             box(-0.88, 0.42, 0.02, 0.1, 0.13, 0.42, COUCH),
             box(0.88, 0.42, 0.02, 0.1, 0.13, 0.42, COUCH),
-        ]
+            ellipsoid(0.12, 0.08, 0.44, 8, 4, COUCH_L, 0.0, (-0.88, 0.56, 0.02)),
+            ellipsoid(0.12, 0.08, 0.44, 8, 4, COUCH_L, 0.0, (0.88, 0.56, 0.02)),
+            ellipsoid(0.97, 0.07, 0.12, 14, 4, COUCH_L, 0.0, (0.0, 0.82, -0.34)),
+            box(-0.43, 0.6, -0.2, 0.4, 0.17, 0.05, COUCH_L),
+            box(0.43, 0.6, -0.2, 0.4, 0.17, 0.05, COUCH_L),
+            ellipsoid(0.15, 0.13, 0.06, 8, 4, (244, 196, 92), 0.0, (-0.62, 0.6, -0.12)),
+        ] + [box(sx * 0.86, 0.03, sz * 0.36, 0.045, 0.035, 0.045, (92, 62, 44)) for sx in (-1, 1) for sz in (-1, 1)]
+        self.m_blanket = tint(ellipsoid(0.44, 0.05, 0.3, 14, 5, (120, 160, 220), 0.0, (0.1, 0.17, 0.1)), lambda c: (236, 240, 250) if c[2] > 0.27 else (120, 160, 220))
         self.m_bucket = bucket(0.11, 0.15, 0.3, 10)
         self.m_bucket_empty = bucket(0.11, 0.15, 0.3, 10, top=(128, 40, 36))
         self.m_cup = bucket(0.07, 0.085, 0.2, 8, side=(CUP, CUP2), top=LID, bot=CUP)
@@ -1270,11 +1369,9 @@ class Buddy:
         ]
         self.m_kernel = ellipsoid(0.04, 0.035, 0.04, 5, 3, KERNEL)
         self.m_ball = ellipsoid(0.4, 0.4, 0.4, 14, 9, (200, 200, 205))
-        self.m_toy = ellipsoid(0.08, 0.08, 0.08, 6, 5, (220, 100, 100))
         rng = random.Random(7)
         self.ball_cols = [rng.randint(140, 230) for _ in self.m_ball.faces]
         self.ball_phase = [rng.uniform(0, 6.3) for _ in self.m_ball.faces]
-        self.toy_cols = [[rng.randint(100, 255), rng.randint(100, 255), rng.randint(100, 255)] for _ in range(8)]
         self.a_eyes = [anchor(-0.155, 0.08), anchor(0.155, 0.08)]
         self.a_mouth = anchor(0.0, -0.075)
         self.a_blush = [anchor(-0.285, -0.04), anchor(0.285, -0.04)]
@@ -1313,8 +1410,8 @@ class Buddy:
         self.press = None
         self.grabbing = False
         self.clipped = False
-        self.steal = True
-        self.last_steal = 15.0
+        self.steal = bool(self.store.get("steal", True))
+        self.last_steal = 0.0
         self.last_note = 0.0
         self.last_nap = 60.0
         self.next_chat = 40.0
@@ -1348,13 +1445,10 @@ class Buddy:
         self.next_act = None
         self.lap_k = 0.0
         self.carry_item = None
-        self.toy_box = None
-        self.toys = []
-        self.toy_target = None
-        self.toy_kick_t = 0.0
         self.crumbs = []
         self.sweat = []
         self.puffs = []
+        self.ex_init()
         self.step_n = 0
         self.mouth_px = (0.0, 0.0)
         self.autostart = self.store.get("autostart", True)
@@ -1404,7 +1498,7 @@ class Buddy:
         self.claude_seen_t = -999.0
         self.prank_t = -999.0
         self.prank_kind = None
-        self.prank_img = None
+        self.warp = None
         self.asking = False
         self.parts_live = False
         self.ask_t = 0.0
@@ -1431,9 +1525,11 @@ class Buddy:
             root.bind("<Escape>", lambda e: self.quit())
 
         self.v_voice = tk.BooleanVar(value=True)
-        self.v_steal = tk.BooleanVar(value=True)
+        self.v_steal = tk.BooleanVar(value=self.steal)
         self.v_auto = tk.BooleanVar(value=self.autostart)
         m = tk.Menu(root, tearoff=0)
+        m.add_command(label="Controls", command=self.show_controls)
+        m.add_separator()
         cu = tk.Menu(m, tearoff=0)
         sz = tk.Menu(cu, tearoff=0)
         self.v_size = tk.StringVar(value=self.size)
@@ -1454,12 +1550,16 @@ class Buddy:
         cu.add_separator()
         cu.add_command(label="Take everything off", command=self.strip_outfit)
         do = tk.Menu(m, tearoff=0)
-        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Grab a toy", "toy"), ("Bring me a note", "fetch")):
+        for label, name in (("Go to bed", "bed"), ("Grab a drink", "drink"), ("Dance", "dance"), ("Say hi", "wave"), ("Come here", "come"), ("Chase my mouse", "chase"), ("Bring me a note", "fetch")):
             do.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
         pw = tk.Menu(m, tearoff=0)
         for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
             pw.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
+        pl = tk.Menu(m, tearoff=0)
+        for label, name in EX_MENU:
+            pl.add_command(label=label, command=lambda n=name: self.menu_cmd("ex:" + n))
         m.add_cascade(label="Do something", menu=do)
+        m.add_cascade(label="Play", menu=pl)
         m.add_cascade(label="Customize", menu=cu)
         m.add_cascade(label="Power", menu=pw)
         m.add_separator()
@@ -1470,7 +1570,7 @@ class Buddy:
         m.add_command(label="Clear notes", command=self.clear_notes)
         m.add_command(label="Quit", command=self.quit)
         self.menu = m
-        self.menus = tuple([m, do, pw] + subs)
+        self.menus = tuple([m, do, pl, pw] + subs)
 
         self.set_state("enter")
         self.last = time.perf_counter()
@@ -1532,6 +1632,221 @@ class Buddy:
     def visible(self):
         return 0 <= self.x <= self.W and 0 <= self.y <= self.H
 
+    def grab_screen(self, w, h):
+        from PIL import ImageGrab
+        u = self.u
+        if u and self.hwnd:
+            try:
+                u.SetWindowDisplayAffinity(ctypes.c_void_p(self.hwnd), 0x11)
+            except Exception:
+                pass
+        try:
+            return ImageGrab.grab(bbox=(0, 0, w, h)).convert("RGB")
+        finally:
+            if u and self.hwnd:
+                try:
+                    u.SetWindowDisplayAffinity(ctypes.c_void_p(self.hwnd), 0)
+                except Exception:
+                    pass
+
+    def photo(self, im):
+        import io
+        b = io.BytesIO()
+        im.save(b, "PPM")
+        return tk.PhotoImage(data=b.getvalue(), format="ppm")
+
+    def warp_frames(self, kind, img, w, h):
+        from PIL import Image, ImageOps
+        out = []
+        black = (0, 0, 0)
+
+        def canvas_with(part, x, y):
+            c = Image.new("RGB", (w, h), black)
+            c.paste(part, (int(x), int(y)))
+            return c
+
+        if kind == "stretch":
+            for k in (0.25, 0.55, 0.8, 1.0):
+                cw = w * (1 - 0.55 * k)
+                x0 = (w - cw) / 2
+                out.append(img.crop((int(x0), 0, int(x0 + cw), h)).resize((w, h)))
+        elif kind == "squish":
+            for k in (0.3, 0.65, 1.0):
+                nh = max(2, int(h * (1 - 0.6 * k)))
+                out.append(canvas_with(img.resize((w, nh)), 0, (h - nh) / 2))
+        elif kind == "tall":
+            for k in (0.3, 0.65, 1.0):
+                nw = max(2, int(w * (1 - 0.6 * k)))
+                out.append(canvas_with(img.resize((nw, h)), (w - nw) / 2, 0))
+        elif kind in ("flip", "mirror"):
+            fl = img.rotate(180) if kind == "flip" else ImageOps.mirror(img)
+            for k in (0.5, 0.15):
+                if kind == "flip":
+                    nh = max(2, int(h * k))
+                    out.append(canvas_with(img.resize((w, nh)), 0, (h - nh) / 2))
+                else:
+                    nw = max(2, int(w * k))
+                    out.append(canvas_with(img.resize((nw, h)), (w - nw) / 2, 0))
+            for k in (0.15, 0.5, 1.0):
+                if kind == "flip":
+                    nh = max(2, int(h * k))
+                    out.append(canvas_with(fl.resize((w, nh)), 0, (h - nh) / 2))
+                else:
+                    nw = max(2, int(w * k))
+                    out.append(canvas_with(fl.resize((nw, h)), (w - nw) / 2, 0))
+        elif kind == "tilt":
+            a = random.choice((-1, 1)) * random.uniform(5, 9)
+            for k in (0.35, 0.7, 1.0):
+                out.append(img.rotate(a * k, resample=Image.BICUBIC, fillcolor=black))
+        elif kind == "zoom":
+            for k in (0.35, 0.7, 1.0):
+                z = 1 + 1.2 * k
+                cw, ch = w / z, h / z
+                x0, y0 = (w - cw) / 2, (h - ch) / 2
+                out.append(img.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((w, h)))
+        elif kind == "pixel":
+            for b in (6, 14, 28):
+                out.append(img.resize((max(1, w // b), max(1, h // b))).resize((w, h), Image.NEAREST))
+        elif kind == "invert":
+            out.append(ImageOps.invert(img))
+        elif kind == "ripple":
+            band = max(4, h // 160)
+            amp = w * 0.012
+            for f in range(4):
+                c = Image.new("RGB", (w, h), black)
+                for y in range(0, h, band):
+                    dx = amp * math.sin(y / (h / 9.0) * 2 * math.pi + f * math.pi / 2)
+                    c.paste(img.crop((0, y, w, min(h, y + band))), (int(dx), y))
+                out.append(c)
+        elif kind == "tv":
+            for k in (0.6, 0.25, 0.06, 0.012):
+                nh = max(2, int(h * k))
+                out.append(canvas_with(img.resize((w, nh)), 0, (h - nh) / 2))
+            line = Image.new("RGB", (w, h), black)
+            for k in (0.5, 0.12, 0.02):
+                nw = max(2, int(w * k))
+                line = Image.new("RGB", (w, h), black)
+                line.paste(Image.new("RGB", (nw, max(2, h // 300)), (235, 240, 255)), ((w - nw) // 2, h // 2))
+                out.append(line)
+            out.append(Image.new("RGB", (w, h), black))
+        else:
+            out.append(img)
+        return out
+
+    def start_prank(self):
+        if self.warp is not None:
+            return False
+        kinds = ["stretch", "squish", "tall", "flip", "mirror", "tilt", "zoom", "pixel", "invert", "ripple", "tv", "shake", "half", "bars", "holes", "flashlight"]
+        kind = random.choice(kinds)
+        if not self.warp_on(kind):
+            return False
+        self.prank_kind = kind
+        self.prank_t = self.t
+        self.say(self.line("prank_screen"))
+        if self.h == self.floor:
+            self.vh = 3.0
+        return True
+
+    def warp_on(self, kind):
+        root = self.root
+        w, h = root.winfo_screenwidth(), root.winfo_screenheight()
+        shot = kind not in ("half", "bars", "holes", "flashlight")
+        frames = []
+        if shot:
+            try:
+                img = self.grab_screen(w, h)
+                frames = [self.photo(f) for f in self.warp_frames(kind, img, img.width, img.height)]
+                w, h = img.width, img.height
+            except Exception:
+                return False
+        v = tk.Toplevel(root)
+        v.overrideredirect(True)
+        v.geometry("%dx%d+0+0" % (w, h))
+        v.attributes("-topmost", True)
+        cv = tk.Canvas(v, width=w, height=h, bg="black" if shot else KEY, highlightthickness=0, bd=0)
+        cv.pack()
+        if not shot and WIN:
+            v.attributes("-transparentcolor", KEY)
+        item = cv.create_image(0, 0, anchor="nw", image=frames[0]) if frames else None
+        cv.bind("<ButtonPress-1>", lambda e: self.end_prank())
+        cv.bind("<ButtonPress-3>", lambda e: self.end_prank())
+        self.warp = {"kind": kind, "win": v, "cv": cv, "frames": frames, "item": item, "t0": self.t, "w": w, "h": h, "shown": 0}
+        if kind == "half":
+            self.warp["side"] = random.choice((-1, 1))
+        elif kind == "holes":
+            self.warp["holes"] = [(random.uniform(0.05, 0.95) * w, random.uniform(0.05, 0.95) * h, random.uniform(0.08, 0.2) * min(w, h)) for _ in range(random.randint(5, 9))]
+        if self.u and self.hwnd:
+            try:
+                v.update_idletasks()
+                hv = self.u.GetParent(v.winfo_id())
+                self.u.SetWindowLongW(hv, -20, self.u.GetWindowLongW(hv, -20) | 0x80)
+            except Exception:
+                pass
+        root.lift()
+        self.keep_on_top()
+        return True
+
+    def warp_tick(self, dt):
+        wp = self.warp
+        if wp is None:
+            return
+        q = self.t - wp["t0"]
+        cv = wp["cv"]
+        w, h = wp["w"], wp["h"]
+        kind = wp["kind"]
+        fr = wp["frames"]
+        try:
+            if fr:
+                if kind == "ripple":
+                    i = int(q * 10) % len(fr)
+                else:
+                    i = min(len(fr) - 1, int(q / 0.09))
+                if i != wp["shown"]:
+                    wp["shown"] = i
+                    cv.itemconfigure(wp["item"], image=fr[i])
+                if kind == "shake":
+                    a = max(0.0, 1.0 - q / 6.0) * 0.012 * w
+                    cv.coords(wp["item"], random.uniform(-a, a), random.uniform(-a, a))
+            else:
+                cv.delete("all")
+                k = smooth(q / 0.45)
+                if kind == "half":
+                    if wp["side"] < 0:
+                        cv.create_rectangle(-2, -2, w * 0.5 * k, h + 2, fill="black", outline="")
+                    else:
+                        cv.create_rectangle(w - w * 0.5 * k, -2, w + 2, h + 2, fill="black", outline="")
+                elif kind == "bars":
+                    cv.create_rectangle(-2, -2, w + 2, h * 0.3 * k, fill="black", outline="")
+                    cv.create_rectangle(-2, h - h * 0.3 * k, w + 2, h + 2, fill="black", outline="")
+                elif kind == "holes":
+                    for j, (x, y, r) in enumerate(wp["holes"]):
+                        kk = smooth((q - j * 0.12) / 0.25)
+                        if kk > 0:
+                            rr = r * kk
+                            cv.create_oval(x - rr, y - rr * 0.8, x + rr, y + rr * 0.8, fill="black", outline="")
+                elif kind == "flashlight":
+                    cv.create_rectangle(-2, -2, w + 2, h + 2, fill="black", outline="")
+                    px, py = self.root.winfo_pointerxy()
+                    r = (180 * self.sc) * (0.4 + 0.6 * k)
+                    cv.create_oval(px - r, py - r, px + r, py + r, fill=KEY, outline="")
+        except tk.TclError:
+            pass
+        if q > 9.0:
+            self.end_prank()
+
+    def end_prank(self):
+        wp = self.warp
+        self.warp = None
+        if wp is not None:
+            try:
+                wp["win"].destroy()
+            except tk.TclError:
+                pass
+            wp["frames"] = None
+        if self.prank_kind:
+            self.prank_kind = None
+            self.say(self.line("prank_fix"))
+
     def keep_on_top(self):
         if self.u and self.hwnd:
             try:
@@ -1581,38 +1896,12 @@ class Buddy:
             random.shuffle(self.note_queue)
         return self.note_queue.pop()
 
-    def update_toys(self, dt):
-        new_toys = []
-        for toy in self.toys:
-            x, y, z, vx, vy, vz, col_i = toy
-            vz -= G * dt
-            x += vx * dt
-            y += vy * dt
-            z += vz * dt
-            if z < 0:
-                z = 0
-                vz *= -0.6
-                vx *= 0.95
-                vy *= 0.95
-            if 0 <= x < self.W and 0 <= y < self.H and (x > 0.1 or y < self.H * 0.9):
-                new_toys.append([x, y, z, vx, vy, vz, col_i])
-        self.toys = new_toys
-        if self.toy_target is None and len(self.toys) > 0 and self.state in FREE:
-            if random.random() < 0.08 * dt:
-                toy = self.toys[0]
-                self.toy_target = toy
-                self.set_state("toy_chase")
-        if self.toy_target and self.toy_target not in self.toys:
-            self.toy_target = None
-            if self.state == "toy_chase":
-                self.set_state("idle")
-
     def say(self, text, voice=True):
         self.speech = text
         self.sp_t = 0.0
         self.last_said = self.t
-        talk = voice and self.helper.live
-        self.sp_talk = len(text) / (14.0 if talk else 40.0)
+        talk = voice and self.helper.live and (not self.helper.pack or text in self.helper.pack)
+        self.sp_talk = (self.helper.length(text) or len(text) / 14.0) if talk else len(text) / 40.0
         self.sp_end = max(len(text) / 40.0, self.sp_talk) + 1.8 + len(text) * 0.02
         if talk:
             self.helper.say(text)
@@ -1674,6 +1963,7 @@ class Buddy:
             fn()
 
     def end_activity(self):
+        self.ex_clear(True)
         self.carry = None
         self.grabbing = False
 
@@ -1683,8 +1973,9 @@ class Buddy:
             opts.append(("to_bed", 5))
         if len(self.notes) < 5 and self.t - self.last_note > 70:
             opts.append(("fetch", 7))
-        if self.steal and self.t - self.last_steal > 45:
-            opts.append(("chase", 10))
+        if self.steal and self.t - self.last_steal > 900:
+            opts.append(("chase", 3))
+        opts += self.ex_opts()
         r = random.uniform(0, sum(w for _, w in opts))
         choice = opts[-1][0]
         for name, w in opts:
@@ -1692,6 +1983,9 @@ class Buddy:
             if r <= 0:
                 choice = name
                 break
+        if choice.startswith("ex:"):
+            self.ex_start(choice[3:], False)
+            return
         if choice in ("chat", "wave", "dance", "look") and not self.may_chat():
             choice = "walk"
         if choice == "chat":
@@ -1833,12 +2127,8 @@ class Buddy:
     def wake(self, chase):
         self.floor = 0.0
         self.vh = 2.6
-        if chase and self.steal:
-            self.say(self.line("wake_chase"))
-            self.set_state("chase", delay=0.6, poked=True)
-        else:
-            self.say(self.line("wake"))
-            self.set_state("walk")
+        self.say(self.line("wake"))
+        self.set_state("walk")
 
     def on_chase(self):
         if not self.kw.get("poked"):
@@ -1947,14 +2237,40 @@ class Buddy:
         if not self.u or not self.yt_hwnd:
             return False
         try:
+            h = self.yt_hwnd
+            if not self.u.IsWindow(h) or "YouTube" not in self.win_text(h):
+                return False
             fg = self.u.GetForegroundWindow()
-            if fg and fg == self.yt_hwnd and "YouTube" in self.win_text(fg):
-                for vk, fl in ((0x11, 0), (0x57, 0), (0x57, 2), (0x11, 2)):
-                    self.u.keybd_event(vk, 0, fl, 0)
-                return True
+            if fg != h:
+                self.u.keybd_event(0x12, 0, 0, 0)
+                self.u.keybd_event(0x12, 0, 2, 0)
+                self.u.SetForegroundWindow(h)
+                time.sleep(0.15)
+                if self.u.GetForegroundWindow() != h:
+                    return False
+            for vk in (0x10, 0x12, 0x5B):
+                if self.u.GetAsyncKeyState(vk) & 0x8000:
+                    self.u.keybd_event(vk, 0, 2, 0)
+            for vk, fl in ((0x11, 0), (0x57, 0), (0x57, 2), (0x11, 2)):
+                self.u.keybd_event(vk, 0, fl, 0)
+            self.close_check = (self.t + 1.5, h, self.win_text(h))
+            return True
         except Exception:
             pass
         return False
+
+    def recheck_close(self):
+        c = getattr(self, "close_check", None)
+        if not c or self.t < c[0]:
+            return
+        self.close_check = None
+        h = c[1]
+        try:
+            if self.u.IsWindow(h) and self.win_text(h) == c[2] and self.u.GetForegroundWindow() == h:
+                for vk, fl in ((0x11, 0), (0x73, 0), (0x73, 2), (0x11, 2)):
+                    self.u.keybd_event(vk, 0, fl, 0)
+        except Exception:
+            pass
 
     def on_shorts_go(self):
         self.say(self.line("shorts"))
@@ -1984,16 +2300,6 @@ class Buddy:
 
     def couch_spot(self):
         return self.W * 0.5, self.H - 0.35 * self.S
-
-    def grab_toy(self):
-        if self.toy_box and len(self.toys) < 6:
-            x, y = self.toy_box
-            vx = random.uniform(-3, 3)
-            vy = random.uniform(1, 3)
-            self.toys.append([x, y, 0.0, vx, vy, 0.0, random.randint(0, 7)])
-            self.say(self.line("toy_out"))
-            return True
-        return False
 
     def on_couch_out(self):
         self.say(self.line("couch_get"))
@@ -2172,36 +2478,6 @@ class Buddy:
             self.say(self.line("couch_gone"))
             self.set_state("idle")
 
-    def st_toy_chase(self, dt):
-        if self.toy_target is None:
-            self.set_state("idle")
-            return
-        tx, ty, tz, _, _, _, _ = self.toy_target
-        if self.walk_to(tx, ty, 2.0, dt):
-            self.toy_kick_t = 0.0
-            self.set_state("toy_kick")
-
-    def st_toy_kick(self, dt):
-        if self.toy_target is None:
-            self.set_state("idle")
-            return
-        self.toy_kick_t += dt
-        if self.toy_kick_t < 0.5:
-            self.say(self.line("toy_kick"), voice=False)
-            tx, ty, tz, _, _, _, _ = self.toy_target
-            kx = random.choice([-1, 1])
-            ky = random.choice([-1, 1])
-            self.toy_target[3] = kx * random.uniform(2.5, 4.5)
-            self.toy_target[4] = ky * random.uniform(2.5, 4.5)
-            self.set_state("toy_bring")
-
-    def st_toy_bring(self, dt):
-        if self.toy_target is None:
-            self.set_state("idle")
-            return
-        self.say(self.line("toy_bring"), voice=False)
-        self.set_state("idle")
-
     def start_held(self):
         if self.state == "grab":
             self.last_steal = self.t
@@ -2302,6 +2578,7 @@ class Buddy:
         self.unlock_cursor()
         if not self.visible():
             self.x, self.y = self.W * 0.5, self.H * 0.7
+        self.end_prank()
         self.set_state("leave")
         self.say(self.line("bye"))
 
@@ -2325,18 +2602,15 @@ class Buddy:
             return
         if self.h == self.floor:
             self.vh = 2.2
-        if self.steal:
-            self.say(self.line("poke_chase"))
-            self.set_state("chase", delay=0.5, poked=True)
-        else:
-            self.say(self.line("poke"))
-            self.set_state("idle")
-            self.yaw_t = 0.0
+        self.say(self.line("poke"))
+        self.set_state("idle")
+        self.yaw_t = 0.0
 
     def on_press(self, e):
         if self.prank_kind:
-            self.prank_kind = None
-            self.say(self.line("prank_fix"))
+            self.end_prank()
+            return
+        if self.ex_click(e.x, e.y):
             return
         if self.state in ("leave", "thrown", "grab", "shorts_hit") or self.state.startswith("pc_"):
             return
@@ -2422,7 +2696,7 @@ class Buddy:
         self.S = SIZES[self.size] * self.sc
         self.ow = max(2, int(round(3.2 * self.S / 84)))
         self.bed = (self.W - 1.25 * self.S, self.H - 0.8 * self.S)
-        self.cv.delete("bed", "switch")
+        self.cv.delete("bed")
         self.draw_bed()
         if self.state in FREE:
             self.clamp_pos()
@@ -2520,6 +2794,8 @@ class Buddy:
 
     def toggle_steal(self):
         self.steal = self.v_steal.get()
+        self.store["steal"] = bool(self.steal)
+        save_state(self.store)
         if not self.steal:
             self.grabbing = False
             self.unlock_cursor()
@@ -2532,7 +2808,61 @@ class Buddy:
         self.carry = None
         self.note_drag = None
 
+    def show_controls(self):
+        w = getattr(self, "ctl_win", None)
+        if w is not None:
+            try:
+                w.deiconify()
+                w.lift()
+                w.focus_force()
+                return
+            except tk.TclError:
+                self.ctl_win = None
+        bg, card, ink, sub, accent = "#fbf7f1", "#f1e8da", "#2b2522", "#6b6259", "#d97757"
+        w = tk.Toplevel(self.root)
+        self.ctl_win = w
+        w.title("Controls")
+        w.configure(bg=bg)
+        w.attributes("-topmost", True)
+        w.resizable(False, False)
+
+        def gone():
+            self.ctl_win = None
+            w.destroy()
+
+        w.protocol("WM_DELETE_WINDOW", gone)
+        w.bind("<Escape>", lambda e: gone())
+        head = tk.Frame(w, bg=accent)
+        head.pack(fill="x")
+        tk.Label(head, text="How to play with Claude", font=("Segoe UI", 15, "bold"), bg=accent, fg="white", padx=18, pady=10).pack(anchor="w")
+        body = tk.Frame(w, bg=bg, padx=16, pady=8)
+        body.pack(fill="both")
+        cols = [tk.Frame(body, bg=bg), tk.Frame(body, bg=bg)]
+        cols[0].grid(row=0, column=0, sticky="n", padx=(0, 10))
+        cols[1].grid(row=0, column=1, sticky="n")
+        for i, (section, rows) in enumerate(CONTROLS):
+            col = cols[0 if i < 3 else 1]
+            tk.Label(col, text=section, font=("Segoe UI", 11, "bold"), bg=bg, fg=accent).pack(anchor="w", pady=(10, 4))
+            box = tk.Frame(col, bg=card, padx=10, pady=6)
+            box.pack(fill="x")
+            box.grid_columnconfigure(0, minsize=175)
+            for r, (key, what) in enumerate(rows):
+                tk.Label(box, text=key, font=("Segoe UI", 9, "bold"), bg=card, fg=ink, anchor="w", justify="left", wraplength=170).grid(row=r, column=0, sticky="nw", pady=3, padx=(0, 10))
+                tk.Label(box, text=what, font=("Segoe UI", 9), bg=card, fg=sub, anchor="w", justify="left", wraplength=230).grid(row=r, column=1, sticky="nw", pady=3)
+        foot = tk.Frame(w, bg=bg, pady=10)
+        foot.pack(fill="x")
+        tk.Button(foot, text="Got it", command=gone, font=("Segoe UI", 10, "bold"), bg=accent, fg="white", activebackground="#c4643f", activeforeground="white", relief="flat", padx=18, pady=4, cursor="hand2").pack()
+        w.update_idletasks()
+        ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
+        x = self.mx + max(0, (self.W - ww) // 2) if hasattr(self, "mx") else max(0, (self.root.winfo_screenwidth() - ww) // 2)
+        y = self.my + max(0, (self.H - wh) // 2) if hasattr(self, "my") else max(0, (self.root.winfo_screenheight() - wh) // 2)
+        w.geometry("+%d+%d" % (x, y))
+        w.focus_force()
+
     def menu_cmd(self, name):
+        if name == "controls":
+            self.show_controls()
+            return
         if name == "toggle_voice":
             self.v_voice.set(not self.helper.on)
             self.toggle_voice()
@@ -2577,11 +2907,8 @@ class Buddy:
             else:
                 self.say(self.line("no_steal"))
                 self.set_state("idle")
-        elif name == "toy":
-            if self.grab_toy():
-                pass
-            else:
-                self.set_state("idle")
+        elif name.startswith("ex:"):
+            self.ex_start(name[3:])
         elif name in ("drink", "dance", "wave", "come", "fetch", "pc_off", "pc_sleep", "pc_restart"):
             self.set_state({"drink": "drink_go"}.get(name, name))
 
@@ -2956,6 +3283,7 @@ class Buddy:
                     I("Chase my mouse", act("chase")),
                     I("Bring me a note", act("fetch")),
                 )),
+                I("Play", pystray.Menu(*[I(label, act("ex:" + name)) for label, name in EX_MENU])),
                 I("Power", pystray.Menu(
                     I("Sleep", act("pc_sleep")),
                     I("Restart", act("pc_restart")),
@@ -2966,6 +3294,7 @@ class Buddy:
                 I("Mess with my mouse", act("toggle_steal"), checked=lambda item: self.steal),
                 I("Start with Windows", act("toggle_auto"), checked=lambda item: self.autostart),
                 I("Clear notes", act("clear")),
+                I("Controls", act("controls")),
                 I("Quit", act("quit")),
             )
             self.tray = pystray.Icon("ClaudeBuddy", img, "Claude Buddy", menu)
@@ -3019,14 +3348,20 @@ class Buddy:
             mode = None
         elif title.startswith("YouTube"):
             mode = None
+        elif "#shorts" in title.lower():
+            mode = "shorts"
+        elif self.yt_mode == "shorts" and self.ask_hwnd == self.yt_hwnd and self.t - self.yt_seen < 30:
+            mode = "shorts"
         else:
-            mode = "shorts" if "#shorts" in title.lower() else "video"
+            mode = "video"
         self.yt_mode = mode
         self.yt_seen = self.t
         self.yt_hwnd = self.ask_hwnd
         self.video_title = title
 
     def youtube(self, dt):
+        if self.u:
+            self.recheck_close()
         for msg in self.helper.messages():
             if msg.startswith("U"):
                 self.on_url(msg[1:])
@@ -3042,14 +3377,9 @@ class Buddy:
                     if self.state in FREE and self.may_chat():
                         self.say(self.line("claude_seen"))
                         self.claude_seen_t = self.t - 10
-                if self.prank_kind is None and self.state in FREE and random.random() < 0.05 * dt:
-                    self.prank_t = self.t
-                    self.prank_kind = random.choice(["cursor", "screen"])
-                    self.say(self.line("prank_" + self.prank_kind))
-            if self.prank_kind and self.t - self.prank_t > 5.0:
-                self.prank_kind = None
-                self.say(self.line("prank_fix"))
-        shorts_now = self.yt_mode == "shorts" and self.t - self.yt_seen < 5
+                if self.prank_kind is None and self.state in FREE and not self.video_on and not self.game_on and random.random() < dt / 600.0:
+                    self.start_prank()
+        shorts_now = self.yt_mode == "shorts" and self.t - self.yt_seen < 12
         if shorts_now:
             self.shorts_time += dt
             self.shorts_last = self.t
@@ -3098,14 +3428,13 @@ class Buddy:
 
     def update(self, dt):
         self.t += dt
-        self.update_toys(dt)
+        self.warp_tick(dt)
         self.moving = 0
         self.mspeed = 0.0
         if self.u:
             if self.u.GetAsyncKeyState(0x1B) & 0x8000:
                 if self.prank_kind:
-                    self.prank_kind = None
-                    self.say(self.line("prank_fix"))
+                    self.end_prank()
                 elif self.state in ("pc_off", "pc_restart"):
                     self.on_cancel()
                 else:
@@ -3115,6 +3444,7 @@ class Buddy:
             else:
                 self.esc = 0.0
         self.youtube(dt)
+        self.ex_update(dt)
         getattr(self, "st_" + self.state)(dt)
         self.st += dt
         if self.state != "held":
@@ -3349,6 +3679,19 @@ class Buddy:
             spin = t * 0.2
             if self.st > 1.0:
                 mouth = ("snore", (br + 1) / 2)
+        elif st == "play":
+            ps = self.ex_pose(side, br)
+            bob += ps.get("bob", 0.0)
+            lean = ps.get("lean", lean)
+            roll = ps.get("roll", roll)
+            sy *= ps.get("sy", 1.0)
+            sx *= ps.get("sx", 1.0)
+            if "feet" in ps:
+                feet = ps["feet"]
+            if "arms" in ps:
+                arms = ps["arms"]
+            eyes = ps.get("eyes", eyes)
+            mouth = ps.get("mouth", mouth)
         elif st == "watch":
             bob = -0.05
             feet = [[0.03, 0.17], [0.03, 0.17]]
@@ -3395,6 +3738,8 @@ class Buddy:
             aims, kernel, cup_at, e2, m2 = self.watch_pose(frame, croot, M)
             eyes = eyes or e2
             mouth = mouth or m2
+        elif st == "play":
+            aims, fk = self.ex_aims(frame)
         elif st == "drink_sip":
             aims[1], cup_at, e2, m2 = self.sip_pose(M)
             eyes = eyes or e2
@@ -3409,13 +3754,12 @@ class Buddy:
             fs = 0.0
             fk = smooth(self.ph_t / 0.5) if ph == "grab" else 1.0
         elif swq is not None:
-            bx, by = self.bed
-            tgt = inv_pt(frame, CAM(((bx - ox) / S + SW_POS[0], SW_POS[1], (by - oy) / (S * SP) + SW_POS[2])))
-            if 0.45 < swq < 0.75:
-                tgt = (tgt[0], tgt[1] - 0.04, tgt[2])
-            aims[0] = tgt
-            fs = 0.0
-            fk = smooth(swq / 0.35) if swq < 0.5 else smooth((1 - swq) / 0.35)
+            c = clamp(swq, 0.0, 1.0)
+            g = 0.035 + 0.15 * abs(math.cos(c * 2 * math.pi))
+            aims = [(-g, 0.22, 0.44), (g, 0.22, 0.44)]
+            fk = smooth(min(c / 0.2, (1 - c) / 0.2, 1.0))
+            if 0.2 < c < 0.8:
+                eyes = "happy"
         elif carrying == "bucket":
             aims = [(-0.13, 0.12, 0.52), (0.13, 0.12, 0.52)]
         elif carrying == "cup":
@@ -3477,6 +3821,7 @@ class Buddy:
             cxf = Xf(croot.m, croot(CUP_REST))
         if cxf is not None:
             U.append(([(self.m_cup, cxf, 0), (self.m_straw, cxf, 1)], cxf((0.0, 0.1, 0.0))[2] + (0.15 if cup_at is not None else 0.0), False))
+        self.ex_units(U, frame, arm_xf)
         U.sort(key=lambda u: u[1])
         self.units = U
         self.decal_xf = body
@@ -3701,17 +4046,8 @@ class Buddy:
         bx, by = self.bed
         S = self.S
         self.boval(bx - 0.98 * S, by - 0.32 * S, bx + 0.98 * S, by + 0.32 * S, "#262626", "", "bed", "-stipple gray50")
-        units = [([(self.m_cushion, CAM, 0), (self.m_rim, CAM, 1)], 0.0, False), ([(self.m_pillow, CAM, 0)], 1.0, False)]
+        units = [([(self.m_cushion, CAM, 0), (self.m_rim, CAM, 1)], 0.0, False), ([(self.m_blanket, CAM, 0)], 0.5, False), ([(self.m_pillow, CAM, 0)], 1.0, False)]
         self.draw_units(units, bx, by, "bed")
-        x1, y1 = self.bed_pt((SW_POS[0], 0.24, SW_POS[2]))
-        x2, y2 = self.bed_pt((SW_POS[0], SW_POS[1] - 0.08, SW_POS[2]))
-        cx, cy = self.bed_pt(SW_POS)
-        sc = self.sc
-        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, OUT, max(4, int(7 * sc))))
-        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill #9aa0aa -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, max(2, int(3.5 * sc))))
-        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #f4efe6 -outline %s -width %d -tags switch" % (self.cvw, cx - 0.085 * S, cy - 0.11 * S, cx + 0.085 * S, cy + 0.11 * S, OUT, max(2, int(2 * sc))))
-        self.toy_box = (bx - 1.4 * S, by + 0.35 * S)
-        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #a0601f -outline %s -width %d -tags bed" % (self.cvw, self.toy_box[0] - 0.18 * S, self.toy_box[1] - 0.15 * S, self.toy_box[0] + 0.18 * S, self.toy_box[1] + 0.15 * S, OUT, max(2, int(2 * sc))))
         self.flush()
 
     def render(self):
@@ -3724,7 +4060,6 @@ class Buddy:
         if self.floor == 0:
             sw = 0.52 * S / (1 + 0.8 * self.h)
             self.boval(ox - sw, oy - sw * 0.36, ox + sw, oy + sw * 0.36, "#262626", "", "fx", "-stipple gray50")
-        self.draw_lever()
         if self.sd > 0:
             self.draw_panel()
         held = self.state == "pc_restart" and self.kw.get("ph") in ("tug", "pop", "crt", "fire")
@@ -3735,7 +4070,9 @@ class Buddy:
         for f in self.puffs:
             r = (4 + 26 * f[2]) * self.sc * (1 - 0.5 * f[2] / 0.45)
             self.boval(f[0] - r, f[1] - r * 0.6, f[0] + r, f[1] + r * 0.6, "#efe9df", "#c9c1b5", "fx", "-stipple gray50")
+        self.ex_under()
         self.draw_units(self.units, ox, oy, "char", self.draw_decals)
+        self.ex_over()
         for c in self.crumbs:
             r = 2.4 * self.sc
             self.boval(c[0] - r, c[1] - r, c[0] + r, c[1] + r, "#faf0c8", OUT, "fx")
@@ -3752,11 +4089,6 @@ class Buddy:
             self.draw_units([([(self.m_cup, xf, 0), (self.m_straw, xf, 1)], 0.0, False)], f[0], f[1], "fx")
         for sx, sy in self.stars:
             self.draw_star(sx, sy)
-        for toy in self.toys:
-            x, y, z, _, _, _, col_i = toy
-            r = 6.0 * self.sc
-            col = self.toy_cols[col_i % len(self.toy_cols)]
-            self.boval(x - r, y - r - 3 * z * self.sc, x + r, y + r - 3 * z * self.sc, hexc(col), OUT, "fx")
         for z in self.zs:
             s = (9 + z[2] * 7) * self.sc * min(1.0, (2.6 - z[2]) / 0.45)
             pts = [c for u, v in Z_SHAPE for c in (z[0] + u * s, z[1] + v * s)]
@@ -3765,33 +4097,12 @@ class Buddy:
             self.draw_disco()
         if (self.state == "pc_off" and not self.kw.get("fired")) or (self.state == "pc_restart" and self.kw.get("ph") in ("go", "face", "grab", "tug")):
             self.draw_cancel("Cancel shutdown" if self.state == "pc_off" else "Cancel restart")
-        if self.prank_kind == "cursor":
-            mx, my = self.root.winfo_pointerxy()
-            mx, my = mx - self.root.winfo_x(), my - self.root.winfo_y()
-            r = 40.0 * self.sc
-            self.boval(mx - r, my - r, mx + r, my + r, "", "#ff6b6b", "fx", "-width %d" % max(2, int(3 * self.sc)))
-        elif self.prank_kind == "screen":
-            mid_x, mid_y = self.W / 2, self.H / 2
-            r = 80.0 * self.sc
-            for i in range(3):
-                r_i = r * (1 - 0.2 * i)
-                col = ["#ff6b6b", "#ffd93d", "#6bcf7f"][i]
-                self.boval(mid_x - r_i, mid_y - r_i, mid_x + r_i, mid_y + r_i, "", col, "fx", "-width %d" % max(1, int(2 * self.sc)))
         self.flush()
         self.draw_bubble()
 
     def bed_pt(self, p):
         q = CAM(p)
         return self.bed[0] + q[0] * self.S, self.bed[1] - q[1] * self.S
-
-    def draw_lever(self):
-        cx, cy = self.bed_pt(SW_POS)
-        S = self.S
-        if self.switch_on:
-            y1, y2 = cy - 0.075 * S, cy - 0.005 * S
-        else:
-            y1, y2 = cy + 0.005 * S, cy + 0.075 * S
-        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill %s -outline %s -width %d -tags fx" % (self.cvw, cx - 0.032 * S, y1, cx + 0.032 * S, y2, hexc(CLAY), OUT, max(1, int(1.5 * self.sc))))
 
     def draw_panel(self):
         e = self.sd

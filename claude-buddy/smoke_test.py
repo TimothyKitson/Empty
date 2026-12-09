@@ -41,6 +41,8 @@ def step():
     b.build()
     b.render()
     seen.add(b.state)
+    if b.state == "play":
+        kinds.add(b.kw.get("kind"))
     if dad and b.away_home():
         areas.add(b.area)
     if b.state == "breakfast":
@@ -79,6 +81,25 @@ def delete_note():
 
 
 areas = set()
+kinds = set()
+EX = [n for _, n in cb.EX_MENU] + ["stretch", "scratch", "tap"]
+
+
+def kick_ball():
+    h = b.ex_hit
+    if h:
+        b.on_press(type("E", (), {"x": h[1], "y": h[2], "x_root": h[1], "y_root": h[2]})())
+
+
+def ex_plan():
+    out = []
+    for n in EX:
+        out.append(("do", "ex:" + n))
+        if n == "ball":
+            out.append(("sleep", 1.0))
+            out.append(("call", kick_ball))
+        out.append(("wait", free, 90, "play " + n))
+    return out
 
 
 def fake_second_monitor():
@@ -135,7 +156,7 @@ if dad:
         ("wait", lambda: b.state == "idle" and not b.away_home(), 90, "jiggle"),
         ("call", start_come),
         ("wait", lambda: b.state == "idle" and not b.away_home(), 90, "come and go home"),
-    ]
+    ] + ex_plan()
 else:
     plan = [
         ("wait", free, 40, "enter"),
@@ -157,7 +178,7 @@ else:
         ("sleep", 3.0),
         ("do", "wave"),
         ("sleep", 3.0),
-    ]
+    ] + ex_plan()
 
 try:
     run(plan)
@@ -192,6 +213,9 @@ checks = []
 for f in fails:
     checks.append((f, False))
 checks.append(("tray icon started", b.tray is not None or not cb.WIN))
+for n in EX:
+    checks.append(("play " + n, n in kinds))
+checks.append(("play props cleared", not b.ex_w))
 checks.append(("pc_off ran", "pc_off" in seen and "pc_off_cancel" in seen))
 if dad:
     for st in ("breakfast", "nap_go", "nap_wake", "bed_away", "watch", "juggle", "read", "sad", "drink_sip", "audiofix"):

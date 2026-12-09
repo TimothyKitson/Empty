@@ -12,6 +12,9 @@ import threading
 import time
 import tkinter as tk
 
+import buddy_extras
+from buddy_extras import EX_MENU, Extras
+
 import dadsys
 
 WIN = sys.platform == "win32"
@@ -38,7 +41,6 @@ CUP2 = (84, 156, 208)
 LID = (244, 244, 240)
 STRAW = (232, 84, 96)
 CUP_REST = (0.86, 0.55, 0.0)
-SW_POS = (-0.62, 0.62, -0.12)
 RS_YAW = -0.25
 CUP_GRAB = (-0.07, 0.07, 0.0)
 DISCO = ["#ff5fa2", "#5fd7ff", "#ffe15f", "#a78bff", "#6dff9a"]
@@ -105,6 +107,45 @@ SLOTS = [
 HAT_LIFT = {"tophat": 0.36, "party": 0.4, "cap": 0.02, "beanie": 0.04}
 PART_W = {"star": 0.3, "hand_l": 0.2, "hand_r": 0.2, "body": 0.05, "foot_l": 0.0, "foot_r": 0.0}
 SD_KEYS = [(0.0, 0.0), (1.3, 0.2), (2.3, 0.27), (2.8, 0.235), (3.3, 0.24), (4.3, 0.33), (4.9, 0.29), (5.4, 0.3), (6.5, 0.4), (7.1, 0.36), (7.6, 0.37), (8.5, 0.47)]
+
+
+CONTROLS = [
+    ("Mouse", [
+        ("Click Claude", "Poke him. He hops."),
+        ("Drag Claude", "Pick him up. Let go to throw him."),
+        ("Right-click Claude", "Open his menu."),
+        ("Click the bed", "When the bed is out, send him to bed for a 5 minute nap."),
+        ("Click the ball", "While he's playing ball, kick it yourself."),
+        ("Click him while he naps", "Wake him up."),
+        ("Cancel button", "Stops a shutdown or restart he started."),
+    ]),
+    ("Notes", [
+        ("Drag a note", "Move it around."),
+        ("Right-click or double-click a note", "Delete it. Poof. He'll be a little sad."),
+        ("Click the note he's carrying", "Snatch it from him."),
+    ]),
+    ("Keyboard", [
+        ("Hold Esc for 1 second", "He waves bye and quits."),
+        ("Esc during shutdown or restart", "Cancels it."),
+    ]),
+    ("Menus", [
+        ("Do something", "Nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound and more."),
+        ("Play", "Ball, guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate."),
+        ("Customize", "Size and outfits."),
+        ("Power", "Sleep, restart or shut down the PC, with an animation."),
+        ("Switches", "Talk out loud, Stay quiet during calls, Start with Windows."),
+        ("Clear notes", "Removes every note."),
+        ("Tray icon", "Same menu from the taskbar. Click it to call him over."),
+    ]),
+    ("On his own", [
+        ("Idle 1 minute", "\"Stop slacking, let me help you.\""),
+        ("Idle 4 minutes", "He wiggles your mouse so the PC stays awake."),
+        ("While you work", "Naps, makes breakfast, juggles, reads, stretches, waters his plant, meditates."),
+        ("Sound muted or on AirPods", "He switches to speakers at 30%."),
+        ("Calls and talking", "He stays quiet."),
+        ("Notes", "He brings you encouraging notes now and then."),
+    ]),
+]
 
 
 def sub(a, b):
@@ -1105,11 +1146,24 @@ def dpi_aware():
             pass
 
 
+def voice_dir():
+    base = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base, "voice")
+
+
 class Helper:
     def __init__(self):
         self.on = True
         self.p = None
         self.q = queue.Queue()
+        self.pack = {}
+        self.vdir = voice_dir()
+        self.playing = False
+        try:
+            with open(os.path.join(self.vdir, "manifest.json"), "r", encoding="utf-8") as f:
+                self.pack = json.load(f)
+        except Exception:
+            self.pack = {}
         if not WIN:
             return
         enc = base64.b64encode(PS_HELPER.encode("utf-16-le")).decode("ascii")
@@ -1134,7 +1188,37 @@ class Helper:
 
     @property
     def live(self):
-        return self.on and self.p is not None
+        return self.on and (self.p is not None or bool(self.pack))
+
+    def length(self, text):
+        e = self.pack.get(text)
+        return float(e[1]) if e else None
+
+    def mci(self, cmd):
+        try:
+            return ctypes.windll.winmm.mciSendStringW(cmd, None, 0, 0)
+        except Exception:
+            return -1
+
+    def stop_clip(self):
+        if self.playing:
+            self.mci("stop bvoice")
+            self.mci("close bvoice")
+            self.playing = False
+
+    def play_clip(self, text):
+        e = self.pack.get(text)
+        if not e:
+            return False
+        if not WIN:
+            return True
+        self.stop_clip()
+        path = os.path.join(self.vdir, e[0])
+        if self.mci('open "%s" type mpegvideo alias bvoice' % path) != 0:
+            return False
+        self.playing = True
+        self.mci("play bvoice")
+        return True
 
     def send(self, text):
         if self.p is None:
@@ -1146,10 +1230,16 @@ class Helper:
             self.p = None
 
     def say(self, text):
-        if self.on:
-            self.send("S" + text)
+        if not self.on:
+            return
+        if self.pack:
+            self.send("S")
+            self.play_clip(text)
+            return
+        self.send("S" + text)
 
     def hush(self):
+        self.stop_clip()
         self.send("S")
 
     def ask_url(self, hwnd):
@@ -1165,6 +1255,7 @@ class Helper:
                 return out
 
     def close(self):
+        self.stop_clip()
         if self.p is not None:
             try:
                 self.p.stdin.close()
@@ -1204,7 +1295,12 @@ class Note:
         self.app.cv.delete(self.tag)
 
 
-class Buddy:
+buddy_extras.bind(globals())
+
+
+class Buddy(Extras):
+    EX_DAD = True
+
     def __init__(self):
         dpi_aware()
         self.root = root = tk.Tk()
@@ -1297,7 +1393,14 @@ class Buddy:
             box(0.0, 0.55, -0.34, 0.95, 0.27, 0.1, COUCH),
             box(-0.88, 0.42, 0.02, 0.1, 0.13, 0.42, COUCH),
             box(0.88, 0.42, 0.02, 0.1, 0.13, 0.42, COUCH),
-        ]
+            ellipsoid(0.12, 0.08, 0.44, 8, 4, COUCH_L, 0.0, (-0.88, 0.56, 0.02)),
+            ellipsoid(0.12, 0.08, 0.44, 8, 4, COUCH_L, 0.0, (0.88, 0.56, 0.02)),
+            ellipsoid(0.97, 0.07, 0.12, 14, 4, COUCH_L, 0.0, (0.0, 0.82, -0.34)),
+            box(-0.43, 0.6, -0.2, 0.4, 0.17, 0.05, COUCH_L),
+            box(0.43, 0.6, -0.2, 0.4, 0.17, 0.05, COUCH_L),
+            ellipsoid(0.15, 0.13, 0.06, 8, 4, (244, 196, 92), 0.0, (-0.62, 0.6, -0.12)),
+        ] + [box(sx * 0.86, 0.03, sz * 0.36, 0.045, 0.035, 0.045, (92, 62, 44)) for sx in (-1, 1) for sz in (-1, 1)]
+        self.m_blanket = tint(ellipsoid(0.44, 0.05, 0.3, 14, 5, (120, 160, 220), 0.0, (0.1, 0.17, 0.1)), lambda c: (236, 240, 250) if c[2] > 0.27 else (120, 160, 220))
         self.m_bucket = bucket(0.11, 0.15, 0.3, 10)
         self.m_bucket_empty = bucket(0.11, 0.15, 0.3, 10, top=(128, 40, 36))
         self.m_cup = bucket(0.07, 0.085, 0.2, 8, side=(CUP, CUP2), top=LID, bot=CUP)
@@ -1437,6 +1540,7 @@ class Buddy:
         self.crumbs = []
         self.sweat = []
         self.puffs = []
+        self.ex_init()
         self.step_n = 0
         self.mouth_px = (0.0, 0.0)
         self.autostart = self.store.get("autostart", True)
@@ -1509,6 +1613,8 @@ class Buddy:
         self.v_listen = tk.BooleanVar(value=self.mic.on)
         self.v_auto = tk.BooleanVar(value=self.autostart)
         m = tk.Menu(root, tearoff=0)
+        m.add_command(label="Controls", command=self.show_controls)
+        m.add_separator()
         cu = tk.Menu(m, tearoff=0)
         sz = tk.Menu(cu, tearoff=0)
         self.v_size = tk.StringVar(value=self.size)
@@ -1534,7 +1640,11 @@ class Buddy:
         pw = tk.Menu(m, tearoff=0)
         for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
             pw.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
+        pl = tk.Menu(m, tearoff=0)
+        for label, name in EX_MENU:
+            pl.add_command(label=label, command=lambda n=name: self.menu_cmd("ex:" + n))
         m.add_cascade(label="Do something", menu=do)
+        m.add_cascade(label="Play", menu=pl)
         m.add_cascade(label="Customize", menu=cu)
         m.add_cascade(label="Power", menu=pw)
         m.add_separator()
@@ -1545,7 +1655,7 @@ class Buddy:
         m.add_command(label="Clear notes", command=self.clear_notes)
         m.add_command(label="Quit", command=self.quit)
         self.menu = m
-        self.menus = tuple([m, do, pw] + subs)
+        self.menus = tuple([m, do, pl, pw] + subs)
 
         self.set_state("enter")
         self.last = time.perf_counter()
@@ -1793,9 +1903,9 @@ class Buddy:
         self.speech = text
         self.sp_t = 0.0
         self.last_said = self.t
-        talk = voice and self.helper.live and self.helper.on
+        talk = voice and self.helper.live and self.helper.on and (not self.helper.pack or text in self.helper.pack)
         self.spoke = talk
-        self.sp_talk = len(text) / (14.0 if talk else 40.0)
+        self.sp_talk = (self.helper.length(text) or len(text) / 14.0) if talk else len(text) / 40.0
         self.sp_end = max(len(text) / 40.0, self.sp_talk) + 1.8 + len(text) * 0.02
         if talk:
             self.last_voice = self.t
@@ -1834,13 +1944,12 @@ class Buddy:
         return (self.W - 1.25 * self.S, self.H - 0.8 * self.S)
 
     def set_bed(self, pos):
-        self.cv.delete("bed", "switch")
+        self.cv.delete("bed")
         self.bed_out = pos is not None
         if pos is None:
             return
         self.bed = (pos[0], pos[1])
         self.draw_bed()
-        self.cv.tag_lower("switch")
         self.cv.tag_lower("bed")
 
     def poof(self, x, y, n=8, spread=14):
@@ -1903,6 +2012,7 @@ class Buddy:
             fn()
 
     def end_activity(self):
+        self.ex_clear(True)
         self.carry = None
         self.grabbing = False
         if self.stove or self.plate or self.tub or self.balls:
@@ -1923,6 +2033,7 @@ class Buddy:
             opts.append(("juggle", 5))
         if self.t - self.last_read > 1800:
             opts.append(("read", 3))
+        opts += self.ex_opts()
         r = random.uniform(0, sum(w for _, w in opts))
         choice = opts[-1][0]
         for name, w in opts:
@@ -1930,6 +2041,9 @@ class Buddy:
             if r <= 0:
                 choice = name
                 break
+        if choice.startswith("ex:"):
+            self.ex_start(choice[3:], False)
+            return
         self.set_state(choice)
 
     def routine_due(self):
@@ -3591,7 +3705,10 @@ class Buddy:
     def on_press(self, e):
         if self.state in ("leave", "thrown", "grab", "audiofix") or self.state.startswith("pc_"):
             return
-        self.press = self.ev(e)
+        ex, ey = self.ev(e)
+        if self.ex_click(ex, ey):
+            return
+        self.press = (ex, ey)
 
     def on_motion(self, e):
         ex, ey = self.ev(e)
@@ -3785,7 +3902,61 @@ class Buddy:
         self.carry = None
         self.note_drag = None
 
+    def show_controls(self):
+        w = getattr(self, "ctl_win", None)
+        if w is not None:
+            try:
+                w.deiconify()
+                w.lift()
+                w.focus_force()
+                return
+            except tk.TclError:
+                self.ctl_win = None
+        bg, card, ink, sub, accent = "#fbf7f1", "#f1e8da", "#2b2522", "#6b6259", "#d97757"
+        w = tk.Toplevel(self.root)
+        self.ctl_win = w
+        w.title("Controls")
+        w.configure(bg=bg)
+        w.attributes("-topmost", True)
+        w.resizable(False, False)
+
+        def gone():
+            self.ctl_win = None
+            w.destroy()
+
+        w.protocol("WM_DELETE_WINDOW", gone)
+        w.bind("<Escape>", lambda e: gone())
+        head = tk.Frame(w, bg=accent)
+        head.pack(fill="x")
+        tk.Label(head, text="How to play with Claude", font=("Segoe UI", 15, "bold"), bg=accent, fg="white", padx=18, pady=10).pack(anchor="w")
+        body = tk.Frame(w, bg=bg, padx=16, pady=8)
+        body.pack(fill="both")
+        cols = [tk.Frame(body, bg=bg), tk.Frame(body, bg=bg)]
+        cols[0].grid(row=0, column=0, sticky="n", padx=(0, 10))
+        cols[1].grid(row=0, column=1, sticky="n")
+        for i, (section, rows) in enumerate(CONTROLS):
+            col = cols[0 if i < 3 else 1]
+            tk.Label(col, text=section, font=("Segoe UI", 11, "bold"), bg=bg, fg=accent).pack(anchor="w", pady=(10, 4))
+            box = tk.Frame(col, bg=card, padx=10, pady=6)
+            box.pack(fill="x")
+            box.grid_columnconfigure(0, minsize=175)
+            for r, (key, what) in enumerate(rows):
+                tk.Label(box, text=key, font=("Segoe UI", 9, "bold"), bg=card, fg=ink, anchor="w", justify="left", wraplength=170).grid(row=r, column=0, sticky="nw", pady=3, padx=(0, 10))
+                tk.Label(box, text=what, font=("Segoe UI", 9), bg=card, fg=sub, anchor="w", justify="left", wraplength=230).grid(row=r, column=1, sticky="nw", pady=3)
+        foot = tk.Frame(w, bg=bg, pady=10)
+        foot.pack(fill="x")
+        tk.Button(foot, text="Got it", command=gone, font=("Segoe UI", 10, "bold"), bg=accent, fg="white", activebackground="#c4643f", activeforeground="white", relief="flat", padx=18, pady=4, cursor="hand2").pack()
+        w.update_idletasks()
+        ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
+        x = self.mx + max(0, (self.W - ww) // 2) if hasattr(self, "mx") else max(0, (self.root.winfo_screenwidth() - ww) // 2)
+        y = self.my + max(0, (self.H - wh) // 2) if hasattr(self, "my") else max(0, (self.root.winfo_screenheight() - wh) // 2)
+        w.geometry("+%d+%d" % (x, y))
+        w.focus_force()
+
     def menu_cmd(self, name):
+        if name == "controls":
+            self.show_controls()
+            return
         if name == "toggle_voice":
             self.v_voice.set(not self.helper.on)
             self.toggle_voice()
@@ -3831,6 +4002,8 @@ class Buddy:
             self.start_routine("couch", menu=True)
         elif name in ("breakfast", "juggle", "read", "audiofix"):
             self.set_state(name)
+        elif name.startswith("ex:"):
+            self.ex_start(name[3:])
         elif name in ("drink", "dance", "wave", "come", "fetch", "pc_off", "pc_sleep", "pc_restart"):
             self.set_state({"drink": "drink_go"}.get(name, name))
 
@@ -4217,6 +4390,7 @@ class Buddy:
             menu = pystray.Menu(
                 I("Come here", act("come"), default=True),
                 I("Do something", pystray.Menu(*[I(label, act(name)) for label, name in DO_ITEMS])),
+                I("Play", pystray.Menu(*[I(label, act("ex:" + name)) for label, name in EX_MENU])),
                 I("Power", pystray.Menu(
                     I("Sleep", act("pc_sleep")),
                     I("Restart", act("pc_restart")),
@@ -4227,6 +4401,7 @@ class Buddy:
                 I("Stay quiet during calls (uses mic)", act("toggle_listen"), checked=lambda item: self.mic.on),
                 I("Start with Windows", act("toggle_auto"), checked=lambda item: self.autostart),
                 I("Clear notes", act("clear")),
+                I("Controls", act("controls")),
                 I("Quit", act("quit")),
             )
             self.tray = pystray.Icon("ClaudeBuddyDad", img, "Claude Buddy", menu)
@@ -4340,6 +4515,7 @@ class Buddy:
         self.activity(dt)
         self.update_quiet()
         self.youtube(dt)
+        self.ex_update(dt)
         getattr(self, "st_" + self.state)(dt)
         self.st += dt
         if self.state != "held":
@@ -4596,6 +4772,19 @@ class Buddy:
                 arms = ps["arms"]
             eyes = ps.get("eyes", eyes)
             mouth = ps.get("mouth", mouth)
+        elif st == "play":
+            ps = self.ex_pose(side, br)
+            bob += ps.get("bob", 0.0)
+            lean = ps.get("lean", lean)
+            roll = ps.get("roll", roll)
+            sy *= ps.get("sy", 1.0)
+            sx *= ps.get("sx", 1.0)
+            if "feet" in ps:
+                feet = ps["feet"]
+            if "arms" in ps:
+                arms = ps["arms"]
+            eyes = ps.get("eyes", eyes)
+            mouth = ps.get("mouth", mouth)
         elif st == "watch":
             bob = -0.05
             feet = [[0.03, 0.17], [0.03, 0.17]]
@@ -4647,6 +4836,8 @@ class Buddy:
             aims = [pa[0], pa[1]]
             eyes = eyes or e2
             mouth = mouth or m2
+        elif st == "play":
+            aims, fk = self.ex_aims(frame)
         elif st == "drink_sip":
             aims[1], cup_at, e2, m2 = self.sip_pose(M)
             eyes = eyes or e2
@@ -4661,13 +4852,12 @@ class Buddy:
             fs = 0.0
             fk = smooth(self.ph_t / 0.5) if ph == "grab" else 1.0
         elif swq is not None:
-            bx, by = self.bed
-            tgt = inv_pt(frame, CAM(((bx - ox) / S + SW_POS[0], SW_POS[1], (by - oy) / (S * SP) + SW_POS[2])))
-            if 0.45 < swq < 0.75:
-                tgt = (tgt[0], tgt[1] - 0.04, tgt[2])
-            aims[0] = tgt
-            fs = 0.0
-            fk = smooth(swq / 0.35) if swq < 0.5 else smooth((1 - swq) / 0.35)
+            c = clamp(swq, 0.0, 1.0)
+            g = 0.035 + 0.15 * abs(math.cos(c * 2 * math.pi))
+            aims = [(-g, 0.22, 0.44), (g, 0.22, 0.44)]
+            fk = smooth(min(c / 0.2, (1 - c) / 0.2, 1.0))
+            if 0.2 < c < 0.8:
+                eyes = "happy"
         elif carrying == "bucket":
             aims = [(-0.13, 0.12, 0.52), (0.13, 0.12, 0.52)]
         elif carrying in ("cup", "mug"):
@@ -4734,6 +4924,7 @@ class Buddy:
                 mem = [(self.m_cup, cxf, 0), (self.m_straw, cxf, 1)]
             U.append((mem, cxf((0.0, 0.1, 0.0))[2] + (0.15 if cup_at is not None else 0.0), False))
         self.prop_units(U, frame, arm_xf)
+        self.ex_units(U, frame, arm_xf)
         U.sort(key=lambda u: u[1])
         self.units = U
         self.decal_xf = body
@@ -4960,15 +5151,8 @@ class Buddy:
         bx, by = self.bed
         S = self.S
         self.boval(bx - 0.98 * S, by - 0.32 * S, bx + 0.98 * S, by + 0.32 * S, "#262626", "", "bed", "-stipple gray50")
-        units = [([(self.m_cushion, CAM, 0), (self.m_rim, CAM, 1)], 0.0, False), ([(self.m_pillow, CAM, 0)], 1.0, False)]
+        units = [([(self.m_cushion, CAM, 0), (self.m_rim, CAM, 1)], 0.0, False), ([(self.m_blanket, CAM, 0)], 0.5, False), ([(self.m_pillow, CAM, 0)], 1.0, False)]
         self.draw_units(units, bx, by, "bed")
-        x1, y1 = self.bed_pt((SW_POS[0], 0.24, SW_POS[2]))
-        x2, y2 = self.bed_pt((SW_POS[0], SW_POS[1] - 0.08, SW_POS[2]))
-        cx, cy = self.bed_pt(SW_POS)
-        sc = self.sc
-        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, OUT, max(4, int(7 * sc))))
-        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill #9aa0aa -width %d -capstyle round -tags switch" % (self.cvw, x1, y1, x2, y2, max(2, int(3.5 * sc))))
-        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #f4efe6 -outline %s -width %d -tags switch" % (self.cvw, cx - 0.085 * S, cy - 0.11 * S, cx + 0.085 * S, cy + 0.11 * S, OUT, max(2, int(2 * sc))))
         self.flush()
 
     def render(self):
@@ -4981,8 +5165,6 @@ class Buddy:
         if self.floor == 0:
             sw = 0.52 * S / (1 + 0.8 * self.h)
             self.boval(ox - sw, oy - sw * 0.36, ox + sw, oy + sw * 0.36, "#262626", "", "fx", "-stipple gray50")
-        if self.bed_out:
-            self.draw_lever()
         if self.sd > 0:
             self.draw_panel()
         held = self.state == "pc_restart" and self.kw.get("ph") in ("tug", "pop", "crt", "fire")
@@ -4993,7 +5175,9 @@ class Buddy:
         for f in self.puffs:
             r = (4 + 26 * f[2]) * self.sc * (1 - 0.5 * f[2] / 0.45)
             self.boval(f[0] - r, f[1] - r * 0.6, f[0] + r, f[1] + r * 0.6, "#efe9df", "#c9c1b5", "fx", "-stipple gray50")
+        self.ex_under()
         self.draw_units(self.units, ox, oy, "char", self.draw_decals)
+        self.ex_over()
         for f in self.steam:
             r = (3 + 6 * f[2]) * self.sc
             self.boval(f[0] - r, f[1] - r * 0.7, f[0] + r, f[1] + r * 0.7, "#f4f4f4", "", "fx", "-stipple gray25")
@@ -5030,15 +5214,6 @@ class Buddy:
     def bed_pt(self, p):
         q = CAM(p)
         return self.bed[0] + q[0] * self.S, self.bed[1] - q[1] * self.S
-
-    def draw_lever(self):
-        cx, cy = self.bed_pt(SW_POS)
-        S = self.S
-        if self.switch_on:
-            y1, y2 = cy - 0.075 * S, cy - 0.005 * S
-        else:
-            y1, y2 = cy + 0.005 * S, cy + 0.075 * S
-        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill %s -outline %s -width %d -tags fx" % (self.cvw, cx - 0.032 * S, y1, cx + 0.032 * S, y2, hexc(CLAY), OUT, max(1, int(1.5 * self.sc))))
 
     def draw_panel(self):
         e = self.sd
