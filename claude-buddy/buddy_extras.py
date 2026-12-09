@@ -179,6 +179,9 @@ class Extras:
         self.ex_ring = None
         self.ex_spout = None
         self.ex_G = T(0.04, 0.24, 0.5) * R(rot_z(-0.35))
+        self.look_off = (0.0, 0.0)
+        self.look_tgt = (0.0, 0.0)
+        self.look_next = 0.0
         M = {}
         M["ball"] = stripes(ellipsoid(0.16, 0.16, 0.16, 12, 7, PAPER), [(230, 80, 70), PAPER, (250, 200, 60), PAPER, (80, 150, 230), PAPER], (0.16, (250, 250, 250)))
         M["guitar"] = [
@@ -267,6 +270,8 @@ class Extras:
 
     def ex_opts(self):
         out = []
+        if self.EX_DAD and getattr(self, "quiet", False):
+            return out
         fid = 300.0 if self.EX_DAD else 40.0
         big = 1500.0 if self.EX_DAD else 90.0
         if self.t - self.ex_fid > fid:
@@ -334,7 +339,24 @@ class Extras:
     def ex_side(self, room=1.5):
         return 1 if self.x < self.W - room * self.S else -1
 
+    def ex_look(self, dt):
+        if self.t >= self.look_next:
+            self.look_next = self.t + 0.1
+            tgt = (0.0, 0.0)
+            if abs((self.yaw + math.pi) % (2 * math.pi) - math.pi) < 0.7:
+                try:
+                    cx, cy = self.cursor()
+                    S = self.S
+                    tgt = (clamp((cx - self.x) / (5.0 * S), -1.0, 1.0) * 0.014, clamp((self.y - 1.1 * S - cy) / (5.0 * S), -1.0, 1.0) * 0.012)
+                except Exception:
+                    pass
+            self.look_tgt = tgt
+        k = min(1.0, dt * 8.0)
+        lx, ly = self.look_off
+        self.look_off = (lx + (self.look_tgt[0] - lx) * k, ly + (self.look_tgt[1] - ly) * k)
+
     def ex_update(self, dt):
+        self.ex_look(dt)
         if self.state != "play" and (self.ex_w or self.ex_lines):
             self.ex_clear(True)
         if not self.ex_fx:

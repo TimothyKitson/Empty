@@ -321,7 +321,7 @@ def bucket(r1, r2, hgt, seg, side=(POP_RED, POP_WHITE), top=KERNEL2, bot=POP_RED
     return Mesh(vs, fs, side[0], (0.0, hgt / 2, 0.0), cols)
 
 
-def shell(r, a0, a1, n, cols, seg=14, grow=1.04, taper=TAPER):
+def shell(r, a0, a1, n, cols, seg=22, grow=1.04, taper=TAPER):
     rx, ry, rz = r
     vs = []
     for i in range(n + 1):
@@ -425,7 +425,7 @@ _shades = {}
 
 
 def shade(color, i):
-    band = round((0.7 + 0.32 * clamp(i, 0.0, 1.0)) / 0.05) * 0.05
+    band = round((0.68 + 0.36 * clamp(i, 0.0, 1.0)) / 0.025) * 0.025
     k = (color, band)
     s = _shades.get(k)
     if s is None:
@@ -1333,9 +1333,9 @@ class Buddy(Extras):
             except Exception:
                 self.u = None
 
-        self.m_body = ellipsoid(BODY_R[0], BODY_R[1], BODY_R[2], 14, 9, IVORY, TAPER)
-        self.m_arm = ellipsoid(0.085, 0.16, 0.085, 7, 5, IVORY, 0.0, (0.0, -0.15, 0.0))
-        self.m_foot = ellipsoid(0.13, 0.075, 0.18, 7, 4, CLAY, 0.0, (0.0, 0.075, 0.05))
+        self.m_body = ellipsoid(BODY_R[0], BODY_R[1], BODY_R[2], 22, 14, IVORY, TAPER)
+        self.m_arm = ellipsoid(0.085, 0.16, 0.085, 10, 7, IVORY, 0.0, (0.0, -0.15, 0.0))
+        self.m_foot = ellipsoid(0.13, 0.075, 0.18, 10, 6, CLAY, 0.0, (0.0, 0.075, 0.05))
         self.m_stalk = ellipsoid(0.026, 0.1, 0.026, 5, 3, CLAY, 0.0, (0.0, 0.08, 0.0))
         self.m_rays = [ray(0.21 if i % 2 == 0 else 0.15, 0.05, 0.03, 2 * math.pi * i / 10 + math.pi / 2, CLAY) for i in range(10)]
         self.m_hub = ellipsoid(0.055, 0.055, 0.04, 6, 4, CLAY)
@@ -2807,11 +2807,11 @@ class Buddy(Extras):
         self.cloth_decals = decals
         self.hat_lift = HAT_LIFT.get(hat, 0.0)
         self.hide_stalk = hat in ("tophat", "party")
-        arm = ellipsoid(0.085, 0.16, 0.085, 7, 5, IVORY, 0.0, (0.0, -0.15, 0.0))
+        arm = ellipsoid(0.085, 0.16, 0.085, 10, 7, IVORY, 0.0, (0.0, -0.15, 0.0))
         if sleeve:
             tint(arm, lambda c: IVORY if c[1] < -0.23 else sleeve)
         self.m_arm = arm
-        foot = ellipsoid(0.13, 0.075, 0.18, 7, 4, CLAY, 0.0, (0.0, 0.075, 0.05))
+        foot = ellipsoid(0.13, 0.075, 0.18, 10, 6, CLAY, 0.0, (0.0, 0.075, 0.05))
         if o["shoes"] == "sneakers":
             tint(foot, lambda c: (214, 60, 60) if c[1] < 0.035 else ((250, 250, 250) if c[2] < 0.15 else (214, 60, 60)))
         elif o["shoes"] == "boots":
@@ -3732,6 +3732,9 @@ class Buddy(Extras):
             if self.act == "eat" and 0.5 <= self.act_t / self.act_len < 0.86:
                 bob += 0.012 * abs(math.sin(t * 11))
                 sx *= 1 + 0.015 * abs(math.sin(t * 11))
+        if st == "idle" and not self.moving:
+            roll += 0.025 * math.sin(t * 0.9)
+            lean += 0.012 * math.sin(t * 0.63)
         talking = self.speech is not None and self.sp_t < self.sp_talk
         if talking:
             k = abs(math.sin(t * 10))
@@ -3957,8 +3960,10 @@ class Buddy(Extras):
             out.append((a, ell(0, 0, 0.055, 0.028), BLUSH))
         for a in self.a_eyes:
             if self.eyes == "open":
-                out.append((a, ell(0, 0, 0.048, 0.074), INK))
-                out.append((a, ell(-0.014, 0.026, 0.017, 0.021, 8), WHITE))
+                lx, ly = self.look_off
+                out.append((a, ell(lx, ly, 0.048, 0.074), INK))
+                out.append((a, ell(-0.014 + lx, 0.026 + ly, 0.017, 0.021, 8), WHITE))
+                out.append((a, ell(0.016 + lx, -0.03 + ly, 0.008, 0.009, 6), WHITE))
             elif self.eyes == "closed":
                 out.append((a, arc_shape(0.05, 0.018, 0.011), INK))
             elif self.eyes == "happy":
