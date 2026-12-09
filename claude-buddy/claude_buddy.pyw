@@ -4391,7 +4391,7 @@ class Buddy(Extras):
         finally:
             if self.alive:
                 spent = (time.perf_counter() - start) * 1000
-                self.root.after(max(1, int(self.frame_ms() - spent)), self.tick)
+                self.root.after(max(3, int(self.frame_ms() - spent)), self.tick)
 
     def run(self):
         try:

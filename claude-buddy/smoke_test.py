@@ -66,13 +66,21 @@ def watched_update(dt):
 b.update = watched_update
 
 
+def pump():
+    import _tkinter
+    t = time.perf_counter()
+    for _ in range(400):
+        if not b.root.tk.dooneevent(_tkinter.DONT_WAIT) or time.perf_counter() - t > 0.5:
+            break
+
+
 def step():
     while not b.inbox.empty():
         b.menu_cmd(b.inbox.get_nowait())
     b.update(DT)
     b.build()
     b.render()
-    b.root.update()
+    pump()
     note()
 
 
@@ -306,14 +314,14 @@ checks.append(("art saved", {i["kind"] for i in art.items()} >= {"paint", "clay"
 checks.append(("md written", os.path.exists(art.md_path(cb.APP_LABEL))))
 checks.append(("md restores", art.restore(cb.APP_LABEL).get("autostart") == b.store.get("autostart")))
 b.menu_cmd("collection")
-b.root.update()
+pump()
 checks.append(("collection opens", b.ex_coll is not None and b.ex_coll.alive()))
 for kind in ("paint", "clay", "origami"):
     b.ex_coll.show(kind)
     its = [i for i in art.items() if i["kind"] == kind]
     if its:
         b.ex_coll.open(its[0])
-    b.root.update()
+    pump()
 b.ex_coll.close()
 checks.append(("pc_off ran", "pc_off" in seen and "pc_off_cancel" in seen))
 if dad:
