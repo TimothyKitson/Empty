@@ -145,8 +145,10 @@ def drive_race():
     old = r.track
     r.kdown(E("r"))
     r.kup(E("r"))
-    for _ in range(200):
+    t_end = __import__("time").time() + 90
+    while __import__("time").time() < t_end:
         step()
+        r.update(1 / 30)
         if r.loaded():
             break
     race_info["new_track"] = r.track is not old and r.phase == "count"
