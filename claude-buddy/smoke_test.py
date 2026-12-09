@@ -41,6 +41,8 @@ def step():
     b.build()
     b.render()
     seen.add(b.state)
+    if b.away_home():
+        areas.add(b.area)
     if b.state == "breakfast":
         phases.add(b.kw.get("ph"))
     b.root.update()
@@ -71,6 +73,25 @@ def run(steps):
 def delete_note():
     b.note_at = lambda: b.notes[0] if b.notes else None
     b.on_note_double(None)
+
+
+areas = set()
+
+
+def fake_second_monitor():
+    W, H, mx, my = b.W, b.H, b.mx, b.my
+    cb.dadsys.monitor_rect_at = lambda x, y: (mx + W, my, mx + 2 * W, my + H) if x >= mx + W else (mx, my, mx + W, my + H)
+    b.cursor = lambda: (1.5 * W, 0.5 * H)
+
+
+def start_jiggle():
+    fake_second_monitor()
+    b.set_state("jiggle")
+
+
+def start_come():
+    fake_second_monitor()
+    b.menu_cmd("come")
 
 
 def force_wake():
@@ -107,7 +128,10 @@ if dad:
         ("do", "pc_off"),
         ("sleep", 2.0),
         ("call", b.on_cancel),
-        ("wait", free, 30, "pc_off cancel"),
+        ("wait", free, 30, "pc_off cancel"),        ("call", start_jiggle),
+        ("wait", lambda: b.state == "idle" and not b.away_home(), 90, "jiggle"),
+        ("call", start_come),
+        ("wait", lambda: b.state == "idle" and not b.away_home(), 90, "come and go home"),
     ]
 else:
     plan = [
@@ -171,6 +195,13 @@ if dad:
         checks.append(("state " + st, st in seen))
     for ph in ("push", "egg", "bacon", "flip", "plate", "eat", "scrub", "gone"):
         checks.append(("breakfast " + ph, ph in phases))
+    checks.append(("crossed to other monitor", any(r[2] > b.W for r in areas)))
+    checks.append(("back home", not b.away_home() and 0 <= b.x <= b.W))
+    for st in ("jiggle", "go_home", "come"):
+        checks.append(("state " + st, st in seen))
+    b.jig_at, b.jig_base = cb.time.time() - 10.0, 300.0
+    checks.append(("idle survives own nudge", b.real_idle(10.0) > 300.0))
+    checks.append(("idle resets on real input", b.real_idle(1.0) == 1.0))
     checks.append(("props cleared", b.stove is None and b.plate is None and b.tub is None))
     checks.append(("bed hidden", not b.bed_out))
     b.sys.snap = dict(b.sys.snap, meeting=True)

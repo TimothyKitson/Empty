@@ -59,6 +59,8 @@ CALM = ("idle", "look", "watch", "dizzy", "sad", "read")
 AUTO_GAP = 7200.0
 FEAT_GAP = 1800.0
 VOICE_GAP = 180.0
+JIGGLE_IDLE = 240.0
+JIGGLE_EVERY = 240.0
 QUIET_HOLD = 90.0
 NAP_SECONDS = 600.0
 STOVE_COL = (236, 234, 230)
@@ -1353,6 +1355,10 @@ class Buddy:
         self.steal = False
         self.store.pop("steal", None)
         self.last_voice = -999.0
+        self.area = (0, 0, self.W, self.H)
+        self.jig_at = None
+        self.jig_base = 0.0
+        self.jig_next = 0.0
         self.last_steal = 15.0
         self.last_note = 0.0
         self.last_nap = 60.0
@@ -1599,6 +1605,123 @@ class Buddy:
 
     def visible(self):
         return 0 <= self.x <= self.W and 0 <= self.y <= self.H
+
+    def set_area(self, rect):
+        x0, y0, x1, y1 = [int(round(v)) for v in rect]
+        if (x0, y0, x1, y1) == self.area:
+            return
+        self.area = (x0, y0, x1, y1)
+        w, h = x1 - x0, y1 - y0
+        self.cv.config(width=w, height=h, scrollregion=(x0, y0, x1, y1))
+        self.cv.xview_moveto(0)
+        self.cv.yview_moveto(0)
+        self.root.geometry("%dx%d+%d+%d" % (w, h, self.mx + x0, self.my + y0))
+        if self.u and self.hwnd:
+            try:
+                self.u.SetWindowPos(self.hwnd, ctypes.c_void_p(-1), self.mx + x0, self.my + y0, w, h, 0x0010)
+            except Exception:
+                pass
+
+    def away_home(self):
+        return self.area != (0, 0, self.W, self.H)
+
+    def go_home_area(self):
+        self.set_area((0, 0, self.W, self.H))
+
+    def cross_to(self, x, y):
+        r = dadsys.monitor_rect_at(x + self.mx, y + self.my)
+        if not r:
+            return None
+        r = (r[0] - self.mx, r[1] - self.my, r[2] - self.mx, r[3] - self.my)
+        if r[0] >= 0 and r[1] >= 0 and r[2] <= self.W and r[3] <= self.H:
+            return r
+        a = self.area
+        self.set_area((min(a[0], r[0]), min(a[1], r[1]), max(a[2], r[2]), max(a[3], r[3])))
+        return r
+
+    def ev(self, e):
+        return self.cv.canvasx(e.x), self.cv.canvasy(e.y)
+
+    def real_idle(self, raw):
+        if self.jig_at is None:
+            return raw
+        since = time.time() - self.jig_at
+        if raw < since - 0.75:
+            self.jig_at = None
+            return raw
+        return self.jig_base + since
+
+    def push_cursor(self, x, y):
+        if not WIN:
+            return
+        base = self.real_idle(dadsys.idle_seconds())
+        dadsys.inject_cursor(x + self.mx, y + self.my)
+        self.jig_base = base
+        self.jig_at = time.time()
+
+    def on_jiggle(self):
+        k = self.kw
+        k["ph"] = "go"
+        cx, cy = self.cursor()
+        k["tgt"] = (cx, cy)
+        k["far"] = False
+        if not self.onscreen(cx, cy):
+            r = self.cross_to(cx, cy)
+            k["far"] = True
+            if r is None:
+                k["tgt"] = (clamp(cx, 0.1 * self.S, self.W - 0.1 * self.S), clamp(cy, 1.6 * self.S, self.H - 0.2 * self.S))
+
+    def st_jiggle(self, dt):
+        k = self.kw
+        ph = k["ph"]
+        self.ph_t += dt
+        S = self.S
+        cx, cy = k["tgt"]
+        if ph == "go":
+            if WIN and self.idle_s < 2.0 and self.st > 0.5:
+                self.go_phase("back")
+                return
+            hx, hy = self.hand
+            if math.hypot(hx - cx, hy - cy) < 16 * self.sc or self.st > 25:
+                k["last"] = None
+                self.go_phase("hold")
+                return
+            tx, ty = cx - (hx - self.x), cy - (hy - self.y)
+            look = (cx, cy + 0.45 * S * CP)
+            if math.hypot(look[0] - self.x, look[1] - self.y) < 0.3 * S:
+                look = None
+            d = math.hypot(tx - self.x, ty - self.y)
+            self.walk_to(tx, ty, 4.0 if d > 6 * S else 2.2, dt, free=True, look=look)
+        elif ph == "hold":
+            self.face(cx - self.x, cy - self.y)
+            last = k.get("last")
+            if last and WIN:
+                ux, uy = self.cursor()
+                if math.hypot(ux - last[0], uy - last[1]) > 3 * self.sc:
+                    self.go_phase("back")
+                    return
+            if self.ph_t > 2.2:
+                self.push_cursor(cx, cy)
+                self.go_phase("back")
+                return
+            a = self.ph_t * 8.0
+            r = 7 * self.sc
+            px, py = cx + r * math.sin(a), cy + 0.6 * r * math.sin(2 * a)
+            self.push_cursor(px, py)
+            k["last"] = (int(round(px)), int(round(py)))
+        else:
+            self.set_state("go_home")
+
+    def on_go_home(self):
+        self.tx, self.ty = self.rand_point()
+
+    def st_go_home(self, dt):
+        d = math.hypot(self.tx - self.x, self.ty - self.y)
+        if self.walk_to(self.tx, self.ty, 4.0 if d > 6 * self.S else 1.8, dt, free=True) or self.st > 40:
+            self.x = clamp(self.x, 0.6 * self.S, self.W - 0.6 * self.S)
+            self.y = clamp(self.y, 1.5 * self.S, self.H - 0.12 * self.S)
+            self.go_home_area()
+            self.set_state("idle")
 
     def keep_on_top(self):
         if self.u and self.hwnd:
@@ -2410,10 +2533,14 @@ class Buddy:
 
     def activity(self, dt):
         if WIN:
-            self.idle_s = dadsys.idle_seconds()
+            self.idle_s = self.real_idle(dadsys.idle_seconds())
         if self.state == "audiofix" or self.t < getattr(self, "synth_until", 0.0):
             return
         i = self.idle_s
+        if i >= JIGGLE_IDLE and self.t >= self.jig_next and self.state in FREE and self.carry is None and not self.locked():
+            self.jig_next = self.t + JIGGLE_EVERY
+            self.set_state("jiggle")
+            return
         if i < 30:
             self.work_streak += dt
             self.note_work += dt
@@ -2529,6 +2656,14 @@ class Buddy:
         k["bt"] = bool(a.get("bt")) and bool(self.sys.snap.get("speakers"))
         k["level"] = 0.0 if a.get("muted") else float(a.get("level", 0.0))
         k["cur0"] = dadsys.cursor_pos()
+        k["spot"] = (self.W - 0.9 * self.S, self.H - 0.3 * self.S)
+        k["far"] = False
+        pr = dadsys.primary_rect()
+        if pr:
+            r = self.cross_to(pr[2] - self.mx - 2, pr[3] - self.my - 2)
+            if r and self.away_home():
+                k["spot"] = (r[2] - 0.9 * self.S, r[3] - 0.3 * self.S)
+                k["far"] = True
         self.qs = None
 
     def af_glide(self, x, y, dur):
@@ -2576,11 +2711,13 @@ class Buddy:
         q = self.ph_t
         S = self.S
         self.synth_until = self.t + 2.0
-        if self.st > 30 or (not WIN and ph != "walk"):
+        if self.st > (55 if k.get("far") else 30) or (not WIN and ph != "walk"):
             self.af_finish(False)
             return
         if ph == "walk":
-            if self.walk_to(self.W - 0.9 * S, self.H - 0.3 * S, 2.0, dt) or self.st > 8:
+            sx, sy = k["spot"]
+            fast = k.get("far") and math.hypot(sx - self.x, sy - self.y) > 6 * S
+            if self.walk_to(sx, sy, 4.0 if fast else 2.0, dt, free=bool(k.get("far"))) or self.st > (25 if k.get("far") else 8):
                 self.go_phase("hop")
             return
         self.yaw_t = 0.35
@@ -3453,15 +3590,16 @@ class Buddy:
     def on_press(self, e):
         if self.state in ("leave", "thrown", "grab", "audiofix") or self.state.startswith("pc_"):
             return
-        self.press = (e.x, e.y)
+        self.press = self.ev(e)
 
     def on_motion(self, e):
+        ex, ey = self.ev(e)
         if self.note_drag:
             n, ox, oy = self.note_drag
-            n.move_to(e.x - ox, e.y - oy)
+            n.move_to(ex - ox, ey - oy)
             return
         if self.press and self.state != "held":
-            if math.hypot(e.x - self.press[0], e.y - self.press[1]) > 6 * self.sc:
+            if math.hypot(ex - self.press[0], ey - self.press[1]) > 6 * self.sc:
                 self.start_held()
 
     def on_release(self, e):
@@ -3506,7 +3644,8 @@ class Buddy:
             self.say(self.line("note_stolen"))
             self.set_state("idle")
             self.clamp_pos()
-        self.note_drag = (n, e.x - n.x, e.y - n.y)
+        ex, ey = self.ev(e)
+        self.note_drag = (n, ex - n.x, ey - n.y)
         self.cv.tag_raise(n.tag)
 
     def on_note_double(self, e):
@@ -3673,6 +3812,10 @@ class Buddy:
         self.end_activity()
         self.unlock_cursor()
         self.press = None
+        if self.away_home():
+            self.x = clamp(self.x, 0.6 * self.S, self.W - 0.6 * self.S)
+            self.y = clamp(self.y, 1.5 * self.S, self.H - 0.12 * self.S)
+            self.go_home_area()
         if self.carry_item == "bucket":
             self.lap_k = 0.0
         self.carry_item = None
@@ -3740,12 +3883,17 @@ class Buddy:
 
     def on_come(self):
         self.say(self.line("come"))
+        cx, cy = self.cursor()
+        if not self.onscreen(cx, cy):
+            self.cross_to(cx, cy)
 
     def st_come(self, dt):
         cx, cy = self.cursor()
-        tx = clamp(cx, 0.6 * self.S, self.W - 0.6 * self.S)
-        ty = clamp(cy + 0.75 * self.S, 1.5 * self.S, self.H - 0.2 * self.S)
-        if self.walk_to(tx, ty, 2.4, dt) or self.st > 9:
+        x0, y0, x1, y1 = self.area
+        tx = clamp(cx, x0 + 0.6 * self.S, x1 - 0.6 * self.S)
+        ty = clamp(cy + 0.75 * self.S, y0 + 1.5 * self.S, y1 - 0.2 * self.S)
+        far = self.away_home()
+        if self.walk_to(tx, ty, 4.0 if far and math.hypot(tx - self.x, ty - self.y) > 6 * self.S else 2.4, dt, free=far) or self.st > (25 if far else 9):
             self.set_state("wave", line=self.line("come_done"))
 
     def on_pc_off(self):
@@ -4279,6 +4427,8 @@ class Buddy:
         if self.shh and self.t > self.shh[1]:
             self.shh = None
         self.audio_watch(dt)
+        if self.state in FREE and self.away_home():
+            self.set_state("go_home")
         self.top_t -= dt
         if self.top_t <= 0:
             self.top_t = 2.0
@@ -4323,10 +4473,10 @@ class Buddy:
             arms[1] = [side + 0.12 * run, -sw * s - 0.3 * run]
             lean = (0.06 + 0.24 * run) if self.moving > 0 else -0.05
             sy *= 1 + 0.06 * run * (abs(c) - 0.5)
-        if st == "chase":
+        if st == "chase" or (st == "jiggle" and kw.get("ph") == "go" and self.moving):
             w = 0.1 * math.sin(t * 14)
             arms = [[0.15, -1.35 + w], [0.15, -1.35 - w]]
-        elif st == "grab" and self.grabbing:
+        elif (st == "grab" and self.grabbing) or (st == "jiggle" and kw.get("ph") == "hold"):
             arms[1] = [2.8 + 0.07 * math.sin(t * 9), 0.35]
             if math.sin(t * 1.7) > 0.3:
                 eyes = "happy"
@@ -5032,8 +5182,8 @@ class Buddy:
         pad = 6 * sc
         w, h = x2 - x1 + 2 * pad, y2 - y1 + 2 * pad
         hx, hy = self.top
-        bx = clamp(hx - w / 2, 4, self.W - w - 4)
-        by = max(4, hy - 12 * sc - h)
+        bx = clamp(hx - w / 2, self.area[0] + 4, self.area[2] - w - 4)
+        by = max(self.area[1] + 4, hy - 12 * sc - h)
         cv.create_rectangle(bx, by, bx + w, by + h, fill="#f7f3ec", outline="#b8aea4", width=1, tags="fx")
         cv.coords(tid, bx + pad, by + pad)
         cv.tag_raise(tid)
@@ -5054,8 +5204,8 @@ class Buddy:
         bh = y2 - y1 + 2 * pad
         hx, hy = self.top
         gap = 14 * sc
-        bx = clamp(hx - bw / 2, 6, self.W - bw - 6)
-        if hy - gap - bh > 4:
+        bx = clamp(hx - bw / 2, self.area[0] + 6, self.area[2] - bw - 6)
+        if hy - gap - bh > self.area[1] + 4:
             by = hy - gap - bh
             tip = (hx, hy - 3 * sc)
             edge = by + bh

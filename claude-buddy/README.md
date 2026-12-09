@@ -22,7 +22,11 @@ He lives on the laptop's built-in screen (the one you use least when a monitor i
 - Feature lines (nap, "still working?", sound fix, idle nudge): at most once every 30 minutes.
 - Anything else he says out loud at most once every 3 minutes; the rest is a silent bubble.
 - Never during a call, and not for 10 minutes after one.
-- He never grabs or chases your mouse. The only time he moves it is the sound fix.
+- He never chases your mouse for fun.
+
+**Where he lives.** He stays on the built-in laptop display. He only crosses over to another monitor for a reason: to grab the mouse, to open Quick Settings for the sound fix, or when you ask him to "Come here" while your cursor is over there. Then he walks back home.
+
+**Keeping the PC awake.** If you haven't touched anything for 4 minutes, he walks to your cursor (crossing to the other monitor if that's where it is), grabs it and wiggles it a little, then puts it back where it was. He does it again every 4 minutes while you're away, so the PC doesn't sleep and Teams doesn't show you as away. He doesn't do it while the screen is locked, and lets go right away if you move the mouse. His wiggles don't count as you coming back, so naps, nudges and "welcome back" still work off your real activity.
 
 **Calls and talking.** He stays quiet when:
 - the mic is in use by another app, or a Zoom, Meet, Teams, Webex or Slack huddle window is open;

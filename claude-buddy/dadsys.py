@@ -633,3 +633,39 @@ class MicLevel(threading.Thread):
             for hd in hdrs:
                 w.waveInUnprepareHeader(h, ctypes.byref(hd), hs)
             w.waveInClose(h)
+
+
+def monitor_rect_at(x, y):
+    if not WIN:
+        return None
+    try:
+        u = ctypes.windll.user32
+        u.MonitorFromPoint.restype = ctypes.c_void_p
+        u.MonitorFromPoint.argtypes = [POINT, ctypes.c_uint]
+        h = u.MonitorFromPoint(POINT(int(x), int(y)), 2)
+        mi = MONITORINFOEXW()
+        mi.cbSize = ctypes.sizeof(MONITORINFOEXW)
+        if not h or not u.GetMonitorInfoW(ctypes.c_void_p(h), ctypes.byref(mi)):
+            return None
+        w = mi.rcWork
+        return (w.left, w.top, w.right, w.bottom)
+    except Exception:
+        return None
+
+
+def primary_rect():
+    return monitor_rect_at(0, 0)
+
+
+def inject_cursor(x, y):
+    if not WIN:
+        return
+    try:
+        u = ctypes.windll.user32
+        vx, vy = u.GetSystemMetrics(76), u.GetSystemMetrics(77)
+        vw, vh = max(2, u.GetSystemMetrics(78)), max(2, u.GetSystemMetrics(79))
+        nx = int(round((x - vx) * 65535 / (vw - 1)))
+        ny = int(round((y - vy) * 65535 / (vh - 1)))
+        u.mouse_event(0x0001 | 0x8000 | 0x4000, max(0, min(65535, nx)), max(0, min(65535, ny)), 0, 0)
+    except Exception:
+        pass
