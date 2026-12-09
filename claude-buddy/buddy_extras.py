@@ -1,13 +1,16 @@
 import math
 import random
+import threading
+
+import buddy_art as ART
 
 NAMES = (
     "Mesh", "ellipsoid", "box", "bucket", "tint", "moved", "aim", "Xf", "T", "R", "rot_x", "rot_y", "rot_z", "scl",
     "CAM", "SP", "CP", "PITCH", "G", "OUT", "clamp", "lerp3", "smooth", "inv_pt", "m_mul", "hexc", "sub", "add",
-    "mul", "dot", "norm",
+    "mul", "dot", "norm", "APP_LABEL", "APP_DEFAULTS", "OUTFIT0", "SLOTS",
 )
 
-Mesh = ellipsoid = box = bucket = tint = moved = aim = Xf = T = R = rot_x = rot_y = rot_z = scl = CAM = SP = CP = PITCH = G = OUT = clamp = lerp3 = smooth = inv_pt = m_mul = hexc = sub = add = mul = dot = norm = None
+Mesh = ellipsoid = box = bucket = tint = moved = aim = Xf = T = R = rot_x = rot_y = rot_z = scl = CAM = SP = CP = PITCH = G = OUT = clamp = lerp3 = smooth = inv_pt = m_mul = hexc = sub = add = mul = dot = norm = APP_LABEL = APP_DEFAULTS = OUTFIT0 = SLOTS = None
 
 EX_LINES = {
     "ball_start": ["Ball time!", "Heads up!", "Watch this kick!"],
@@ -16,8 +19,25 @@ EX_LINES = {
     "ball_hey": ["Hey, nice pass!", "Ooh, you want to play?", "My turn!"],
     "guitar_start": ["This one's for you.", "Okay, I know three chords.", "Ahem. A little music."],
     "guitar_end": ["Thank you, thank you!", "Nailed it.", "Encore? No? Okay."],
-    "paint_start": ["Time for some art.", "Hold on, I feel inspired.", "Let me paint something."],
-    "paint_end": ["A masterpiece.", "I'll call it Untitled Number Seven.", "Put this one in a museum."],
+    "paint_start": ["Let's paint a happy little world.", "Time to paint. Let's get a little crazy.", "Today we'll paint a little landscape."],
+    "paint_end": ["A masterpiece.", "Look at that. Beautiful.", "Put this one in a museum."],
+    "bob_sky": ["Let's start with a nice sky.", "Just let the sky happen."],
+    "bob_cloud": ["Some little fluffy clouds.", "Clouds just float around wherever they want."],
+    "bob_mtn": ["Now a big old mountain.", "Mountains need a little snow on top."],
+    "bob_water": ["Some nice calm water.", "Water's like me. It's lazy."],
+    "bob_tree": ["Let's put a happy little tree right here.", "Every tree needs a friend."],
+    "bob_bush": ["Some little bushes live here.", "Tap, tap, tap. Happy little bushes."],
+    "bob_misc": ["No mistakes. Just happy accidents.", "This is your world. You can do anything."],
+    "collect": ["Added it to my collection.", "That one's going in the collection.", "Another one for the collection!"],
+    "clay_start": ["Time to get my hands dirty.", "Let's make something out of clay.", "Squish squish."],
+    "clay_end": ["Look what I made!", "It's a little wonky. I love it.", "A sculpture!"],
+    "ori_start": ["Origami time.", "Fold, fold, fold.", "Let me fold something."],
+    "ori_end": ["Ta-da! Paper magic.", "Look what I folded!", "Not bad for one piece of paper."],
+    "kite": ["Kite time!", "Up, up and away!", "Fly, kite, fly!"],
+    "kite_end": ["Okay, reel it in.", "Best kite flight ever."],
+    "fish": ["Gone fishing.", "Here, fishy fishy."],
+    "fish_bite": ["Got one!", "Whoa, a bite!"],
+    "fish_end": ["Back you go, little guy.", "Catch and release!"],
     "plant_start": ["Gotta water my little plant.", "Grow, buddy, grow!", "Plant time."],
     "plant_end": ["Look, it bloomed!", "Smells so nice.", "Isn't it pretty?"],
     "bubbles": ["Bubbles!", "Ooh, look at that one.", "So many bubbles."],
@@ -48,6 +68,14 @@ EX_LINES_DAD = {
     "guitar_end": ["Thank you."],
     "paint_start": ["Quick painting."],
     "paint_end": ["Not bad."],
+    "collect": ["Saved it."],
+    "clay_start": ["A little clay."],
+    "clay_end": ["There we go."],
+    "ori_start": ["Quick origami."],
+    "ori_end": ["There we go."],
+    "kite": ["Kite break."],
+    "fish": ["Gone fishing."],
+    "fish_end": ["Catch and release."],
     "plant_start": ["Watering the plant."],
     "plant_end": ["Look at that."],
     "bubbles": ["Bubbles."],
@@ -68,6 +96,10 @@ EX_MENU = (
     ("Play ball", "ball"),
     ("Play guitar", "guitar"),
     ("Paint a picture", "paint"),
+    ("Clay sculpture", "clay"),
+    ("Origami", "origami"),
+    ("Fly a kite", "kite"),
+    ("Go fishing", "fish"),
     ("Water the plant", "plant"),
     ("Blow bubbles", "bubbles"),
     ("Paper airplane", "plane"),
@@ -79,8 +111,8 @@ EX_MENU = (
     ("Meditate", "meditate"),
 )
 
-AUTO_BUDDY = (("ball", 3), ("guitar", 3), ("paint", 2), ("plant", 2), ("bubbles", 3), ("plane", 3), ("blocks", 2), ("rope", 2), ("hula", 2), ("skate", 2), ("yoga", 1), ("meditate", 1))
-AUTO_DAD = (("plant", 3), ("yoga", 2), ("meditate", 3), ("paint", 1), ("guitar", 1), ("blocks", 1), ("plane", 1))
+AUTO_BUDDY = (("ball", 3), ("guitar", 3), ("paint", 3), ("clay", 2), ("origami", 2), ("kite", 2), ("fish", 2), ("plant", 2), ("bubbles", 3), ("plane", 3), ("blocks", 2), ("rope", 2), ("hula", 2), ("skate", 2), ("yoga", 1), ("meditate", 1))
+AUTO_DAD = (("plant", 3), ("yoga", 2), ("meditate", 3), ("paint", 2), ("clay", 1), ("origami", 1), ("fish", 1), ("guitar", 1), ("blocks", 1), ("plane", 1))
 FIDGETS = (("stretch", 3), ("scratch", 3), ("tap", 3))
 
 WOOD = (186, 128, 78)
@@ -106,38 +138,11 @@ BLOCKS = [(230, 80, 70), (250, 200, 60), (80, 150, 230), (100, 190, 110), (240, 
 NOTE_COLS = ["#e0533d", "#3d8fe0", "#38a85a", "#c94fd1", "#e09a2d"]
 BUB_COLS = ["#8cc4ee", "#b49cf0", "#f0a6d0", "#8ee0c6", "#f2d38a"]
 
-PICS = {
-    "landscape": [
-        (-0.17, 0.9, 0, 0.065), (-0.06, 0.91, 0, 0.065), (0.04, 0.9, 0, 0.065), (0.14, 0.86, 1, 0.055),
-        (-0.15, 0.63, 2, 0.075), (0.0, 0.61, 2, 0.085), (0.15, 0.63, 2, 0.075), (-0.05, 0.7, 3, 0.03), (0.08, 0.69, 4, 0.03),
-    ],
-    "smiley": [
-        (0.0, 0.76, 1, 0.15), (-0.05, 0.8, 5, 0.022), (0.05, 0.8, 5, 0.022),
-        (-0.06, 0.715, 5, 0.016), (-0.03, 0.695, 5, 0.016), (0.0, 0.69, 5, 0.016), (0.03, 0.695, 5, 0.016), (0.06, 0.715, 5, 0.016),
-    ],
-}
-
-
 def bind(ns):
     g = globals()
     for n in NAMES:
         if n in ns:
             g[n] = ns[n]
-
-
-def heart_pic():
-    pts = []
-    for i in range(10):
-        a = 2 * math.pi * i / 10
-        x = 16 * math.sin(a) ** 3
-        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
-        pts.append((x * 0.011, 0.75 + y * 0.011, 3 if i % 2 == 0 else 4, 0.04))
-    pts.append((0.0, 0.76, 3, 0.07))
-    return pts
-
-
-def abstract_pic():
-    return [(random.uniform(-0.18, 0.18), random.uniform(0.62, 0.9), random.randrange(len(PAINTS)), random.uniform(0.03, 0.07)) for _ in range(9)]
 
 
 def bar3(p0, p1, w, color, d=None):
@@ -163,6 +168,26 @@ def plane_mesh():
     return Mesh(vs, fs, PAPER, (0.0, 0.0, 0.0))
 
 
+BOB = {0: "bob_sky", 2: "bob_cloud", 3: "bob_mtn", 7: "bob_water", 10: "bob_misc", 12: "bob_tree", 13: "bob_bush"}
+KITES = [((230, 80, 70), (250, 200, 60)), ((80, 150, 230), (250, 248, 240)), ((150, 110, 200), (100, 190, 110)), ((240, 140, 60), (255, 140, 180))]
+MAKE_GAP = 7200.0
+FISH = ["#f08a3c", "#4f9de0", "#5cbf72", "#e85a8a", "#f2c94c"]
+
+
+def save_md(store):
+    try:
+        ART.backup(APP_LABEL, store, APP_DEFAULTS, OUTFIT0, {s[0]: (s[1], {v: lb for lb, v in s[2]}) for s in SLOTS})
+    except Exception:
+        pass
+
+
+def restore_md():
+    try:
+        return ART.restore(APP_LABEL)
+    except Exception:
+        return {}
+
+
 class Extras:
     EX_DAD = False
 
@@ -179,6 +204,12 @@ class Extras:
         self.ex_ring = None
         self.ex_spout = None
         self.ex_G = T(0.04, 0.24, 0.5) * R(rot_z(-0.35))
+        self.ex_art = None
+        self.ex_card = None
+        self.ex_coll = None
+        self.ex_made = {}
+        if hasattr(self, "store"):
+            self.ex_backup()
         self.look_off = (0.0, 0.0)
         self.look_tgt = (0.0, 0.0)
         self.look_next = 0.0
@@ -196,11 +227,20 @@ class Extras:
             bar3((-0.2, 0.0, 0.1), (-0.07, 1.02, 0.02), 0.018, WOOD),
             bar3((0.2, 0.0, 0.1), (0.07, 1.02, 0.02), 0.018, WOOD),
             bar3((0.0, 0.0, -0.32), (0.0, 0.98, -0.02), 0.018, WOOD2),
-            box(0.0, 0.53, 0.09, 0.28, 0.012, 0.05, WOOD2),
+            box(0.0, 0.37, 0.09, 0.44, 0.014, 0.05, WOOD2),
         ]
-        M["canvas"] = box(0.0, 0.76, 0.06, 0.25, 0.21, 0.014, PAPER)
-        M["frame"] = box(0.0, 0.76, 0.052, 0.27, 0.23, 0.01, WOOD)
-        M["blobs"] = {}
+        M["canvas"] = box(0.0, 0.68, 0.06, 0.4, 0.3, 0.014, PAPER)
+        M["frame"] = box(0.0, 0.68, 0.052, 0.42, 0.32, 0.01, WOOD)
+        M["tipc"] = {}
+        M["stand"] = [
+            (bucket(0.2, 0.17, 0.3, 12, side=(WOOD, WOOD2), top=WOOD2, bot=WOOD2), 0),
+            (ellipsoid(0.25, 0.025, 0.25, 14, 3, (226, 214, 196), 0.0, (0.0, 0.31, 0.0)), 1),
+        ]
+        M["lump"] = ellipsoid(0.16, 0.12, 0.16, 10, 5, (196, 150, 120), 0.0, (0.0, 0.12, 0.0))
+        M["rod"] = [
+            (bar3((0.0, 0.0, 0.0), (0.0, 0.95, 0.0), 0.014, WOOD2), 0),
+            (ellipsoid(0.035, 0.035, 0.02, 8, 3, (170, 170, 176), 0.0, (0.03, 0.18, 0.0)), 1),
+        ]
         M["brush"] = box(0.0, 0.07, 0.0, 0.011, 0.08, 0.011, WOOD)
         M["tips"] = [ellipsoid(0.018, 0.03, 0.018, 5, 3, c, 0.0, (0.0, 0.16, 0.0)) for c in PAINTS]
         M["palette"] = [(ellipsoid(0.12, 0.014, 0.09, 10, 4, WOOD), 0)] + [
@@ -238,12 +278,11 @@ class Extras:
         ] + [(ellipsoid(0.036, 0.036, 0.03, 6, 3, WHEEL, 0.0, (sx * 0.33, 0.034, sz * 0.1)), 0) for sx in (-1, 1) for sz in (-1, 1)]
         self.exm = M
 
-    def ex_blob(self, ci, r):
-        key = (ci, round(r, 3))
-        m = self.exm["blobs"].get(key)
+    def ex_tip(self, col):
+        m = self.exm["tipc"].get(col)
         if m is None:
-            m = ellipsoid(r, r, 0.008, 8, 3, PAINTS[ci])
-            self.exm["blobs"][key] = m
+            m = ellipsoid(0.018, 0.03, 0.018, 5, 3, tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)), 0.0, (0.0, 0.16, 0.0))
+            self.exm["tipc"][col] = m
         return m
 
     def ex_line(self, cat):
@@ -277,11 +316,14 @@ class Extras:
         if self.t - self.ex_fid > fid:
             out += [("ex:" + k, w) for k, w in FIDGETS]
         if self.t - self.ex_last > big:
-            out += [("ex:" + k, w) for k, w in (AUTO_DAD if self.EX_DAD else AUTO_BUDDY)]
+            made = self.ex_made
+            out += [("ex:" + k, w) for k, w in (AUTO_DAD if self.EX_DAD else AUTO_BUDDY) if k not in made or self.t - made[k] > MAKE_GAP]
         return out
 
     def ex_start(self, kind, user=True):
         self.ex_clear(False)
+        if kind in ("paint", "clay", "origami"):
+            self.ex_made[kind] = self.t
         if kind in ("stretch", "scratch", "tap"):
             self.ex_fid = self.t
         else:
@@ -454,8 +496,15 @@ class Extras:
                 r = (0.35 + 0.9 * u) * S
                 w = max(1, int((3.0 - 2.4 * u) * sc))
                 self.boval(f[1] - r, f[2] - r * 0.36, f[1] + r, f[2] + r * 0.36, "", f[8], "fx", "-width %d" % w)
+            elif f[0] == "ripple":
+                u = f[5] / f[6]
+                r = (0.05 + 0.22 * u) * S
+                self.boval(f[1] - r, f[2] - r * 0.36, f[1] + r, f[2] + r * 0.36, "", f[8], "fx", "-width %d" % max(1, int((2.2 - 1.6 * u) * sc)))
         if self.state != "play":
             return
+        fn = getattr(self, "xb_" + self.kw.get("kind", ""), None)
+        if fn:
+            fn()
         mat = self.ex_w.get("mat")
         if mat:
             xf = self.ex_wx(mat["x"], mat["y"])
@@ -483,7 +532,11 @@ class Extras:
         self.batch.append("%s create line %s -fill %s -width %d -capstyle round -joinstyle round -tags fx" % (cv, coords, col, w))
 
     def ex_over(self):
+        self.ex_draw_card()
         if self.state == "play":
+            fn = getattr(self, "xd_" + self.kw.get("kind", ""), None)
+            if fn:
+                fn()
             for pts, front, col, w in self.ex_lines:
                 if front:
                     self.ex_poly(pts, col, w)
@@ -696,17 +749,72 @@ class Extras:
 
     def xo_paint(self):
         S = self.S
-        sd = self.ex_side(1.6)
-        e = {"x": self.x + sd * 0.58 * S, "y": self.y - 0.12 * S, "yaw": -sd * 0.7, "blobs": []}
+        sd = self.ex_side(1.9)
+        e = {"x": self.x + sd * 0.78 * S, "y": self.y - 0.06 * S, "yaw": -sd * 0.32}
         self.ex_w["easel"] = e
         self.ex_poof(e["x"], e["y"] - 0.6 * S, 10, 22)
         k = self.kw
         k["sd"] = sd
-        pick = random.choice(("landscape", "smiley", "heart", "abstract"))
-        k["plan"] = heart_pic() if pick == "heart" else abstract_pic() if pick == "abstract" else list(PICS[pick])
-        k["i"] = 0
+        pic = ART.make_painting()
+        k["pic"] = pic
+        verts, faces, cols, info, durs = [], [], [], [], []
+        for g, pts, col in ART.easel_faces(pic):
+            loc = [(-0.38 + 0.76 * u, 0.965 - 0.57 * v) for u, v in pts]
+            n = len(loc)
+            area = sum(loc[i][0] * loc[(i + 1) % n][1] - loc[(i + 1) % n][0] * loc[i][1] for i in range(n)) / 2
+            if abs(area) < 1e-7:
+                continue
+            if area < 0:
+                loc.reverse()
+            j = min(range(n), key=lambda i: (loc[i][0], loc[i][1]))
+            loc = loc[j - 1:] + loc[:j - 1]
+            o = len(verts)
+            verts += [(x, y, 0.077) for x, y in loc]
+            faces.append(tuple(range(o, o + n)))
+            cols.append(col)
+            xs = [p[0] for p in loc]
+            ys = [p[1] for p in loc]
+            info.append((g, sum(xs) / n, sum(ys) / n, max(xs) - min(xs), max(ys) - min(ys), len(verts), col))
+            durs.append(min(1.2, 0.12 + 14.0 * abs(area)))
+        total = sum(durs) or 1.0
+        f = random.uniform(24.0, 30.0) / total
+        ends = []
+        acc = 0.0
+        for d in durs:
+            acc += d * f
+            ends.append(acc)
+        k["pv"], k["pf"], k["pc"], k["pi"], k["ends"] = verts, faces, cols, info, ends
+        k["n"] = 0
+        k["pt"] = 0.0
+        k["mn"] = -1
+        self.ex_art = None
         self.ex_say("paint_start")
         self.go_phase("look")
+
+    def ex_paint_mesh(self, n):
+        k = self.kw
+        n = min(n, len(k["pf"]))
+        if k.get("mn") != n:
+            k["mn"] = n
+            if n <= 0:
+                k["mesh"] = None
+            else:
+                m = Mesh(k["pv"][:k["pi"][n - 1][5]], k["pf"][:n], (0, 0, 0), (0.0, 0.0, -1.0), k["pc"][:n], False)
+                m.ordered = True
+                k["mesh"] = m
+        return k.get("mesh")
+
+    def ex_paint_save(self):
+        art = {"path": None}
+        self.ex_art = art
+        pic = self.kw["pic"]
+
+        def run():
+            try:
+                art["path"] = ART.save_painting(pic)
+            except Exception:
+                art["path"] = ""
+        threading.Thread(target=run, daemon=True).start()
 
     def xs_paint(self, dt):
         k = self.kw
@@ -715,36 +823,68 @@ class Extras:
             self.ex_done()
             return
         ph = k["ph"]
-        if ph in ("look", "dab"):
+        q = self.ph_t
+        if ph in ("look", "paint", "sign"):
             self.face(e["x"] - self.x, e["y"] - self.y)
-        if ph == "look" and self.ph_t > 0.9:
-            self.go_phase("dab")
-        elif ph == "dab":
-            if self.ph_t >= 0.4 and not k.get("put"):
-                k["put"] = True
-                u, v, ci, r = k["plan"][k["i"]]
-                e["blobs"].append((u, v, ci, r, self.t))
-            if self.ph_t >= 0.75:
-                k["put"] = False
-                k["i"] += 1
-                if k["i"] >= len(k["plan"]):
-                    k["bx"] = self.x - k["sd"] * 0.3 * self.S
-                    k["by"] = self.y + 0.12 * self.S
-                    self.go_phase("back")
-                else:
-                    self.go_phase("dab")
+        if ph == "look" and q > 0.9:
+            k["lastg"] = -1
+            k["talk"] = self.t - 3.0
+            self.go_phase("paint")
+        elif ph == "paint":
+            k["pt"] += dt
+            ends = k["ends"]
+            n = k["n"]
+            while n < len(ends) and k["pt"] >= ends[n]:
+                n += 1
+            k["n"] = n
+            if n >= len(ends):
+                self.go_phase("sign")
+                return
+            g = k["pi"][n][0]
+            if g != k["lastg"]:
+                k["lastg"] = g
+                cat = BOB.get(g)
+                if cat and self.t - k["talk"] > 6.0 and random.random() < 0.75:
+                    k["talk"] = self.t
+                    self.ex_say(cat)
+        elif ph == "sign" and q > 1.2:
+            k["bx"] = self.x - k["sd"] * 0.35 * self.S
+            k["by"] = self.y + 0.14 * self.S
+            self.ex_paint_save()
+            self.go_phase("back")
         elif ph == "back":
-            if self.walk_to(k["bx"], k["by"], 0.7, dt, back=True) or self.ph_t > 2.0:
+            if self.walk_to(k["bx"], k["by"], 0.7, dt, back=True) or q > 2.0:
                 self.face(e["x"] - self.x, e["y"] - self.y)
                 self.ex_say("paint_end")
                 self.go_phase("admire")
         elif ph == "admire":
             self.face(e["x"] - self.x, (e["y"] - self.y) + 0.5 * self.S)
-            if self.ph_t > 2.4:
+            art = self.ex_art or {}
+            if art.get("path") and not k.get("card"):
+                k["card"] = self.ex_show_card(art["path"], k["pic"]["title"])
+                if k["card"]:
+                    k["card_t"] = q
+                self.ex_backup()
+            if (k.get("card") and q - k["card_t"] > 3.6) or art.get("path") == "" or q > 9.0:
+                self.ex_say("collect")
                 self.ex_done()
 
     def ex_easel_xf(self, e):
         return self.ex_wx(e["x"], e["y"]) * R(rot_y(e["yaw"]))
+
+    def ex_paint_target(self):
+        k = self.kw
+        ph = k.get("ph")
+        q = self.ph_t
+        if ph == "sign":
+            return (0.28 + 0.05 * math.sin(q * 12), 0.43 + 0.012 * math.cos(q * 18)), 1.0
+        n = min(k.get("n", 0), len(k["pi"]) - 1)
+        g, cx, cy, w, h = k["pi"][n][:5]
+        st = k["ends"][n - 1] if n else 0.0
+        u = clamp((k["pt"] - st) / max(0.05, k["ends"][n] - st), 0.0, 1.0)
+        if w > 0.13:
+            return (cx + 0.38 * w * math.sin(u * math.pi * 3), cy + 0.25 * h * math.cos(u * math.pi * 3)), 0.7 + 0.3 * abs(math.sin(u * math.pi * 3))
+        return (cx, cy), math.sin(math.pi * u)
 
     def xp_paint(self, o, side, br):
         k = self.kw
@@ -758,15 +898,16 @@ class Extras:
             aims[hi] = (-sg * 0.1, 0.42, 0.46)
             o["roll"] = 0.06
             aims[1 - hi] = (sg * 0.34, 0.2, 0.3)
-        elif ph == "dab" and e:
-            u, v, ci, r = k["plan"][min(k["i"], len(k["plan"]) - 1)]
-            dab = math.sin(math.pi * clamp((q - 0.2) / 0.45, 0.0, 1.0))
-            wob = 0.015 * math.sin(self.t * 20) * dab
+        elif ph in ("paint", "sign") and e:
+            (px, py), dab = self.ex_paint_target()
             ex = self.ex_easel_xf(e)
-            p = ex((u + wob, v + wob, 0.1 + 0.16 * (1 - dab)))
+            p = ex((px, py, 0.085 + 0.14 * (1 - dab)))
             aims[hi] = lambda fr, p=p: inv_pt(fr, p)
             aims[1 - hi] = (sg * 0.34, 0.2, 0.3)
-            o["lean"] = 0.08 * dab
+            o["lean"] = 0.07 * dab
+            o["roll"] = 0.03 * math.sin(self.t * 1.3)
+            if math.sin(self.t * 0.6) > 0.75:
+                o["eyes"] = "happy"
         elif ph == "admire":
             aims = [(-0.05, 0.3, 0.46), (0.05, 0.3, 0.46)]
             o["eyes"] = "happy"
@@ -782,23 +923,61 @@ class Extras:
         if not e:
             return
         M = self.exm
+        ph = k.get("ph")
         ex = self.ex_easel_xf(e)
         mem = [(m, ex, 0) for m in M["easel"]] + [(M["frame"], ex, 0), (M["canvas"], ex, 1)]
-        for u, v, ci, r, born in e["blobs"]:
-            g = smooth((self.t - born) / 0.3)
-            if g > 0.05:
-                mem.append((self.ex_blob(ci, r), ex * T(u, v, 0.078) * R(scl(g, g, 1.0)), 2))
+        n = 0 if ph == "look" else k["n"] + 1 if ph == "paint" else len(k["pf"])
+        pm = self.ex_paint_mesh(n)
+        if pm:
+            mem.append((pm, ex, 2))
         U.append((mem, ex((0.0, 0.5, 0.0))[2], False))
-        ph = k.get("ph")
         hi = 1 if k.get("sd", 1) > 0 else 0
-        if ph in ("look", "dab", "back"):
+        if ph in ("look", "paint", "sign", "back"):
             hp = self.ex_hand(arm_xf, hi)
             bx = Xf(m_mul(frame.m, rot_x(0.9)), hp)
-            i = k["plan"][min(k["i"], len(k["plan"]) - 1)][2]
-            U.append(([(M["brush"], bx, 0), (M["tips"][i], bx, 1)], hp[2] + 0.3, False))
+            col = k["pi"][min(k["n"], len(k["pi"]) - 1)][6] if ph == "paint" else "#3c322e"
+            U.append(([(M["brush"], bx, 0), (self.ex_tip(col), bx, 1)], hp[2] + 0.3, False))
             pp = self.ex_hand(arm_xf, 1 - hi)
             px = Xf(m_mul(frame.m, rot_x(-0.5)), pp)
             U.append(([(m, px, L) for m, L in M["palette"]], pp[2] + 0.3, False))
+
+    def ex_show_card(self, path, title):
+        try:
+            import tkinter as tk
+            img = tk.PhotoImage(master=self.root, file=path)
+            k = max(2, int(round(ART.PW / (170.0 * self.sc))))
+            img = img.subsample(k, k)
+        except Exception:
+            return False
+        self.ex_card = {"img": img, "title": title, "t": self.t, "life": 5.0}
+        self.ex_poof(self.x, self.y - 1.6 * self.S, 10, 40)
+        return True
+
+    def ex_draw_card(self):
+        c = self.ex_card
+        if not c:
+            return
+        age = self.t - c["t"]
+        if age > c["life"]:
+            self.ex_card = None
+            return
+        img = c["img"]
+        w, h = img.width(), img.height()
+        sc = self.sc
+        pad = 7 * sc
+        x = clamp(self.x, w / 2 + 20 * sc, self.W - w / 2 - 20 * sc)
+        y = max(h + 30 * sc, self.y - 2.35 * self.S - 24 * sc) + (1 - smooth(age / 0.3)) * 18 * sc
+        cv = self.cvw
+        x0, y0, x1, y1 = x - w / 2 - pad, y - h - pad, x + w / 2 + pad, y + pad
+        b = self.batch
+        b.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #262626 -outline {} -stipple gray50 -tags fx" % (cv, x0 + 4 * sc, y0 + 5 * sc, x1 + 4 * sc, y1 + 5 * sc))
+        b.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #8a5a3c -outline %s -width %d -tags fx" % (cv, x0, y0, x1, y1, OUT, max(2, int(2 * sc))))
+        b.append("%s create image %.1f %.1f -image %s -anchor s -tags fx" % (cv, x, y, str(img)))
+        t = c["title"].replace("{", "").replace("}", "")
+        f = "{{Segoe UI} %d bold}" % max(8, int(10 * sc))
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            b.append("%s create text %.1f %.1f -text {%s} -fill %s -font %s -anchor n -tags fx" % (cv, x + dx * 1.5 * sc, y1 + 5 * sc + dy * 1.5 * sc, t, OUT, f))
+        b.append("%s create text %.1f %.1f -text {%s} -fill white -font %s -anchor n -tags fx" % (cv, x, y1 + 5 * sc, t, f))
 
     def xo_plant(self):
         S = self.S
@@ -1565,3 +1744,540 @@ class Extras:
         o["mouth"] = ("yawn", e)
         if e > 0.3:
             o["eyes"] = "closed"
+    def ex_backup(self):
+        try:
+            save_md(self.store)
+        except Exception:
+            pass
+
+    def ex_collection(self):
+        c = self.ex_coll
+        if c and c.alive():
+            try:
+                c.w.deiconify()
+                c.w.lift()
+                c.w.focus_force()
+            except Exception:
+                pass
+            return
+        mx, my = getattr(self, "mx", 0), getattr(self, "my", 0)
+        self.ex_coll = ART.Collection(self.root, APP_LABEL, mx + max(0, (self.W - 860) // 2), my + max(0, (self.H - 700) // 2))
+
+    def ex_save_model(self, kind, title, parts):
+        try:
+            ART.save_model(kind, title, parts, APP_LABEL)
+        except Exception:
+            pass
+        self.ex_backup()
+
+    def xo_clay(self):
+        S = self.S
+        sd = self.ex_side(1.6)
+        x0, y0, x1, y1 = self.ex_bounds()
+        st = {"x": self.x + sd * 0.82 * S, "y": clamp(self.y - 0.03 * S, y0, y1), "yaw": 0.0}
+        self.ex_w["stand"] = st
+        self.ex_poof(st["x"], st["y"] - 0.15 * S, 8, 18)
+        k = self.kw
+        kind = random.choice(list(ART.CLAY_KINDS))
+        parts = ART.clay_model(kind, random.Random())
+        top = max(v[1] for p in parts for v in p.verts)
+        k["ckind"] = kind
+        k["parts"] = parts
+        k["cm"] = [(Mesh(p.verts, p.faces, p.color, p.center, None, False), p.center) for p in parts]
+        k["csc"] = 0.62 / max(0.3, top)
+        k["per"] = clamp(9.0 / len(parts), 0.55, 1.1)
+        k["shown"] = 0
+        k["sd"] = sd
+        self.ex_say("clay_start")
+        self.go_phase("knead")
+
+    def xs_clay(self, dt):
+        k = self.kw
+        st = self.ex_w.get("stand")
+        if not st:
+            self.ex_done()
+            return
+        ph = k["ph"]
+        q = self.ph_t
+        st["yaw"] += dt * (3.2 if ph == "spin" else 0.3)
+        if ph in ("knead", "build", "admire"):
+            self.face(st["x"] - self.x, st["y"] - self.y)
+        if ph == "knead" and q > 2.2:
+            self.go_phase("build")
+        elif ph == "build":
+            n = len(k["cm"])
+            k["shown"] = min(n, int(q / k["per"]) + 1)
+            if q > k["per"] * n + 0.5:
+                self.ex_poof(st["x"], st["y"] - 0.5 * self.S, 8, 20)
+                self.ex_save_model("clay", ART.CLAY_KINDS[k["ckind"]], k["parts"])
+                self.ex_say("clay_end")
+                self.go_phase("spin")
+        elif ph == "spin":
+            self.face(st["x"] - self.x, st["y"] - self.y + 0.6 * self.S)
+            if q > 2.2:
+                self.go_phase("admire")
+        elif ph == "admire" and q > 1.8:
+            self.ex_say("collect")
+            self.ex_done()
+
+    def ex_clay_xf(self, st):
+        return self.ex_wx(st["x"], st["y"]) * T(0.0, 0.33, 0.0) * R(rot_y(st["yaw"]))
+
+    def xp_clay(self, o, side, br):
+        k = self.kw
+        ph = k.get("ph")
+        q = self.ph_t
+        st = self.ex_w.get("stand")
+        t = self.t
+        if ph in ("knead", "build") and st:
+            top = self.ex_clay_xf(st)
+            if ph == "knead":
+                p = top((0.0, 0.08, 0.0))
+            else:
+                i = clamp(k["shown"] - 1, 0, len(k["cm"]) - 1)
+                c = k["cm"][i][1]
+                s = k["csc"]
+                p = top((c[0] * s, c[1] * s, c[2] * s))
+            pat = abs(math.sin(t * 9))
+
+            def hand(fr, p=p, sx=-1, pat=pat):
+                a = inv_pt(fr, p)
+                return (a[0] + sx * 0.1, a[1] + 0.05 * pat, a[2] + 0.05)
+
+            def hand2(fr, p=p, pat=pat):
+                a = inv_pt(fr, p)
+                return (a[0] + 0.1, a[1] + 0.05 * (1 - pat), a[2] + 0.05)
+            o["aims"] = [hand, hand2]
+            o["lean"] = 0.14
+            o["bob"] = -0.05
+            o["fk"] = smooth(q / 0.3) if ph == "knead" else 1.0
+            if ph == "build" and math.sin(t * 0.8) > 0.6:
+                o["eyes"] = "happy"
+        elif ph == "spin":
+            o["arms"] = [[2.5 + 0.25 * math.sin(t * 11), 0.0], [2.5 + 0.25 * math.sin(t * 11 + 2), 0.0]]
+            o["eyes"] = "happy"
+            o["bob"] = 0.04 * abs(math.sin(t * 8))
+            o["mouth"] = ("open", 0.4)
+        elif ph == "admire":
+            o["aims"] = [(-0.08, 0.36, 0.42), (0.08, 0.36, 0.42)]
+            o["eyes"] = "happy"
+            o["roll"] = 0.08 * math.sin(t * 2)
+
+    def xu_clay(self, U, frame, arm_xf):
+        k = self.kw
+        st = self.ex_w.get("stand")
+        if not st:
+            return
+        M = self.exm
+        ph = k.get("ph")
+        q = self.ph_t
+        base = self.ex_wx(st["x"], st["y"])
+        d0 = base((0.0, 0.1, 0.0))[2]
+        U.append(([(m, base, L) for m, L in M["stand"]], d0, False))
+        top = self.ex_clay_xf(st)
+        n = len(k["cm"])
+        shown = 0 if ph == "knead" else k["shown"] if ph == "build" else n
+        mem = []
+        rem = 1.0 - shown / n
+        if rem > 0.04:
+            w = math.sin(self.t * 9) * 0.12 if ph == "knead" else 0.0
+            if ph == "knead":
+                lx = top * R(scl(1.0 + w, 1.0 - w, 1.0 + w))
+            else:
+                g = 0.35 + 0.65 * rem
+                lx = top * T(0.17, 0.0, 0.12) * R(scl(g * 0.6, g * 0.6, g * 0.6))
+            mem.append((M["lump"], lx, 0))
+        s = k["csc"]
+        mx = top * R(scl(s, s, s))
+        for i, (m, c) in enumerate(k["cm"][:shown]):
+            g = 1.0
+            if ph == "build":
+                age = (q - i * k["per"]) / 0.45
+                g = smooth(age) * (1.0 + 0.25 * math.sin(math.pi * clamp(age, 0.0, 1.0)))
+            if g < 0.02:
+                continue
+            mem.append((m, mx * T(*c) * R(scl(g, g, g)) * T(-c[0], -c[1], -c[2]), 0))
+        if mem:
+            U.append((mem, d0 + 0.02, False))
+
+    def xo_origami(self):
+        k = self.kw
+        kind = random.choice(list(ART.ORI_KINDS))
+        col = random.choice(ART.PAPERS)
+        parts = ART.origami_model(kind, col)
+        k["okind"] = kind
+        k["parts"] = parts
+        k["om"] = [Mesh(p.verts, p.faces, p.color, p.center, None, False) for p in parts]
+        k["sheet"] = box(0.0, 0.0, 0.0, 0.2, 0.004, 0.2, col)
+        k["folds"] = 6
+        self.ex_say("ori_start")
+        self.go_phase("fold")
+
+    def xs_origami(self, dt):
+        k = self.kw
+        ph = k["ph"]
+        q = self.ph_t
+        self.yaw_t = 0.0
+        if ph == "fold":
+            if int(q / 0.9) > k.get("fi", -1):
+                k["fi"] = int(q / 0.9)
+                if self.ex_anchor:
+                    self.ex_add("spark", self.ex_anchor[0], self.ex_anchor[1], 0.0, -20 * self.sc, 0.5)
+            if q > 0.9 * k["folds"]:
+                if self.ex_anchor:
+                    self.ex_poof(self.ex_anchor[0], self.ex_anchor[1], 8, 16)
+                self.go_phase("reveal")
+        elif ph == "reveal" and q > 0.8:
+            self.ex_save_model("origami", ART.ORI_KINDS[k["okind"]], k["parts"])
+            self.ex_say("ori_end")
+            self.go_phase("show")
+        elif ph == "show" and q > 2.8:
+            self.ex_say("collect")
+            self.ex_done()
+
+    def xp_origami(self, o, side, br):
+        k = self.kw
+        ph = k.get("ph")
+        q = self.ph_t
+        t = self.t
+        sit = smooth(self.st * 2.0)
+        o["bob"] = -0.08 * sit
+        o["feet"] = [[0.0, 0.18 * sit], [0.0, 0.18 * sit]]
+        if ph == "fold":
+            step = int(q / 0.9)
+            u = (q % 0.9) / 0.9
+            lift = math.sin(math.pi * u)
+            a = [(-0.1, 0.28, 0.46), (0.1, 0.28, 0.46)]
+            i = step % 2
+            sx = 1 if i == 0 else -1
+            a[i] = (a[i][0] + sx * 0.12 * lift, a[i][1] + 0.1 * lift, a[i][2] + 0.04 * lift)
+            o["aims"] = a
+            o["lean"] = 0.1
+            o["fk"] = smooth(q / 0.3) if step == 0 else 1.0
+            if u > 0.85:
+                o["eyes"] = "happy"
+        elif ph == "reveal":
+            o["aims"] = [(-0.06, 0.3, 0.46), (0.06, 0.3, 0.46)]
+            o["mouth"] = ("o", 0.0)
+        elif ph == "show":
+            e = smooth(q / 0.4)
+            o["aims"] = [lerp3((-0.06, 0.3, 0.46), (0.16, 0.52, 0.4), e), lerp3((0.06, 0.3, 0.46), (0.4, 0.56, 0.3), e)]
+            o["eyes"] = "happy"
+            o["bob"] = -0.08 * sit + 0.03 * abs(math.sin(t * 6))
+            o["mouth"] = ("open", 0.4)
+
+    def xu_origami(self, U, frame, arm_xf):
+        k = self.kw
+        ph = k.get("ph")
+        q = self.ph_t
+        mid = lerp3(self.ex_hand(arm_xf, 0, 0.33), self.ex_hand(arm_xf, 1, 0.33), 0.5)
+        self.ex_anchor = self.ex_scr(mid)
+        if ph == "fold":
+            step = int(q / 0.9)
+            u = smooth((q % 0.9) / 0.9)
+            s = 0.84 ** step * (1.0 - 0.16 * u)
+            rot = rot_x(math.pi * u) if step % 2 else rot_z(math.pi * u)
+            xf = Xf(m_mul(frame.m, rot_x(-0.35)), mid) * R(rot) * R(scl(s, 1.0, s))
+            U.append(([(k["sheet"], xf, 0)], mid[2] + 0.3, False))
+        elif ph in ("reveal", "show"):
+            g = 0.6 * (smooth(q / 0.4) if ph == "reveal" else 1.0)
+            if g < 0.02:
+                return
+            pos = mid
+            if ph == "show":
+                pos = lerp3(mid, frame((0.52, 0.72, 0.3)), smooth(q / 0.4))
+            xf = Xf(m_mul(frame.m, rot_x(-0.15)), pos) * R(rot_y(self.t * 1.6)) * R(scl(g, g, g)) * T(0.0, -0.3, 0.0)
+            U.append(([(m, xf, 0) for m in k["om"]], mid[2] + 0.3, False))
+
+    def xo_kite(self):
+        k = self.kw
+        k["dir"] = 1 if self.x < self.W / 2 else -1
+        k["len"] = random.uniform(13.0, 18.0)
+        k["cols"] = random.choice(KITES)
+        k["h"] = 0.0
+        k["kp"] = None
+        self.ex_say("kite")
+        self.go_phase("up")
+
+    def xs_kite(self, dt):
+        k = self.kw
+        ph = k["ph"]
+        q = self.ph_t
+        S = self.S
+        t = self.t
+        self.yaw_t = k["dir"] * 0.45
+        if ph == "up":
+            k["h"] = smooth(q / 2.5)
+            if q > 2.5:
+                self.go_phase("fly")
+        elif ph == "fly":
+            k["h"] = 1.0
+            if q > k["len"]:
+                self.ex_say("kite_end")
+                self.go_phase("reel")
+        elif ph == "reel":
+            k["h"] = 1.0 - smooth(q / 2.2)
+            if q > 2.3:
+                if k["kp"]:
+                    self.ex_poof(k["kp"][0], k["kp"][1], 6, 14)
+                self.ex_done()
+                return
+        hx, hy = self.ex_anchor or self.hand
+        tx = self.x + k["dir"] * (1.4 * S + 0.4 * S * math.sin(t * 0.6))
+        ty = max(0.7 * S, self.y - 3.0 * S - 0.4 * S * math.sin(t * 0.9))
+        h = k["h"]
+        kx = clamp(hx + (tx - hx) * h, 0.4 * S, self.W - 0.4 * S)
+        ky = hy - 0.15 * S + (ty - hy + 0.15 * S) * h
+        k["kp"] = (kx, ky, 0.25 * math.sin(t * 1.7) + 0.15 * math.sin(t * 3.1))
+
+    def xp_kite(self, o, side, br):
+        k = self.kw
+        t = self.t
+        hi = 1 if k.get("dir", 1) > 0 else 0
+        sg = 1 if hi == 1 else -1
+        tug = 0.05 * math.sin(t * 3.0)
+        aims = [None, None]
+        aims[hi] = (sg * 0.24, 0.74 + tug, 0.22)
+        aims[1 - hi] = (-sg * 0.3, 0.26, 0.3)
+        o["aims"] = aims
+        o["lean"] = -0.08
+        o["roll"] = 0.05 * math.sin(t * 1.2)
+        o["fk"] = smooth(self.st / 0.4)
+        if math.sin(t * 0.7) > 0.4:
+            o["eyes"] = "happy"
+            o["mouth"] = ("open", 0.3)
+
+    def xu_kite(self, U, frame, arm_xf):
+        hi = 1 if self.kw.get("dir", 1) > 0 else 0
+        self.ex_anchor = self.ex_scr(self.ex_hand(arm_xf, hi, 0.36))
+
+    def xd_kite(self):
+        k = self.kw
+        kp = k.get("kp")
+        if not kp or not self.ex_anchor:
+            return
+        S = self.S
+        sc = self.sc
+        cv = self.cvw
+        kx, ky, tl = kp
+        hx, hy = self.ex_anchor
+        sag = 0.5 * S * k["h"]
+        pts = []
+        for i in range(11):
+            u = i / 10
+            pts.append((hx + (kx - hx) * u, hy + (ky - hy) * u + sag * 4 * u * (1 - u)))
+        self.ex_poly(pts, "#fdf6e3", 1)
+        z = 0.85 * S
+        ca, sa = math.cos(tl), math.sin(tl)
+
+        def P(x, y):
+            return (kx + (x * ca - y * sa) * z, ky + (x * sa + y * ca) * z)
+        top, rt, bot, lt, mid = P(0, -0.36), P(0.22, -0.08), P(0, 0.3), P(-0.22, -0.08), P(0, -0.08)
+        tail = []
+        bx, by = bot
+        for i in range(12):
+            tail.append((bx - k["dir"] * 0.05 * i * S + 0.06 * S * math.sin(self.t * 5 + i * 0.9), by + 0.1 * i * S))
+        self.ex_poly(tail, "#f2f2f2", max(1, int(1.5 * sc)))
+        c0, c1 = k["cols"]
+        for i in (3, 7, 11):
+            x, y = tail[i]
+            r = 0.06 * S
+            self.bpoly([x - r, y - r * 0.6, x, y, x - r, y + r * 0.6], hexc(c1), OUT, "fx", 1)
+            self.bpoly([x + r, y - r * 0.6, x, y, x + r, y + r * 0.6], hexc(c1), OUT, "fx", 1)
+        self.bpoly([c for p in (top, rt, bot, lt) for c in p], OUT, OUT, "fx", self.ow + 1)
+        for a, b, col in ((top, rt, c0), (rt, bot, c1), (bot, lt, c0), (lt, top, c1)):
+            self.bpoly([a[0], a[1], b[0], b[1], mid[0], mid[1]], hexc(col), hexc(col), "fx", 1)
+        w = max(1, int(1.5 * sc))
+        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -tags fx" % (cv, top[0], top[1], bot[0], bot[1], "#6b4a32", w))
+        self.batch.append("%s create line %.1f %.1f %.1f %.1f -fill %s -width %d -tags fx" % (cv, lt[0], lt[1], rt[0], rt[1], "#6b4a32", w))
+
+    def xo_fish(self):
+        S = self.S
+        sd = self.ex_side(1.9)
+        x0, y0, x1, y1 = self.ex_bounds()
+        pond = {"x": clamp(self.x + sd * 1.2 * S, x0 + 0.4 * S, x1 - 0.4 * S), "y": clamp(self.y + 0.12 * S, y0, y1), "rx": 0.62 * S, "ry": 0.24 * S}
+        self.ex_w["pond"] = pond
+        self.ex_poof(pond["x"], pond["y"], 10, 30)
+        k = self.kw
+        k["sd"] = sd
+        k["wait"] = random.uniform(4.0, 8.0)
+        k["fc"] = random.choice(FISH)
+        k["bp"] = None
+        k["fp"] = None
+        k["rip"] = 0.0
+        k["tx"] = pond["x"] + random.uniform(-0.2, 0.2) * S
+        k["ty"] = pond["y"] + random.uniform(-0.05, 0.05) * S
+        self.ex_say("fish")
+        self.go_phase("cast")
+
+    def ex_ripple(self, x, y):
+        self.ex_add("ripple", x, y, 0.0, 0.0, 1.1, b="#d8f1ff")
+
+    def xs_fish(self, dt):
+        k = self.kw
+        pond = self.ex_w.get("pond")
+        if not pond:
+            self.ex_done()
+            return
+        ph = k["ph"]
+        q = self.ph_t
+        S = self.S
+        sc = self.sc
+        t = self.t
+        if ph not in ("show",):
+            self.face(pond["x"] - self.x, pond["y"] - self.y)
+        tip = self.ex_anchor or self.hand
+        if ph == "cast":
+            if q > 0.55:
+                f = clamp((q - 0.55) / 0.6, 0.0, 1.0)
+                x = tip[0] + (k["tx"] - tip[0]) * f
+                y = tip[1] + (k["ty"] - tip[1]) * f - 1.0 * S * 4 * f * (1 - f)
+                k["bp"] = (x, y)
+                if f >= 1.0:
+                    self.ex_ripple(k["tx"], k["ty"])
+                    self.go_phase("wait")
+        elif ph == "wait":
+            dip = 0.0
+            if math.sin(t * 2.3) > 0.96:
+                dip = 3 * sc
+            k["bp"] = (k["tx"], k["ty"] + 1.5 * sc * math.sin(t * 3) + dip)
+            k["rip"] -= dt
+            if k["rip"] <= 0:
+                k["rip"] = random.uniform(1.0, 1.8)
+                self.ex_ripple(k["tx"], k["ty"])
+            if q > k["wait"]:
+                self.ex_add("q", self.x, self.y - 1.4 * S, 0.0, -30 * sc, 0.8)
+                self.ex_say("fish_bite")
+                self.go_phase("bite")
+        elif ph == "bite":
+            k["bp"] = (k["tx"] + 2 * sc * math.sin(t * 30), k["ty"] + 5 * sc + 3 * sc * math.sin(t * 25))
+            k["rip"] -= dt
+            if k["rip"] <= 0:
+                k["rip"] = 0.2
+                self.ex_ripple(k["tx"], k["ty"])
+            if q > 0.7:
+                for _ in range(3):
+                    self.ex_ripple(k["tx"], k["ty"])
+                self.go_phase("reel")
+        elif ph == "reel":
+            f = clamp(q / 0.9, 0.0, 1.0)
+            ex, ey = self.x + 0.5 * S, self.y - 0.85 * S
+            x = k["tx"] + (ex - k["tx"]) * f
+            y = k["ty"] + (ey - k["ty"]) * f - 1.2 * S * 4 * f * (1 - f)
+            k["fp"] = (x, y, math.atan2(ey - k["ty"], ex - k["tx"]) * (1 - f) + 0.3 * math.sin(t * 20))
+            k["bp"] = (x, y)
+            if f >= 1.0:
+                self.go_phase("show")
+        elif ph == "show":
+            self.yaw_t = 0.0
+            k["bp"] = None
+            k["fp"] = (self.x + 0.5 * S, self.y - 0.85 * S, -0.9 + 0.3 * math.sin(t * 14))
+            if q > 2.2:
+                self.ex_say("fish_end")
+                self.go_phase("toss")
+        elif ph == "toss":
+            f = clamp(q / 0.9, 0.0, 1.0)
+            sx, sy = self.x + 0.5 * S, self.y - 0.85 * S
+            x = sx + (k["tx"] - sx) * f
+            y = sy + (k["ty"] - sy) * f - 1.0 * S * 4 * f * (1 - f)
+            k["fp"] = (x, y, f * 6.0)
+            if f >= 1.0:
+                k["fp"] = None
+                for _ in range(3):
+                    self.ex_ripple(k["tx"] + random.uniform(-6, 6) * sc, k["ty"])
+                self.ex_add("drop", k["tx"], k["ty"], -30 * sc, -160 * sc, 0.6, b=k["ty"] + 2)
+                self.ex_add("drop", k["tx"], k["ty"], 30 * sc, -150 * sc, 0.6, b=k["ty"] + 2)
+                self.go_phase("done")
+        elif ph == "done" and q > 1.0:
+            self.ex_done()
+
+    def xp_fish(self, o, side, br):
+        k = self.kw
+        ph = k.get("ph")
+        q = self.ph_t
+        t = self.t
+        sit = smooth(self.st * 2.0)
+        o["bob"] = -0.08 * sit
+        o["feet"] = [[0.0, 0.18 * sit], [0.0, 0.18 * sit]]
+        aims = [(-0.3, 0.24, 0.3), (0.3, 0.24, 0.3)]
+        rest = (0.12, 0.42, 0.42)
+        if ph == "cast":
+            e = smooth(q / 0.45)
+            f = smooth((q - 0.45) / 0.2)
+            up = lerp3(rest, (0.05, 0.8, -0.05), e)
+            aims[1] = lerp3(up, (0.16, 0.5, 0.5), f)
+        elif ph in ("wait", "bite"):
+            aims[1] = (rest[0], rest[1] + (0.03 * math.sin(t * 20) if ph == "bite" else 0.01 * math.sin(t * 2)), rest[2])
+            if ph == "bite":
+                o["mouth"] = ("o", 0.0)
+            elif math.sin(t * 0.5) > 0.8:
+                o["eyes"] = "closed"
+        elif ph == "reel":
+            aims[1] = lerp3(rest, (0.08, 0.8, 0.1), smooth(q / 0.3))
+            o["lean"] = -0.12
+        elif ph == "show":
+            o["aims"] = [(0.12, 0.62, 0.36), (0.34, 0.66, 0.26)]
+            o["eyes"] = "happy"
+            o["mouth"] = ("open", 0.5)
+            o["bob"] = -0.08 * sit + 0.03 * abs(math.sin(t * 7))
+            return
+        elif ph in ("toss", "done"):
+            aims[1] = lerp3((0.34, 0.66, 0.26), (0.3, 0.4, 0.5), smooth(q / 0.3))
+            o["eyes"] = "happy"
+        o["aims"] = aims
+        o["fk"] = smooth(self.st / 0.3)
+
+    def xu_fish(self, U, frame, arm_xf):
+        ph = self.kw.get("ph")
+        if ph in ("show", "toss", "done"):
+            return
+        hp = self.ex_hand(arm_xf, 1, 0.34)
+        rx = Xf(m_mul(frame.m, m_mul(rot_x(0.75), rot_z(-0.35))), hp) * T(0.0, -0.18, 0.0)
+        U.append(([(m, rx, L) for m, L in self.exm["rod"]], hp[2] + 0.3, False))
+        self.ex_anchor = self.ex_scr(rx((0.0, 0.95, 0.0)))
+
+    def xb_fish(self):
+        p = self.ex_w.get("pond")
+        if not p:
+            return
+        sc = self.sc
+        x, y, rx, ry = p["x"], p["y"], p["rx"], p["ry"]
+        self.boval(x - rx - 3 * sc, y - ry - 2 * sc, x + rx + 3 * sc, y + ry + 2 * sc, "#7a6a52", OUT, "fx", "-width %d" % self.ow)
+        self.boval(x - rx, y - ry, x + rx, y + ry, "#4a9fd2", "", "fx")
+        self.boval(x - rx * 0.8, y - ry * 0.75, x + rx * 0.55, y + ry * 0.35, "#6fbde6", "", "fx")
+        self.boval(x - rx * 0.55, y - ry * 0.6, x - rx * 0.15, y - ry * 0.35, "#b4e2f7", "", "fx")
+        lx, ly, r = x + rx * 0.55, y + ry * 0.2, 0.13 * self.S
+        self.batch.append("%s create arc %.1f %.1f %.1f %.1f -start 30 -extent 320 -fill #5cae5a -outline %s -width 1 -tags fx" % (self.cvw, lx - r, ly - r * 0.4, lx + r, ly + r * 0.4, OUT))
+
+    def xd_fish(self):
+        k = self.kw
+        sc = self.sc
+        S = self.S
+        bp = k.get("bp")
+        if bp and self.ex_anchor and k.get("ph") != "show":
+            hx, hy = self.ex_anchor
+            pts = [(hx + (bp[0] - hx) * u, hy + (bp[1] - hy) * u + 0.15 * S * 4 * u * (1 - u)) for u in (i / 8 for i in range(9))]
+            self.ex_poly(pts, "#f4f4f4", 1)
+            if k.get("ph") in ("wait", "bite", "cast"):
+                r = 4.5 * sc
+                bx, by = bp
+                self.boval(bx - r, by - r, bx + r, by + r, "white", OUT, "fx", "-width 1")
+                self.batch.append("%s create arc %.1f %.1f %.1f %.1f -start 0 -extent 180 -fill #e0533d -outline %s -width 1 -tags fx" % (self.cvw, bx - r, by - r, bx + r, by + r, OUT))
+        fp = k.get("fp")
+        if fp:
+            x, y, a = fp
+            ca, sa = math.cos(a), math.sin(a)
+            z = 0.26 * S
+
+            def P(u, v):
+                return (x + (u * ca - v * sa) * z, y + (u * sa + v * ca) * z)
+            body = [P(0.9 * math.cos(i * math.pi / 8), 0.42 * math.sin(i * math.pi / 8)) for i in range(16)]
+            tail = [P(-0.7, 0.0), P(-1.25, -0.42), P(-1.15, 0.0), P(-1.25, 0.42)]
+            col = k["fc"]
+            self.bpoly([c for p in tail for c in p], col, OUT, "fx", max(1, int(1.5 * sc)))
+            self.bpoly([c for p in body for c in p], col, OUT, "fx", max(1, int(1.5 * sc)), "-smooth 1")
+            fin = [P(-0.1, -0.35), P(0.25, -0.62), P(0.35, -0.3)]
+            self.bpoly([c for p in fin for c in p], col, OUT, "fx", 1)
+            ex, ey = P(0.5, -0.1)
+            r = 2.4 * sc
+            self.boval(ex - r, ey - r, ex + r, ey + r, "white", OUT, "fx", "-width 1")

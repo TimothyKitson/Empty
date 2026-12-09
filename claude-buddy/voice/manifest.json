@@ -1,4 +1,8 @@
 {
+"A little clay.": [
+"e_beaeb671beb5.mp3",
+1.097
+],
 "A little music.": [
 "e_b6116ed1a8c3.mp3",
 1.123
@@ -7,9 +11,17 @@
 "e_e66c4a2594af.mp3",
 1.228
 ],
+"A sculpture!": [
+"e_7b6fc1be6504.mp3",
+1.097
+],
 "Aaaah!": [
 "e_531c222981e8.mp3",
 0.705
+],
+"Added it to my collection.": [
+"e_85dbc7eb5365.mp3",
+1.776
 ],
 "Afternoon! I'll be quiet. Mostly.": [
 "e_62b58ecc0609.mp3",
@@ -43,6 +55,10 @@
 "e_18f8608dd472.mp3",
 0.94
 ],
+"Another one for the collection!": [
+"e_8027d9a73419.mp3",
+1.881
+],
 "Aw. I worked hard on that one.": [
 "e_b3b6dd344ae5.mp3",
 2.351
@@ -62,6 +78,10 @@
 "Back with a drink!": [
 "e_a23197fa9fb3.mp3",
 1.306
+],
+"Back you go, little guy.": [
+"e_54ca2c43aded.mp3",
+1.411
 ],
 "Back! Tell me everything.": [
 "e_f0d8356dac3f.mp3",
@@ -102,6 +122,10 @@
 "Best game ever.": [
 "e_d0d3f3876815.mp3",
 1.358
+],
+"Best kite flight ever.": [
+"e_48c966d4a009.mp3",
+1.515
 ],
 "Big mode! Look at me!": [
 "e_6e00a53ab447.mp3",
@@ -187,6 +211,14 @@
 "e_e673b80106f7.mp3",
 1.593
 ],
+"Catch and release!": [
+"e_8912fe5dc995.mp3",
+1.306
+],
+"Catch and release.": [
+"e_88949f6cf0f1.mp3",
+1.228
+],
 "Check out these moves.": [
 "e_1807a37adae9.mp3",
 1.515
@@ -210,6 +242,10 @@
 "Closed it. You're welcome.": [
 "e_995776c2937a.mp3",
 1.776
+],
+"Clouds just float around wherever they want.": [
+"e_a8494e402936.mp3",
+2.769
 ],
 "Come here, little arrow!": [
 "e_1e07ac4d4788.mp3",
@@ -307,6 +343,10 @@
 "e_cb3cb8b55572.mp3",
 2.978
 ],
+"Every tree needs a friend.": [
+"e_1b9ba6af0045.mp3",
+1.646
+],
 "Everything's spinning.": [
 "e_3fb02ea4149e.mp3",
 1.411
@@ -359,9 +399,17 @@
 "e_c831bf0b0935.mp3",
 3.318
 ],
+"Fly, kite, fly!": [
+"e_0bf0a1cb0efe.mp3",
+2.351
+],
 "Fly, little plane!": [
 "e_a2a5bb0dc28f.mp3",
 1.411
+],
+"Fold, fold, fold.": [
+"e_65082f56e518.mp3",
+2.142
 ],
 "Fresh drink, coming through.": [
 "e_e2424b726b23.mp3",
@@ -414,6 +462,10 @@
 "Goal!": [
 "e_a8dff4df3a0f.mp3",
 0.81
+],
+"Gone fishing.": [
+"e_25baad2f9b95.mp3",
+1.097
 ],
 "Good game! Okay, the couch goes back.": [
 "e_b30dd9c88c2f.mp3",
@@ -535,6 +587,10 @@
 "e_8ae3aacf0302.mp3",
 1.698
 ],
+"Here, fishy fishy.": [
+"e_b42dd027bfd3.mp3",
+1.776
+],
 "Hey there. You made it through the day.": [
 "e_fdabe475647b.mp3",
 2.377
@@ -642,10 +698,6 @@
 "Hold on tight!": [
 "e_7e50a364de2c.mp3",
 0.94
-],
-"Hold on, I feel inspired.": [
-"e_6d55c6200e4e.mp3",
-1.933
 ],
 "Hold on, I need my couch for this.": [
 "e_e5bff862dc14.mp3",
@@ -783,10 +835,6 @@
 "e_f8adc0c35665.mp3",
 1.959
 ],
-"I'll call it Untitled Number Seven.": [
-"e_28e6fe86750c.mp3",
-2.247
-],
 "I'll get it next time.": [
 "e_3d91431eafe3.mp3",
 1.411
@@ -867,6 +915,10 @@
 "e_97de2ef4ec86.mp3",
 1.28
 ],
+"It's a little wonky. I love it.": [
+"e_56119afb760f.mp3",
+2.482
+],
 "It's pretty late, you know.": [
 "e_84ffdf6bfd06.mp3",
 1.724
@@ -891,6 +943,10 @@
 "e_f94e21b1882f.mp3",
 1.28
 ],
+"Just let the sky happen.": [
+"e_616cef9ffe0f.mp3",
+1.698
+],
 "Just saying hi.": [
 "e_f38630c73e9b.mp3",
 1.228
@@ -903,6 +959,14 @@
 "e_edb1dc686d71.mp3",
 0.758
 ],
+"Kite break.": [
+"e_1a66d7ee016d.mp3",
+0.993
+],
+"Kite time!": [
+"e_6465c44e6231.mp3",
+1.045
+],
 "La la la.": [
 "e_88311653f1c9.mp3",
 0.888
@@ -911,9 +975,9 @@
 "e_b5a2aa1df046.mp3",
 1.829
 ],
-"Let me paint something.": [
-"e_dbf06d918d20.mp3",
-1.593
+"Let me fold something.": [
+"e_917485bb3a93.mp3",
+1.411
 ],
 "Let me say hi real quick!": [
 "e_9bfacc6bd4d9.mp3",
@@ -931,6 +995,22 @@
 "e_68a43bf1d570.mp3",
 1.593
 ],
+"Let's make something out of clay.": [
+"e_87c81b0ce98f.mp3",
+1.881
+],
+"Let's paint a happy little world.": [
+"e_5df378ff14e9.mp3",
+2.194
+],
+"Let's put a happy little tree right here.": [
+"e_d3292d10cc61.mp3",
+2.299
+],
+"Let's start with a nice sky.": [
+"e_0d2337525ebb.mp3",
+1.881
+],
 "Little yoga moment.": [
 "e_c592b3f9f605.mp3",
 1.593
@@ -938,6 +1018,18 @@
 "Look at that.": [
 "e_dd9cff636019.mp3",
 0.862
+],
+"Look at that. Beautiful.": [
+"e_aa00dd4f9f13.mp3",
+1.724
+],
+"Look what I folded!": [
+"e_71ce05b55e44.mp3",
+1.358
+],
+"Look what I made!": [
+"e_5b13c4645b66.mp3",
+1.411
 ],
 "Look, it bloomed!": [
 "e_aeba98ee6320.mp3",
@@ -978,6 +1070,10 @@
 "Morning! Wait, what time is it?": [
 "e_fb10b3850761.mp3",
 2.377
+],
+"Mountains need a little snow on top.": [
+"e_f8f96fef7bb2.mp3",
+2.299
 ],
 "Movie time! Be right back with the couch.": [
 "e_3eb1b07d8c30.mp3",
@@ -1031,6 +1127,10 @@
 "e_e6d83a68a0fd.mp3",
 1.776
 ],
+"No mistakes. Just happy accidents.": [
+"e_bc6893a41b98.mp3",
+2.795
+],
 "No way!": [
 "e_0e328be3ce4e.mp3",
 0.94
@@ -1059,6 +1159,10 @@
 "e_07cd7c47480e.mp3",
 0.862
 ],
+"Not bad for one piece of paper.": [
+"e_29c0aa40804c.mp3",
+1.959
+],
 "Not bad.": [
 "e_d401b3e144ae.mp3",
 0.862
@@ -1066,6 +1170,10 @@
 "Not now, it's getting good.": [
 "e_dada5a7383db.mp3",
 1.776
+],
+"Now a big old mountain.": [
+"e_5d5961578c4b.mp3",
+1.515
 ],
 "Now what was I doing?": [
 "e_e3363f414d6f.mp3",
@@ -1251,6 +1359,10 @@
 "e_cbe404380db4.mp3",
 2.717
 ],
+"Okay, reel it in.": [
+"e_c3034b067e5c.mp3",
+1.28
+],
 "Okay, simple look today.": [
 "e_a27d0fc61a7b.mp3",
 1.776
@@ -1427,6 +1539,10 @@
 "e_de35512e1e85.mp3",
 0.679
 ],
+"Origami time.": [
+"e_df54ee2639ae.mp3",
+1.306
+],
 "Ouch, my face!": [
 "e_c6a14f269951.mp3",
 1.463
@@ -1511,6 +1627,10 @@
 "e_00df2d2a44de.mp3",
 1.463
 ],
+"Quick origami.": [
+"e_86eda7725bed.mp3",
+1.228
+],
 "Quick painting.": [
 "e_92a992e94c69.mp3",
 1.123
@@ -1554,6 +1674,10 @@
 "Rude! Okay, now I'm chasing you.": [
 "e_d4eaed6a89b5.mp3",
 3.5
+],
+"Saved it.": [
+"e_678b866c5765.mp3",
+0.862
 ],
 "See you soon!": [
 "e_d91607414298.mp3",
@@ -1623,6 +1747,18 @@
 "e_a11c45694ed4.mp3",
 2.142
 ],
+"Some little bushes live here.": [
+"e_fd267e93901d.mp3",
+1.776
+],
+"Some little fluffy clouds.": [
+"e_15badc0e94e0.mp3",
+1.881
+],
+"Some nice calm water.": [
+"e_d75d1ed55263.mp3",
+1.541
+],
 "Sometimes I just like to stand here and think.": [
 "e_d52d33b57e42.mp3",
 2.795
@@ -1638,6 +1774,10 @@
 "Special delivery!": [
 "e_c4dd58d394f6.mp3",
 1.463
+],
+"Squish squish.": [
+"e_fb1e77028d24.mp3",
+1.306
 ],
 "Still got it.": [
 "e_76ced59faacd.mp3",
@@ -1675,6 +1815,10 @@
 "e_7bf3c2348478.mp3",
 0.758
 ],
+"Ta-da! Paper magic.": [
+"e_b89010c1bc0c.mp3",
+1.724
+],
 "Tag! Wait, I'm it. Get back here!": [
 "e_0a4391889dc9.mp3",
 3.631
@@ -1686,6 +1830,10 @@
 "Tallest tower ever. Watch.": [
 "e_6bb033a7a707.mp3",
 2.142
+],
+"Tap, tap, tap. Happy little bushes.": [
+"e_c28e9cc20fcb.mp3",
+2.769
 ],
 "Ten out of ten. Please don't do that again.": [
 "e_808d5c89038b.mp3",
@@ -1723,6 +1871,10 @@
 "e_f4ca5ed74e95.mp3",
 1.593
 ],
+"That one's going in the collection.": [
+"e_d897c7a66250.mp3",
+1.933
+],
 "That tickles!": [
 "e_4ebba715aebf.mp3",
 1.045
@@ -1754,6 +1906,10 @@
 "That's pretty cool!": [
 "e_4a8a7465c29d.mp3",
 1.306
+],
+"There we go.": [
+"e_cecada8b329e.mp3",
+1.097
 ],
 "There, all better.": [
 "e_2e5906489b63.mp3",
@@ -1791,6 +1947,10 @@
 "e_ce0cb884b5de.mp3",
 2.717
 ],
+"This is your world. You can do anything.": [
+"e_9493a44d5a0c.mp3",
+2.612
+],
 "This one's for you.": [
 "e_89ddff45348e.mp3",
 1.28
@@ -1799,13 +1959,21 @@
 "e_74c8cd3f50f1.mp3",
 0.862
 ],
-"Time for some art.": [
-"e_b37b8e427f43.mp3",
-1.358
+"Time to get my hands dirty.": [
+"e_271a222bb81d.mp3",
+1.881
+],
+"Time to paint. Let's get a little crazy.": [
+"e_4c0d11d603df.mp3",
+2.769
 ],
 "Tiny mode activated.": [
 "e_7a672cb61f25.mp3",
 1.698
+],
+"Today we'll paint a little landscape.": [
+"e_76179b181ade.mp3",
+1.959
 ],
 "Tony who?": [
 "e_95340e556893.mp3",
@@ -1822,6 +1990,10 @@
 "Uh oh. Wasn't me.": [
 "e_7168f23c3f01.mp3",
 1.881
+],
+"Up, up and away!": [
+"e_0be076338e3a.mp3",
+1.28
 ],
 "Wait for me!": [
 "e_ea5b024c134b.mp3",
@@ -1903,6 +2075,10 @@
 "e_6a28efe31a05.mp3",
 1.045
 ],
+"Water's like me. It's lazy.": [
+"e_45c07be404f6.mp3",
+1.959
+],
 "Watering the plant.": [
 "e_0c22f00a559a.mp3",
 1.358
@@ -1954,6 +2130,10 @@
 "Whoa, I'm huge!": [
 "e_00b43bc6322a.mp3",
 1.358
+],
+"Whoa, a bite!": [
+"e_804e07b36222.mp3",
+1.176
 ],
 "Whoa, hey!": [
 "e_d7d2ab2a87fb.mp3",

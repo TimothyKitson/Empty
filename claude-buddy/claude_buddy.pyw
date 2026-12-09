@@ -92,7 +92,8 @@ CONTROLS = [
     ]),
     ("Menus", [
         ("Do something", "Bed, drink, dance, say hi, come here, chase my mouse, bring a note."),
-        ("Play", "Ball, guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate."),
+        ("Play", "Ball, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate."),
+        ("Collection", "Every painting, clay sculpture and origami he makes. Also saved in Documents, cBuddy."),
         ("Customize", "Size and outfits."),
         ("Power", "Sleep, restart or shut down the PC, with an animation."),
         ("Switches", "Talk out loud, Mess with my mouse, Start with Windows."),
@@ -210,6 +211,8 @@ def clamp(v, lo, hi):
 
 
 class Mesh:
+    ordered = False
+
     def __init__(self, verts, faces, color, center, cols=None, fix=True):
         self.verts = verts
         self.color = color
@@ -935,6 +938,7 @@ def save_state(d):
             json.dump(d, f)
     except Exception:
         pass
+    buddy_extras.save_md(d)
 
 
 def launch_cmd():
@@ -1273,6 +1277,8 @@ class Note:
         self.app.cv.delete(self.tag)
 
 
+APP_LABEL = "Buddy"
+APP_DEFAULTS = {"size": "small", "steal": True, "autostart": True}
 buddy_extras.bind(globals())
 
 
@@ -1293,6 +1299,10 @@ class Buddy(Extras):
         root.attributes("-topmost", True)
         self.sc = max(1.0, root.winfo_fpixels("1i") / 96.0)
         self.store = load_state()
+        if not self.store:
+            self.store = buddy_extras.restore_md()
+            if self.store:
+                save_state(self.store)
         self.size = self.store.get("size", "small")
         if self.size not in SIZES:
             self.size = "small"
@@ -1561,6 +1571,7 @@ class Buddy(Extras):
             pl.add_command(label=label, command=lambda n=name: self.menu_cmd("ex:" + n))
         m.add_cascade(label="Do something", menu=do)
         m.add_cascade(label="Play", menu=pl)
+        m.add_command(label="Collection", command=lambda: self.menu_cmd("collection"))
         m.add_cascade(label="Customize", menu=cu)
         m.add_cascade(label="Power", menu=pw)
         m.add_separator()
@@ -2896,6 +2907,9 @@ class Buddy(Extras):
         if name == "controls":
             self.show_controls()
             return
+        if name == "collection":
+            self.ex_collection()
+            return
         if name == "toggle_voice":
             self.v_voice.set(not self.helper.on)
             self.toggle_voice()
@@ -3317,6 +3331,7 @@ class Buddy(Extras):
                     I("Bring me a note", act("fetch")),
                 )),
                 I("Play", pystray.Menu(*[I(label, act("ex:" + name)) for label, name in EX_MENU])),
+                I("Collection", act("collection")),
                 I("Power", pystray.Menu(
                     I("Sleep", act("pc_sleep")),
                     I("Restart", act("pc_restart")),
@@ -4070,6 +4085,9 @@ class Buddy(Extras):
                     ny = uz * wx - ux * wz
                     nz = ux * wy - uy * wx
                     if nz <= 0:
+                        continue
+                    if mesh.ordered:
+                        faces.append((layer, fi, [pts[k] for k in f], cols[fi]))
                         continue
                     l = math.sqrt(nx * nx + ny * ny + nz * nz)
                     i = (nx * lx + ny * ly + nz * lz) / l

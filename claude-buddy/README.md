@@ -17,6 +17,18 @@ With Python: `pip install pystray pillow`, then double-click the `.pyw` file. Bo
 
 Both add themselves to startup the first time. Turn that off with "Start with Windows" in the right-click or tray menu.
 
+## Art and the cBuddy folder
+
+Both apps make real things. Painting is a full landscape, painted stroke by stroke on the easel: sky, clouds, snowy mountains, a lake with reflections, happy little trees. When he's done he holds it up so you can see it. Clay builds a little low-poly sculpture piece by piece on a turntable (snowman, cat, duck, penguin, cactus, mushroom, turtle, vase, or a mini him). Origami folds a sheet into a crane, boat, fox, star, heart, butterfly or plane.
+
+Everything he makes goes into **Documents\cBuddy**:
+
+- `Paintings` has each painting as a PNG.
+- `Clay` and `Origami` have each model as an `.obj` (opens in any 3D app) plus an `.html` file that opens in any browser so you can spin it around. No Blender needed.
+- `Buddy.md` / `Claude Buddy.md` lists everything that's changed from a fresh install (outfit, size, settings) and everything he's made. If you delete him and reinstall, he reads this file and comes back with the same settings. His art is still sitting in the folder.
+
+Right-click him and pick **Collection** to browse it all in a gallery. Click a painting to see it big, or a model to spin it.
+
 ## Claude Buddy
 
 He lives on the laptop's built-in screen (the one you use least when a monitor is plugged in), above the taskbar. He's hidden from screen sharing and screenshots.
@@ -50,11 +62,11 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 
 **Other things he does quietly:** juggles (sometimes drops one), reads a book, gets a morning coffee, a little Friday dance, and leaves encouraging notes (at most 3 on screen). Now and then he stretches, scratches his head, taps his foot, waters his plant, does a little yoga or meditates. On school days he reminds you the kids get home at 3:30.
 
-**Play menu.** Ball, guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
+**Play menu.** Ball, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
 
 **Controls**
 - Customize: hover over an outfit item to try it on, click to keep it.
-- Right-click him: Controls, Do something (nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound, and more), Play, Customize (size and outfit), Power.
+- Right-click him: Controls, Do something (nap, breakfast, watch with me, juggle, read, coffee, dance, fix my sound, and more), Play, Collection, Customize (size and outfit), Power.
 - Right-click a note to poof it. He'll be a little sad.
 - Drag and throw him around.
 - Hold Esc for 1 second to make him leave.
@@ -64,7 +76,7 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 - Click to poke, drag and throw.
 - Customize: hover over an outfit item to try it on, click to keep it.
 - Right-click menu with a Controls page, actions, a Play menu, power controls, size and outfits.
-- Play menu: ball (click the ball to kick it too), guitar, painting, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. He also does these on his own, plus little fidgets.
+- Play menu: ball (click the ball to kick it too), guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. He also does these on his own, plus little fidgets.
 - Only messes with your mouse about once every 15 minutes at most, and never when you just poke or wake him. Turn it off with "Mess with my mouse".
 - Closes YouTube Shorts after 5 minutes of scrolling.
 - Pranks: now and then he warps your screen for a few seconds (stretch, squish, flip, mirror, tilt, zoom, pixelate, invert, ripple, old TV, shake, black bars, holes, flashlight). Click anywhere or press Esc to put it back.

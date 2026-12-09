@@ -2,7 +2,10 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
+import tempfile
 import traceback
+
+os.environ["CBUDDY_DIR"] = tempfile.mkdtemp()
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -231,6 +234,20 @@ checks.append(("tray icon started", b.tray is not None or not cb.WIN))
 for n in EX:
     checks.append(("play " + n, n in kinds))
 checks.append(("play props cleared", not b.ex_w))
+art = cb.buddy_extras.ART
+checks.append(("art saved", {i["kind"] for i in art.items()} >= {"paint", "clay", "origami"}))
+checks.append(("md written", os.path.exists(art.md_path(cb.APP_LABEL))))
+checks.append(("md restores", art.restore(cb.APP_LABEL).get("autostart") == b.store.get("autostart")))
+b.menu_cmd("collection")
+b.root.update()
+checks.append(("collection opens", b.ex_coll is not None and b.ex_coll.alive()))
+for kind in ("paint", "clay", "origami"):
+    b.ex_coll.show(kind)
+    its = [i for i in art.items() if i["kind"] == kind]
+    if its:
+        b.ex_coll.open(its[0])
+    b.root.update()
+b.ex_coll.close()
 checks.append(("pc_off ran", "pc_off" in seen and "pc_off_cancel" in seen))
 if dad:
     for st in ("breakfast", "nap_go", "nap_wake", "bed_away", "watch", "juggle", "read", "sad", "drink_sip", "audiofix"):
