@@ -14,6 +14,8 @@ cb = importlib.util.module_from_spec(spec)
 loader.exec_module(cb)
 
 errors = []
+if dad:
+    cb.JIGGLE_IDLE = 1e9
 b = cb.Buddy()
 b.helper.on = False
 
@@ -34,12 +36,7 @@ def free():
     return b.state in FREE
 
 
-def step():
-    while not b.inbox.empty():
-        b.menu_cmd(b.inbox.get_nowait())
-    b.update(DT)
-    b.build()
-    b.render()
+def note():
     seen.add(b.state)
     if b.state == "play":
         kinds.add(b.kw.get("kind"))
@@ -47,10 +44,28 @@ def step():
         areas.add(b.area)
     if b.state == "breakfast":
         phases.add(b.kw.get("ph"))
+
+
+real_update = b.update
+
+
+def watched_update(dt):
+    note()
+    real_update(dt)
+    note()
+
+
+b.update = watched_update
+
+
+def step():
+    while not b.inbox.empty():
+        b.menu_cmd(b.inbox.get_nowait())
+    b.update(DT)
+    b.build()
+    b.render()
     b.root.update()
-    seen.add(b.state)
-    if b.state == "breakfast":
-        phases.add(b.kw.get("ph"))
+    note()
 
 
 def run(steps):
