@@ -13,14 +13,9 @@ namespace GooseTweaks
 
         private const int VK_T = 0x54;
 
-        private static readonly string[] BlockedTaskIDs = new string[]
+        private static readonly string[] BlockedMatches = new string[]
         {
-            "CollectWindow_Meme",
-            "CollectWindow_Notepad",
-            "CollectWindow_Donate",
-            "CollectMeme",
-            "CollectNotepad",
-            "CollectDonateWindow"
+            "collect", "meme", "notepad", "donate"
         };
 
         private readonly List<int> blockedIndices = new List<int>();
@@ -43,9 +38,23 @@ namespace GooseTweaks
 
             followIndex = API.TaskDatabase.getTaskIndexByID(FollowOwnerTask.ID);
 
-            for (int i = 0; i < BlockedTaskIDs.Length; i++)
+            string[] ids = API.TaskDatabase.getAllLoadedTaskIDs();
+            if (ids == null) return;
+
+            for (int i = 0; i < ids.Length; i++)
             {
-                int idx = API.TaskDatabase.getTaskIndexByID(BlockedTaskIDs[i]);
+                string id = ids[i];
+                if (id == null || id == FollowOwnerTask.ID) continue;
+
+                string lower = id.ToLowerInvariant();
+                bool match = false;
+                for (int j = 0; j < BlockedMatches.Length; j++)
+                {
+                    if (lower.Contains(BlockedMatches[j])) { match = true; break; }
+                }
+                if (!match) continue;
+
+                int idx = API.TaskDatabase.getTaskIndexByID(id);
                 if (idx >= 0 && !blockedIndices.Contains(idx))
                     blockedIndices.Add(idx);
             }
