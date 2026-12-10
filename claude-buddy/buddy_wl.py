@@ -98,6 +98,28 @@ def hypr_json(cmd):
         return None
 
 
+BUILTIN = ("eDP", "LVDS", "DSI")
+
+
+def is_builtin(m):
+    return str(m.get("name", "")).startswith(BUILTIN)
+
+
+def live_monitors(mons):
+    return [m for m in mons or [] if not m.get("disabled") and m.get("dpmsStatus", True)]
+
+
+def want_monitor(mons):
+    mons = live_monitors(mons)
+    if not mons:
+        return None
+    name = os.environ.get("BUDDY_MONITOR")
+    for pick in ([m for m in mons if name and m.get("name") == name], [m for m in mons if is_builtin(m)], [m for m in mons if m.get("focused")], mons):
+        if pick:
+            return pick[0]
+    return None
+
+
 def flat(args):
     out = []
     for a in args:
@@ -202,6 +224,7 @@ class Overlay:
         self.ptr = None
         self.kb = "none"
         self.closed = False
+        self.mon_name = None
         w = Gtk.Window()
         self.win = w
         GtkLayerShell.init_for_window(w)
@@ -250,21 +273,59 @@ class Overlay:
         LIVE.append(self)
         if not veil:
             self.tick_pump()
+            self.root.after(4000, self.watch_monitors)
 
     def pick_monitor(self):
+        self.mon_name = None
         try:
             disp = Gdk.Display.get_default()
-            mons = hypr_json("monitors")
-            if mons:
-                f = [m for m in mons if m.get("focused")] or mons
-                fx, fy = f[0].get("x", 0), f[0].get("y", 0)
+            m = want_monitor(hypr_json("monitors"))
+            if m:
+                fx, fy = m.get("x", 0), m.get("y", 0)
                 for i in range(disp.get_n_monitors()):
                     g = disp.get_monitor(i).get_geometry()
                     if abs(g.x - fx) < 2 and abs(g.y - fy) < 2:
+                        self.mon_name = m.get("name")
                         return disp.get_monitor(i)
             return disp.get_primary_monitor()
         except Exception:
             return None
+
+    def watch_monitors(self):
+        if self.closed:
+            return
+        try:
+            mons = live_monitors(hypr_json("monitors"))
+            if mons and self.mon_name:
+                names = {m.get("name") for m in mons}
+                w = want_monitor(mons)
+                gone = self.mon_name not in names
+                better = w is not None and w.get("name") != self.mon_name and (is_builtin(w) or w.get("name") == os.environ.get("BUDDY_MONITOR"))
+                busy = getattr(self.app, "ex_race", None) is not None or self.menu is not None
+                if gone or (better and not busy):
+                    self.moves = getattr(self, "moves", 0) + 1
+                    if self.moves >= 2:
+                        return self.restart()
+                else:
+                    self.moves = 0
+        except Exception:
+            pass
+        self.root.after(2500, self.watch_monitors)
+
+    def restart(self):
+        try:
+            save = getattr(self.app, "on_restart", None)
+            if save:
+                save()
+        except Exception:
+            pass
+        self.close()
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+        args = [sys.executable, os.path.abspath(sys.argv[0])] + sys.argv[1:]
+        os.execv(sys.executable, args)
 
     def set_kb(self, mode):
         self.kb = mode

@@ -21,6 +21,8 @@ That's it. He shows up on your desktop and starts on his own every time you log 
 You can also open him from the app launcher (Super + Space), he's "Omarchy Buddy".
 
 Using him
+  He lives on the laptop's built-in screen. If that screen is off or the lid is
+  closed he hops to another one, and comes back when it's on again.
   Right-click him for everything: activities, play, race, collection, power and settings.
   Racing: pick Play, Race me. A "Race him!" button shows on the left for 10 seconds.
   Click it to race him with WASD or the arrow keys. Leave it and he races by himself.
