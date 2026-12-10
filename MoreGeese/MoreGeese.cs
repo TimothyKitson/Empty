@@ -43,7 +43,11 @@ namespace MoreGeese
 
             ticking = true;
             for (int i = 0; i < extraGeese.Count; i++)
-                extraGeese[i].tick(extraGeese[i]);
+            {
+                GooseEntity e = extraGeese[i];
+                e.tick(e);
+                e.updateRig(e.rig, e.position, e.direction);
+            }
             ticking = false;
         }
 
