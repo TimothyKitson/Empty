@@ -45,8 +45,10 @@ namespace MoreGeese
             for (int i = 0; i < extraGeese.Count; i++)
             {
                 GooseEntity e = extraGeese[i];
+                InjectionPoints.RaisePreTick(e);
                 e.tick(e);
                 e.updateRig(e.rig, e.position, e.direction);
+                InjectionPoints.RaisePostTick(e);
             }
             ticking = false;
         }
@@ -58,7 +60,12 @@ namespace MoreGeese
 
             rendering = true;
             for (int i = 0; i < extraGeese.Count; i++)
-                extraGeese[i].render(extraGeese[i], gfx);
+            {
+                GooseEntity e = extraGeese[i];
+                InjectionPoints.RaisePreRender(e, gfx);
+                e.render(e, gfx);
+                InjectionPoints.RaisePostRender(e, gfx);
+            }
             rendering = false;
         }
 
