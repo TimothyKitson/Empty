@@ -1,0 +1,17 @@
+GooseTweaks - a Desktop Goose v0.31 mod
+
+WHAT IT DOES
+  - Turns off the window activities: dragging memes/images, notepad notes,
+    and donate popups. (Mouse-grabbing and wandering still happen.)
+  - Press T to toggle "follow me": every goose chases your mouse cursor.
+    Press T again to send them back to normal wandering.
+
+INSTALL
+  1. Copy the "GooseTweaks" folder (holding GooseTweaks.dll) into:
+       Assets/Mods/GooseTweaks/GooseTweaks.dll
+  2. config.ini: EnableMods=True
+  3. Start GooseDesktop.exe.
+
+NOTES
+  - Only GooseTweaks.dll goes in the folder, not GooseModdingAPI.dll.
+  - Works alongside the MoreGeese mod; follow + activity-off apply to every goose.
