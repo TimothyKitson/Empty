@@ -1,7 +1,10 @@
 import array
 import ctypes
+import json
 import math
+import os
 import queue
+import subprocess
 import sys
 import threading
 import time
@@ -162,10 +165,18 @@ def mouse_button(down):
         ctypes.windll.user32.mouse_event(0x0002 if down else 0x0004, 0, 0, 0, 0)
 
 
+def hypr_windows():
+    try:
+        import buddy_wl
+        return [(str(c.get("title") or ""), str(c.get("class") or "")) for c in buddy_wl.hypr_json("clients") or []]
+    except Exception:
+        return []
+
+
 def window_list():
     out = []
     if not WIN:
-        return out
+        return hypr_windows()
     u = ctypes.windll.user32
     proto = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
     buf = ctypes.create_unicode_buffer(512)
@@ -191,6 +202,8 @@ def meeting_window():
         tl = title.lower()
         if cls in MEETING_CLASSES:
             return True
+        if cls.lower() == "zoom" and tl in ("meeting", "zoom meeting", "zoom webinar", "zoom"):
+            return True
         if tl.startswith("zoom meeting") or tl.startswith("zoom webinar"):
             return True
         if tl.startswith("meet - ") or tl.startswith("meet – "):
@@ -209,9 +222,55 @@ def meeting_window():
 MIC_KEY = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
 
 
+LNX_SKIP = ("omarchy-buddy", "pavucontrol", "pwvucontrol", "easyeffects", "cava", "wiremix", "peak detect")
+
+
+def run_json(cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=4)
+        return json.loads(r.stdout.decode("utf-8", "ignore") or "null")
+    except Exception:
+        return None
+
+
+def pw_streams():
+    out = []
+    data = run_json(["pw-dump"])
+    if isinstance(data, list):
+        for o in data:
+            if not isinstance(o, dict) or o.get("type") != "PipeWire:Interface:Node":
+                continue
+            info = o.get("info") or {}
+            p = info.get("props") or {}
+            if p.get("media.class") == "Stream/Input/Audio":
+                out.append((info.get("state"), p))
+        return out
+    data = run_json(["pactl", "-f", "json", "list", "source-outputs"])
+    if isinstance(data, list):
+        for o in data:
+            if isinstance(o, dict):
+                out.append(("suspended" if o.get("corked") else "running", o.get("properties") or {}))
+    return out
+
+
+def mic_busy_linux(skip):
+    for state, p in pw_streams():
+        if state != "running":
+            continue
+        if str(p.get("stream.capture.sink", "")).lower() == "true":
+            continue
+        if str(p.get("target.object", "")).endswith(".monitor") or str(p.get("device.class", "")) == "monitor":
+            continue
+        names = " ".join(str(p.get(k, "")) for k in ("application.name", "application.process.binary", "node.name", "media.name")).lower()
+        if any(x and x in names for x in tuple(skip) + LNX_SKIP):
+            continue
+        return True
+    return False
+
+
 def mic_busy(skip):
     if not WIN:
-        return False
+        return mic_busy_linux(skip)
 
     def busy(path):
         try:
@@ -437,8 +496,29 @@ class SysWatch(threading.Thread):
     def fix(self, level=0.3):
         self.req.put(("fix", level))
 
+    def run_linux(self):
+        while self.alive:
+            snap = dict(self.snap)
+            try:
+                snap["mic"] = mic_busy(self.skip)
+            except Exception:
+                snap["mic"] = False
+            try:
+                snap["meeting"] = meeting_window()
+            except Exception:
+                snap["meeting"] = False
+            self.snap = snap
+            try:
+                while True:
+                    self.req.get_nowait()
+            except queue.Empty:
+                pass
+            time.sleep(2.0)
+
     def run(self):
         if not WIN:
+            if os.environ.get("BUDDY_LINUX_APP"):
+                self.run_linux()
             return
         try:
             ctypes.windll.ole32.CoInitializeEx(None, 0)
@@ -564,17 +644,69 @@ class MicLevel(threading.Thread):
         self.floor = -45.0
         self.last_talk = 0.0
         self.self_talk_until = 0.0
+        self.voiced = 0.0
 
     def run(self):
         if not WIN:
-            return
+            if not os.environ.get("BUDDY_LINUX_APP"):
+                return
         while self.alive:
             if self.on:
                 try:
-                    self.listen()
+                    if WIN:
+                        self.listen()
+                    else:
+                        self.listen_linux()
                 except Exception:
                     self.ok = False
             time.sleep(5.0)
+
+    def feed(self, raw):
+        n = len(raw) // 2
+        if not n:
+            return
+        a = array.array("h")
+        a.frombytes(raw[: n * 2])
+        if sys.byteorder != "little":
+            a.byteswap()
+        rms = math.sqrt(sum(x * x for x in a) / n) or 1e-9
+        db = 20.0 * math.log10(rms / 32768.0)
+        self.db = db
+        step = n / float(self.RATE)
+        if db < self.floor:
+            self.floor = max(db, self.floor - 6.0 * step)
+        else:
+            self.floor = min(-20.0, self.floor + 1.5 * step)
+        base = TALK_DB_SELF if time.time() < self.self_talk_until else TALK_DB
+        if db > max(base, self.floor + TALK_ABOVE_FLOOR):
+            self.voiced += step
+        else:
+            self.voiced = max(0.0, self.voiced - step * 0.5)
+        if self.voiced >= TALK_MIN_SECONDS:
+            self.last_talk = time.time()
+
+    def listen_linux(self):
+        cmd = ["parec", "--raw", "--rate=%d" % self.RATE, "--channels=1", "--format=s16le", "--latency-msec=100", "--client-name=omarchy-buddy-mic", "--stream-name=omarchy-buddy-mic"]
+        try:
+            pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        except Exception:
+            return
+        self.ok = True
+        self.voiced = 0.0
+        size = self.CHUNK * 2
+        try:
+            while self.alive and self.on:
+                raw = pr.stdout.read(size)
+                if not raw:
+                    break
+                self.feed(raw)
+        finally:
+            self.ok = False
+            try:
+                pr.kill()
+                pr.wait(2)
+            except Exception:
+                pass
 
     def listen(self):
         w = ctypes.windll.winmm

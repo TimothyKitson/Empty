@@ -105,11 +105,11 @@ DO_ITEMS = (
     ("Fix my sound", "audiofix"),
 )
 SIZES = {"small": 54, "medium": 68, "large": 84}
-LINUX_SKIP = ("Hold Esc for 1 second", "Esc during shutdown or restart", "Tray icon", "Idle 1 minute", "Idle 4 minutes", "Sound muted or on AirPods", "Calls and talking")
+LINUX_SKIP = ("Hold Esc for 1 second", "Esc during shutdown or restart", "Tray icon", "Idle 1 minute", "Idle 4 minutes", "Sound muted or on AirPods")
 LINUX_TEXT = {
     "Do something": "Nap, breakfast, watch with me, juggle, read, coffee, dance and more.",
     "Power": "Sleep, restart or shut down the computer, with an animation.",
-    "Switches": "Talk out loud, Start when I log in.",
+    "Switches": "Talk out loud, Stay quiet during calls, Start when I log in.",
 }
 OUTFIT0 = {"hat": "none", "top": "none", "face": "none", "shoes": "classic"}
 SLOTS = [
@@ -1790,7 +1790,7 @@ class Buddy(Extras):
         m.add_cascade(label="Power", menu=pw)
         m.add_separator()
         m.add_checkbutton(label="Talk out loud", variable=self.v_voice, command=self.toggle_voice)
-        if WIN:
+        if WIN or LNX:
             m.add_checkbutton(label="Stay quiet during calls (uses mic)", variable=self.v_listen, command=self.toggle_listen)
         m.add_checkbutton(label="Start with Windows" if WIN else "Start when I log in", variable=self.v_auto, command=self.toggle_auto)
         m.add_separator()

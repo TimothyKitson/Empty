@@ -4,7 +4,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 dest="$HOME/.local/share/omarchy-buddy"
 bin="$HOME/.local/bin/omarchy-buddy"
 apps="$HOME/.local/share/applications"
-need=(python python-gobject python-cairo gtk3 gtk-layer-shell tk python-pillow mpv)
+need=(python python-gobject python-cairo gtk3 gtk-layer-shell tk python-pillow mpv libpulse)
 if command -v pacman >/dev/null 2>&1; then
   missing=()
   for p in "${need[@]}"; do
