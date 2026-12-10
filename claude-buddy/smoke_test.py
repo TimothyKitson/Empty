@@ -152,6 +152,7 @@ def drive_race():
             r.draw()
             step()
     race_info["finished"] = r.phase == "done" and r.player.laps == 3
+    race_info["solo"] = r.solo == bool(getattr(b, "EX_DAD", False)) and len(r.cars) == (1 if r.solo else 2)
     print("%7.1fs race done after %d updates" % (time.time() - T0, n), flush=True)
     for _ in range(40):
         r.update(1 / 30)
@@ -309,7 +310,7 @@ for n in EX:
     checks.append(("play " + n, n in kinds))
 checks.append(("play props cleared", not b.ex_w))
 checks.append(("race packed up", b.ex_race is None and not b.cv.find_withtag("race") and not [i for i in b.cv.find_all() if any(t.startswith("race") for t in b.cv.gettags(i))]))
-for key in ("on_desktop", "endless", "one_more", "finished", "new_track", "closed"):
+for key in ("on_desktop", "endless", "one_more", "finished", "solo", "new_track", "closed"):
     checks.append(("race " + key, bool(race_info.get(key))))
 art = cb.buddy_extras.ART
 checks.append(("art saved", {i["kind"] for i in art.items()} >= {"paint", "clay", "origami"}))

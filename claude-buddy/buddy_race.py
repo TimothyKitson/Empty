@@ -954,8 +954,9 @@ class OffsetCanvas:
 
 
 class Race:
-    def __init__(self, root, label="Buddy", on_event=None, host=None, auto=False, manual=False):
+    def __init__(self, root, label="Buddy", on_event=None, host=None, auto=False, manual=False, solo=False):
         self.label = label
+        self.solo = solo
         self.on_event = on_event
         self.auto = auto
         self.manual = manual
@@ -1098,6 +1099,29 @@ class Race:
             self.banner("Endless laps! Press T to finish", 2.2)
             self.emit("endless")
 
+    def solo_cars(self):
+        b = self.buddy
+        st = self.starts
+        b.x = (st[0][0] + st[1][0]) / 2
+        b.y = (st[0][1] + st[1][1]) / 2
+        self.player = b
+        self.cars = [b]
+
+    def set_solo(self):
+        self.solo = True
+        if self.phase == "load" or self.player is self.buddy:
+            return
+        it = self.items.pop(id(self.player), None) or {}
+        for v in it.values():
+            for i in (v if isinstance(v, list) else [v]):
+                if isinstance(i, int):
+                    self.cv.delete(i)
+        self.solo_cars()
+        self.cv.itemconfigure(self.hud["help"], text=self.help_text())
+
+    def help_text(self):
+        return "%s's solo run" % self.label if self.solo else "WASD / arrows  Space drift  T laps  R new track"
+
     def banner(self, text, life):
         self.msg = (text, self.t, life)
 
@@ -1172,6 +1196,8 @@ class Race:
         for c in (self.player, self.buddy):
             c.idx = i0
         self.cars = [self.player, self.buddy]
+        if self.solo:
+            self.solo_cars()
         self.bg_img = bg
         self.draw_static()
         self.make_dynamic()
@@ -1431,7 +1457,7 @@ class Race:
             "time": cv.create_text(260, self.top / 2, text="", fill="white", font=f, anchor="w"),
             "best": cv.create_text(430, self.top / 2, text="", fill="#cfc6bb", font=("Segoe UI", 11), anchor="w"),
             "spd": cv.create_text(self.W - 20, self.top / 2, text="", fill="white", font=("Segoe UI", 16, "bold"), anchor="e"),
-            "help": cv.create_text(self.W - 150, self.top / 2, text="WASD / arrows  Space drift  T laps  R new track", fill="#9d948a", font=("Segoe UI", 9), anchor="e"),
+            "help": cv.create_text(self.W - 150, self.top / 2, text=self.help_text(), fill="#9d948a", font=("Segoe UI", 9), anchor="e"),
         }
 
     def make_dynamic_vec(self):
@@ -1453,7 +1479,7 @@ class Race:
         self.res = []
 
     def player_input(self):
-        if self.auto:
+        if self.auto or self.solo:
             return self.ai_input(self.player)
         K = self.keys
         thr = 1 if ("w" in K or "up" in K) else 0
@@ -1467,7 +1493,7 @@ class Race:
         v = car.speed()
         k = self.k
         skill = car.skill
-        if car is self.buddy and not self.auto:
+        if car is self.buddy and not self.auto and not self.solo:
             gap = (self.buddy.prog(tr.N) - self.player.prog(tr.N)) / tr.N
             skill *= 0.92 if gap > 0.25 else 1.05 if gap < -0.2 else 1.0
         look = tr.ahead(car.idx, 34 * k + v * 0.32)
@@ -1592,6 +1618,8 @@ class Race:
 
     def collide(self):
         a, b = self.player, self.buddy
+        if a is b:
+            return
         dx, dy = b.x - a.x, b.y - a.y
         d = math.hypot(dx, dy)
         R = 25 * self.k
@@ -1659,7 +1687,7 @@ class Race:
         other = self.buddy if car is self.player else self.player
         if self.result is None:
             self.result = "player" if car is self.player else "buddy"
-            self.emit("win" if car is self.player else "lose")
+            self.emit("solo" if self.solo else "win" if car is self.player else "lose")
         if car is self.player:
             self.phase = "done"
             self.done_t = self.t
@@ -1684,12 +1712,20 @@ class Race:
         cx, cy = self.W / 2, self.top + (self.H - self.top) / 2
         p = self.player
         b = self.buddy
-        lines = [
-            ("You win!" if win else "%s wins!" % self.label, 30, ACC if win else "#f2c94c"),
-            ("Your time  %s   best lap %s" % (self.fmt(p.done_at), self.fmt(min(p.times) if p.times else None)), 13, "white"),
-            ("%s  %s   best lap %s" % (self.label, self.fmt(b.done_at) if b.done_at is not None else "still racing", self.fmt(min(b.times) if b.times else None)), 13, "white"),
-            ("R or Enter for a new track      Esc to pack up", 11, "#cfc6bb"),
-        ]
+        if self.solo:
+            lines = [
+                ("%s's run" % self.label, 30, ACC),
+                ("Total  %s   best lap %s" % (self.fmt(sum(p.times)), self.fmt(min(p.times) if p.times else None)), 13, "white"),
+                ("Laps  " + "   ".join(self.fmt(t) for t in p.times), 13, "white"),
+                ("Packing up soon", 11, "#cfc6bb"),
+            ]
+        else:
+            lines = [
+                ("You win!" if win else "%s wins!" % self.label, 30, ACC if win else "#f2c94c"),
+                ("Your time  %s   best lap %s" % (self.fmt(p.done_at), self.fmt(min(p.times) if p.times else None)), 13, "white"),
+                ("%s  %s   best lap %s" % (self.label, self.fmt(b.done_at) if b.done_at is not None else "still racing", self.fmt(min(b.times) if b.times else None)), 13, "white"),
+                ("R or Enter for a new track      Esc to pack up", 11, "#cfc6bb"),
+            ]
         if self.hq:
             self.res.append(cv.create_image(cx, cy + 10, image=self.fxims["panel"]))
         else:
@@ -1699,7 +1735,7 @@ class Race:
         for i, (text, size, col) in enumerate(lines):
             it = cv.create_text(cx, y, text=text, fill=col, font=("Segoe UI", size, "bold"))
             self.res.append(it)
-            if i == 2:
+            if i == 2 and not self.solo:
                 self.res_buddy = it
             y += 48 if size > 20 else 38
 
@@ -1942,7 +1978,10 @@ class Race:
         cur = min(p.laps + 1, self.target) if self.target is not None else p.laps + 1
         cv.itemconfigure(self.hud["lap"], text="LAP %d/%s" % (cur, tgt))
         ahead = p.prog(self.track.N) >= self.buddy.prog(self.track.N) if self.result is None else self.result == "player"
-        cv.itemconfigure(self.hud["pos"], text="1st" if ahead else "2nd", fill=ACC if ahead else "#cfc6bb")
+        if self.solo:
+            cv.itemconfigure(self.hud["pos"], text="SOLO", fill=ACC)
+        else:
+            cv.itemconfigure(self.hud["pos"], text="1st" if ahead else "2nd", fill=ACC if ahead else "#cfc6bb")
         lt = 0.0 if self.phase == "count" else (self.t - p.lap_t0 if self.phase == "race" else (p.times[-1] if p.times else 0.0))
         cv.itemconfigure(self.hud["time"], text="LAP TIME %s" % self.fmt(lt))
         cv.itemconfigure(self.hud["best"], text="BEST %s" % self.fmt(min(p.times) if p.times else None))

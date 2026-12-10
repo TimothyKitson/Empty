@@ -81,7 +81,7 @@ If he's mid-sentence when a call starts, he stops and a small "Shh" tag shows ab
 
 **Play menu.** Ball, race, guitar, painting, clay, origami, kite, fishing, plant, bubbles, paper airplane, block tower, jump rope, hula hoop, skateboard, yoga, meditate. Click the ball while he's playing to kick it yourself.
 
-**Race me.** He drags a rolled-up racetrack out onto your desktop, unrolls it, grabs a controller and races you. Every track is random. WASD or the arrow keys drive, Space is the handbrake (tap it to start a drift, and turning too hard at speed drifts too). Races are 3 laps. Press T for endless laps, then T again to finish after one more lap. R gives a new track, Esc makes him roll it back up. If the keys don't respond, click the track first.
+**Race me.** He drags a rolled-up racetrack out onto your desktop, unrolls it, grabs a controller and races you. Every track is random. WASD or the arrow keys drive, Space is the handbrake (tap it to start a drift, and turning too hard at speed drifts too). Races are 3 laps. Press T for endless laps, then T again to finish after one more lap. R gives a new track, Esc makes him roll it back up. If the keys don't respond, click the track first. In Claude Buddy and Omarchy Buddy a "Race him!" button shows on the left for 10 seconds once the track's out. Click it to race him, or leave it and he races 3 laps by himself and packs up.
 
 **Controls**
 - Customize: hover over an outfit item to try it on, click to keep it.

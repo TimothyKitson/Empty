@@ -50,6 +50,8 @@ EX_LINES = {
     "race_win": ["I win! I'm the champion!", "Victory lap!", "I won! Rematch?"],
     "race_lose": ["You beat me! Nice driving.", "Aw, you got me. Rematch?", "You're too fast!"],
     "race_quit": ["Good race.", "Pit stop. Done racing."],
+    "race_ask": ["Wanna race me?"],
+    "race_solo": ["New personal best! Probably.", "Nailed it."],
     "plant_start": ["Gotta water my little plant.", "Grow, buddy, grow!", "Plant time."],
     "plant_end": ["Look, it bloomed!", "Smells so nice.", "Isn't it pretty?"],
     "bubbles": ["Bubbles!", "Ooh, look at that one.", "So many bubbles."],
@@ -107,6 +109,8 @@ EX_LINES_DAD = {
     "race_win": ["I win."],
     "race_lose": ["Nice driving."],
     "race_quit": ["Good race."],
+    "race_ask": ["Want to race?"],
+    "race_solo": ["Not bad.", "Good run."],
 }
 
 EX_MENU = (
@@ -502,6 +506,11 @@ class Extras:
     def ex_click(self, x, y):
         h = self.ex_hit
         if not h or self.state != "play":
+            return False
+        if h[0] == "race_btn":
+            if h[1] <= x <= h[3] and h[2] <= y <= h[4]:
+                self.race_join()
+                return True
             return False
         kind, hx, hy, r = h
         if math.hypot(x - hx, y - hy) > r:
@@ -2314,6 +2323,37 @@ class Extras:
         except Exception:
             pass
 
+    def race_join(self):
+        k = self.kw
+        r = k.get("race")
+        if k.get("ph") != "ask" or r is None or r is not self.ex_race:
+            return
+        r.hold = False
+        self.race_keys(True)
+        self.go_phase("race")
+
+    def race_btn(self):
+        k = self.kw
+        S = self.S
+        sc = self.sc
+        bw, bh = max(2.0 * S, 170 * sc), max(0.9 * S, 62 * sc)
+        x0 = (k["mx"] - bw) / 2 if k["mx"] > bw + 20 * sc else 10 * sc
+        y0 = k["my"] + k["mh"] / 2 - bh / 2
+        return x0, y0, x0 + bw, y0 + bh
+
+    def xd_race_btn(self):
+        k = self.kw
+        x0, y0, x1, y1 = self.race_btn()
+        sc = self.sc
+        cv = self.cvw
+        n = max(1, int(math.ceil(10.0 - self.ph_t)))
+        pulse = 1.0 + 0.04 * math.sin(self.t * 6)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        hw, hh = (x1 - x0) / 2 * pulse, (y1 - y0) / 2 * pulse
+        self.batch.append("%s create rectangle %.1f %.1f %.1f %.1f -fill #d97757 -outline %s -width %d -tags {fx racebtn}" % (cv, cx - hw, cy - hh, cx + hw, cy + hh, OUT, max(2, int(3 * sc))))
+        self.batch.append("%s create text %.1f %.1f -text {Race him!} -fill white -font {{Segoe UI} %d bold} -tags {fx racebtn}" % (cv, cx, cy - hh * 0.28, max(10, int(15 * sc))))
+        self.batch.append("%s create text %.1f %.1f -text {or he goes solo in %d} -fill white -font {{Segoe UI} %d} -tags {fx racebtn}" % (cv, cx, cy + hh * 0.42, n, max(7, int(9 * sc))))
+
     def race_kill(self):
         r = self.ex_race
         self.ex_race = None
@@ -2336,6 +2376,10 @@ class Extras:
         my = int(max(4, yb - 1.75 * S - Hm))
         k.update(ev=[], quiet_t=-9.0, res=None, mx=mx, my=my, mw=Wm, mh=Hm, yb=yb, rv=0.0, sm=0.0)
         k["race"] = None
+        try:
+            self.cv.tag_bind("racebtn", "<ButtonPress-1>", lambda e: self.race_join())
+        except Exception:
+            pass
         try:
             import buddy_race
             name = "Buddy" if "Buddy" in str(APP_LABEL) else str(APP_LABEL)
@@ -2389,8 +2433,17 @@ class Extras:
             tx = x0 + k["mw"] * 0.5
             if self.walk_to(tx, yb, 2.4, dt, free=True) or q > 8.0:
                 self.x = tx
+                if self.EX_DAD:
+                    self.ex_say("race_ask")
+                    self.go_phase("ask")
+                else:
+                    r.hold = False
+                    self.race_keys(True)
+                    self.go_phase("race")
+        elif ph == "ask":
+            if q > 10.0:
+                r.set_solo()
                 r.hold = False
-                self.race_keys(True)
                 self.go_phase("race")
         elif ph == "race":
             self.yaw_t = 0.0
@@ -2404,6 +2457,10 @@ class Extras:
                     k["res"] = "win"
                     self.ex_say("race_win")
                     k["quiet_t"] = self.t
+                elif e == "solo":
+                    k["res"] = "win"
+                    self.ex_say("race_solo")
+                    k["quiet_t"] = self.t
                 elif e == "new":
                     k["res"] = None
                 elif e != "closed" and self.t - k["quiet_t"] > 3.5:
@@ -2411,7 +2468,7 @@ class Extras:
                     if cat and self.ex_line(cat) is not None:
                         self.ex_say(cat, 0.5 if e == "bump" else 0.85)
                         k["quiet_t"] = self.t
-            if r.alive() and r.phase == "done" and r.t - r.done_t > 40.0:
+            if r.alive() and r.phase == "done" and r.t - r.done_t > (7.0 if r.solo else 40.0):
                 r.close()
             if not r.alive():
                 self.race_keys(False)
@@ -2452,7 +2509,7 @@ class Extras:
             if r is not None and r.alive() and r.loaded():
                 steer = clamp(r.buddy.inp[2], -1.0, 1.0)
                 going = r.phase == "race"
-                ahead = r.buddy.prog(r.track.N) > r.player.prog(r.track.N)
+                ahead = r.solo or r.buddy.prog(r.track.N) > r.player.prog(r.track.N)
         except Exception:
             pass
         sm = k.get("sm", 0.0)
@@ -2479,6 +2536,9 @@ class Extras:
             self.ex_anchor = self.ex_scr(lerp3(self.ex_hand(arm_xf, 0), self.ex_hand(arm_xf, 1), 0.5))
             return
         self.ex_anchor = None
+        if k.get("ph") == "ask":
+            self.ex_hit = ("race_btn",) + self.race_btn()
+            return
         if k.get("ph") != "race":
             return
         sm = k.get("sm", 0.0)
@@ -2487,6 +2547,9 @@ class Extras:
 
     def xd_race(self):
         k = self.kw
+        if k.get("ph") == "ask" and "mx" in k:
+            self.xd_race_btn()
+            return
         if k.get("ph") not in ("grab", "unroll", "pack", "pack_go", "seat") or "mx" not in k:
             return
         r = k.get("race")
