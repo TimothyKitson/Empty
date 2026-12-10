@@ -1,0 +1,19 @@
+MoreGeese - a Desktop Goose v0.31 mod
+
+WHAT IT DOES
+  Alt + Up arrow    -> add one goose
+  Alt + Down arrow  -> remove one goose
+  Minimum 1 goose, maximum 10000.
+
+INSTALL
+  1. Copy the "MoreGeese" folder (the one holding MoreGeese.dll) into:
+       DesktopGoose v0.31/Assets/Mods/
+     Final path should be:
+       Assets/Mods/MoreGeese/MoreGeese.dll
+  2. Open config.ini and set:
+       EnableMods=True
+  3. Start GooseDesktop.exe. Hold Alt and tap Up to spawn more geese.
+
+NOTES
+  - Do NOT copy GooseModdingAPI.dll into the mod folder, just MoreGeese.dll.
+  - Each extra goose wanders on its own like the original.
