@@ -14,7 +14,7 @@ How to run it on Omarchy
        ./install.sh
 
   3. Type your password if it asks. It installs a few packages with pacman
-     (python, gtk3, gtk-layer-shell, tk, pillow, mpv), copies Buddy to
+     (python, gtk3, gtk-layer-shell, tk, pillow, mpv, libpulse), copies Buddy to
      ~/.local/share/omarchy-buddy and starts him.
 
 That's it. He shows up on your desktop and starts on his own every time you log in.
@@ -23,6 +23,8 @@ You can also open him from the app launcher (Super + Space), he's "Omarchy Buddy
 Using him
   He lives on the laptop's built-in screen. If that screen is off or the lid is
   closed he hops to another one, and comes back when it's on again.
+  He stays quiet while you're on a call (when an app is using the mic, or a
+  Zoom, Meet or Teams call window is open).
   Right-click him for everything: activities, play, race, collection, power and settings.
   Racing: pick Play, Race me. A "Race him!" button shows on the left for 10 seconds.
   Click it to race him with WASD or the arrow keys. Leave it and he races by himself.
