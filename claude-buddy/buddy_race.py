@@ -41,7 +41,9 @@ def to_photo(im, master):
     import tkinter as tk
     buf = io.BytesIO()
     im.save(buf, "PNG", compress_level=1)
-    return tk.PhotoImage(master=master, data=base64.b64encode(buf.getvalue()).decode("ascii"))
+    ph = tk.PhotoImage(master=master, data=base64.b64encode(buf.getvalue()).decode("ascii"))
+    ph._pil = im
+    return ph
 
 
 def norm(v):

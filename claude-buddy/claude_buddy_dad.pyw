@@ -18,8 +18,16 @@ from buddy_extras import EX_MENU, Extras
 import dadsys
 
 WIN = sys.platform == "win32"
+LNX = not WIN and bool(os.environ.get("BUDDY_LINUX_APP"))
+WL = False
+if not WIN and os.environ.get("BUDDY_WL", "1") != "0":
+    try:
+        import buddy_wl
+        WL = buddy_wl.available()
+    except Exception:
+        WL = False
 KEY = "#ff00fe"
-BG = KEY if WIN else "#3a6ea5"
+BG = KEY if WIN or WL else "#3a6ea5"
 OUT = "#2b2522"
 IVORY = (240, 232, 220)
 CLAY = (217, 119, 87)
@@ -97,6 +105,12 @@ DO_ITEMS = (
     ("Fix my sound", "audiofix"),
 )
 SIZES = {"small": 54, "medium": 68, "large": 84}
+LINUX_SKIP = ("Hold Esc for 1 second", "Esc during shutdown or restart", "Tray icon", "Idle 1 minute", "Idle 4 minutes", "Sound muted or on AirPods", "Calls and talking")
+LINUX_TEXT = {
+    "Do something": "Nap, breakfast, watch with me, juggle, read, coffee, dance and more.",
+    "Power": "Sleep, restart or shut down the computer, with an animation.",
+    "Switches": "Talk out loud, Start when I log in.",
+}
 OUTFIT0 = {"hat": "none", "top": "none", "face": "none", "shoes": "classic"}
 SLOTS = [
     ("hat", "Hat", [("None", "none"), ("Beanie", "beanie"), ("Cap", "cap"), ("Top hat", "tophat"), ("Party hat", "party"), ("Crown", "crown"), ("Bow", "bow")]),
@@ -107,6 +121,17 @@ SLOTS = [
 HAT_LIFT = {"tophat": 0.36, "party": 0.4, "cap": 0.02, "beanie": 0.04}
 PART_W = {"star": 0.3, "hand_l": 0.2, "hand_r": 0.2, "body": 0.05, "foot_l": 0.0, "foot_r": 0.0}
 SD_KEYS = [(0.0, 0.0), (1.3, 0.2), (2.3, 0.27), (2.8, 0.235), (3.3, 0.24), (4.3, 0.33), (4.9, 0.29), (5.4, 0.3), (6.5, 0.4), (7.1, 0.36), (7.6, 0.37), (8.5, 0.47)]
+
+
+def controls():
+    if WIN:
+        return CONTROLS
+    out = []
+    for section, rows in CONTROLS:
+        keep = [(a, LINUX_TEXT.get(a, b)) for a, b in rows if a not in LINUX_SKIP]
+        if keep:
+            out.append((section, keep))
+    return out
 
 
 CONTROLS = [
@@ -956,7 +981,7 @@ class LASTINPUTINFO(ctypes.Structure):
     _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
 
 
-APP_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "ClaudeBuddyDad")
+APP_DIR = os.environ.get("BUDDY_DIR") or os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "ClaudeBuddyDad")
 AUTOSTART_NAME = "ClaudeBuddyDad"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
@@ -990,7 +1015,44 @@ def launch_cmd():
     return '"%s" "%s" --startup' % (exe, os.path.abspath(__file__))
 
 
+def linux_autostart(on):
+    name = os.environ.get("BUDDY_APP_ID", "omarchy-buddy")
+    cmd = os.environ.get("BUDDY_LAUNCH") or "%s %s" % (sys.executable, os.path.abspath(sys.argv[0]))
+    d = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "autostart")
+    path = os.path.join(d, name + ".desktop")
+    try:
+        if on:
+            os.makedirs(d, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=%s\nExec=%s --startup\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n" % (APP_LABEL, cmd))
+        elif os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        return False
+    hc = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "hypr", "autostart.conf")
+    line = "exec-once = %s --startup" % cmd
+    try:
+        if os.path.exists(hc):
+            with open(hc, "r", encoding="utf-8") as f:
+                rows = f.read().split("\n")
+            keep = [r for r in rows if r.strip() != line]
+            if on:
+                if keep and keep[-1] == "":
+                    keep[-1] = line
+                    keep.append("")
+                else:
+                    keep.append(line)
+            if keep != rows:
+                with open(hc, "w", encoding="utf-8") as f:
+                    f.write("\n".join(keep))
+    except Exception:
+        pass
+    return True
+
+
 def set_autostart(on):
+    if LNX:
+        return linux_autostart(on)
     if not WIN:
         return False
     try:
@@ -1009,6 +1071,12 @@ def set_autostart(on):
 
 
 def uptime():
+    if LNX:
+        try:
+            with open("/proc/uptime") as f:
+                return float(f.read().split()[0])
+        except Exception:
+            return 1e9
     if not WIN:
         return 1e9
     try:
@@ -1024,6 +1092,16 @@ _mutex = None
 
 def single_instance():
     global _mutex
+    if LNX:
+        try:
+            import fcntl
+            d = os.environ.get("XDG_RUNTIME_DIR") or APP_DIR
+            os.makedirs(d, exist_ok=True)
+            _mutex = open(os.path.join(d, os.environ.get("BUDDY_APP_ID", "omarchy-buddy") + ".lock"), "w")
+            fcntl.flock(_mutex, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except Exception:
+            return False
     if not WIN:
         return True
     try:
@@ -1139,6 +1217,15 @@ def tray_image(size=64):
     return im
 
 
+def dialogize(w):
+    if WIN:
+        return
+    try:
+        w.wm_attributes("-type", "dialog")
+    except Exception:
+        pass
+
+
 def dpi_aware():
     if not WIN:
         return
@@ -1156,6 +1243,14 @@ def voice_dir():
     return os.path.join(base, "voice")
 
 
+def linux_player():
+    import shutil
+    for cmd in (["mpv", "--no-video", "--really-quiet", "--no-terminal", "--volume=100"], ["pw-play"], ["paplay"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]):
+        if shutil.which(cmd[0]):
+            return cmd
+    return None
+
+
 class Helper:
     def __init__(self):
         self.on = True
@@ -1164,6 +1259,8 @@ class Helper:
         self.pack = {}
         self.vdir = voice_dir()
         self.playing = False
+        self.lp = None
+        self.player = linux_player() if LNX else None
         try:
             with open(os.path.join(self.vdir, "manifest.json"), "r", encoding="utf-8") as f:
                 self.pack = json.load(f)
@@ -1206,6 +1303,13 @@ class Helper:
             return -1
 
     def stop_clip(self):
+        if self.lp is not None:
+            try:
+                self.lp.terminate()
+            except Exception:
+                pass
+            self.lp = None
+            self.playing = False
         if self.playing:
             self.mci("stop bvoice")
             self.mci("close bvoice")
@@ -1216,6 +1320,13 @@ class Helper:
         if not e:
             return False
         if not WIN:
+            if self.player:
+                self.stop_clip()
+                try:
+                    self.lp = subprocess.Popen(self.player + [os.path.join(self.vdir, e[0])], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.playing = True
+                except Exception:
+                    self.lp = None
             return True
         self.stop_clip()
         path = os.path.join(self.vdir, e[0])
@@ -1300,7 +1411,7 @@ class Note:
         self.app.cv.delete(self.tag)
 
 
-APP_LABEL = "Claude Buddy"
+APP_LABEL = os.environ.get("BUDDY_LABEL") or "Claude Buddy"
 APP_DEFAULTS = {"size": "small", "listen": True, "autostart": True}
 buddy_extras.bind(globals())
 
@@ -1310,24 +1421,35 @@ class Buddy(Extras):
 
     def __init__(self):
         dpi_aware()
-        self.root = root = tk.Tk()
-        root.title("Claude Buddy")
-        root.overrideredirect(True)
+        self.root = root = tk.Tk() if WIN else tk.Tk(className=os.environ.get("BUDDY_APP_ID", "ClaudeBuddy"))
+        root.title(APP_LABEL)
+        self.ov = None
+        if WL:
+            root.withdraw()
+            self.ov = buddy_wl.Overlay(root, self)
+        else:
+            root.overrideredirect(True)
         self.mon = dadsys.pick_monitor()
         self.mx = self.my = 0
-        if self.mon:
+        if self.ov is not None:
+            self.mx, self.my = self.ov.ox, self.ov.oy
+            self.W, self.H = self.ov.W, self.ov.H
+        elif self.mon:
             self.mx, self.my = self.mon["left"], self.mon["top"]
             self.W, self.H = self.mon["right"] - self.mx, self.mon["bottom"] - self.my
         elif WIN:
             self.W, self.H = root.winfo_screenwidth(), root.winfo_screenheight() - 40
         else:
             self.W, self.H = 1280, 800
-        root.geometry("%dx%d+%d+%d" % (self.W, self.H, self.mx, self.my))
-        root.configure(bg=BG)
-        if WIN:
-            root.attributes("-transparentcolor", KEY)
-        root.attributes("-topmost", True)
-        if self.mon:
+        if self.ov is None:
+            root.geometry("%dx%d+%d+%d" % (self.W, self.H, self.mx, self.my))
+            root.configure(bg=BG)
+            if WIN:
+                root.attributes("-transparentcolor", KEY)
+            root.attributes("-topmost", True)
+        if self.ov is not None:
+            self.sc = 1.0
+        elif self.mon:
             self.sc = max(1.0, self.mon["dpi"] / 96.0)
             try:
                 root.tk.call("tk", "scaling", self.mon["dpi"] / 72.0)
@@ -1345,8 +1467,11 @@ class Buddy(Extras):
             self.size = "small"
         self.S = SIZES[self.size] * self.sc
         self.ow = max(2, int(round(3.2 * self.S / 84)))
-        self.cv = tk.Canvas(root, width=self.W, height=self.H, bg=BG, highlightthickness=0, bd=0)
-        self.cv.pack()
+        if self.ov is not None:
+            self.cv = buddy_wl.Canvas(self.ov, BG)
+        else:
+            self.cv = tk.Canvas(root, width=self.W, height=self.H, bg=BG, highlightthickness=0, bd=0)
+            self.cv.pack()
         self.cvw = str(self.cv)
         self.batch = []
         self.font = ("Segoe UI", 11)
@@ -1618,7 +1743,7 @@ class Buddy(Extras):
         cv.tag_bind("cancelbtn", "<ButtonPress-1>", self.on_cancel)
         cv.bind("<B1-Motion>", self.on_motion)
         cv.bind("<ButtonRelease-1>", self.on_release)
-        if not WIN:
+        if not WIN and not WL and not LNX:
             root.bind("<Escape>", lambda e: self.quit())
 
         self.v_voice = tk.BooleanVar(value=True)
@@ -1649,6 +1774,8 @@ class Buddy(Extras):
         cu.add_command(label="Take everything off", command=self.strip_outfit)
         do = tk.Menu(m, tearoff=0)
         for label, name in DO_ITEMS:
+            if name == "audiofix" and not WIN:
+                continue
             do.add_command(label=label, command=lambda n=name: self.menu_cmd(n))
         pw = tk.Menu(m, tearoff=0)
         for label, name in (("Sleep", "pc_sleep"), ("Restart", "pc_restart"), ("Shut down", "pc_off")):
@@ -1663,8 +1790,9 @@ class Buddy(Extras):
         m.add_cascade(label="Power", menu=pw)
         m.add_separator()
         m.add_checkbutton(label="Talk out loud", variable=self.v_voice, command=self.toggle_voice)
-        m.add_checkbutton(label="Stay quiet during calls (uses mic)", variable=self.v_listen, command=self.toggle_listen)
-        m.add_checkbutton(label="Start with Windows", variable=self.v_auto, command=self.toggle_auto)
+        if WIN:
+            m.add_checkbutton(label="Stay quiet during calls (uses mic)", variable=self.v_listen, command=self.toggle_listen)
+        m.add_checkbutton(label="Start with Windows" if WIN else "Start when I log in", variable=self.v_auto, command=self.toggle_auto)
         m.add_separator()
         m.add_command(label="Clear notes", command=self.clear_notes)
         m.add_command(label="Quit", command=self.quit)
@@ -1681,11 +1809,20 @@ class Buddy(Extras):
             p = POINT()
             self.u.GetCursorPos(ctypes.byref(p))
             return p.x - self.mx, p.y - self.my
+        if self.ov is not None:
+            now = time.time()
+            c = getattr(self, "cur_cache", None)
+            if c is None or now - c[0] > 0.045:
+                c = (now, self.ov.cursor())
+                self.cur_cache = c
+            return c[1]
         return self.root.winfo_pointerxy()
 
     def set_cursor(self, x, y):
         if self.u:
             self.u.SetCursorPos(int(x) + self.mx, int(y) + self.my)
+        elif self.ov is not None:
+            self.ov.warp(x, y)
         else:
             self.root.event_generate("<Motion>", warp=True, x=int(x), y=int(y))
 
@@ -1737,6 +1874,8 @@ class Buddy(Extras):
             return
         self.area = (x0, y0, x1, y1)
         w, h = x1 - x0, y1 - y0
+        if self.ov is not None:
+            return
         self.cv.config(width=w, height=h, scrollregion=(x0, y0, x1, y1))
         self.cv.xview_moveto(0)
         self.cv.yview_moveto(0)
@@ -3797,6 +3936,9 @@ class Buddy(Extras):
 
     def on_menu(self, e):
         self.render()
+        if self.ov is not None:
+            self.ov.popup(self.menu, self.end_preview)
+            return
         try:
             self.menu.tk_popup(int(e.x_root + 0.75 * self.S), int(e.y_root - 0.6 * self.S))
         finally:
@@ -3961,6 +4103,7 @@ class Buddy(Extras):
         bg, card, ink, sub, accent = "#fbf7f1", "#f1e8da", "#2b2522", "#6b6259", "#d97757"
         w = tk.Toplevel(self.root)
         self.ctl_win = w
+        dialogize(w)
         w.title("Controls")
         w.configure(bg=bg)
         w.attributes("-topmost", True)
@@ -3980,8 +4123,8 @@ class Buddy(Extras):
         cols = [tk.Frame(body, bg=bg), tk.Frame(body, bg=bg)]
         cols[0].grid(row=0, column=0, sticky="n", padx=(0, 10))
         cols[1].grid(row=0, column=1, sticky="n")
-        for i, (section, rows) in enumerate(CONTROLS):
-            col = cols[0 if i < 3 else 1]
+        for i, (section, rows) in enumerate(controls()):
+            col = cols[0 if i < (3 if WIN else 2) else 1]
             tk.Label(col, text=section, font=("Segoe UI", 11, "bold"), bg=bg, fg=accent).pack(anchor="w", pady=(10, 4))
             box = tk.Frame(col, bg=card, padx=10, pady=6)
             box.pack(fill="x")
@@ -4333,6 +4476,12 @@ class Buddy(Extras):
                 self.set_state("idle")
 
     def power(self, what):
+        if LNX:
+            try:
+                subprocess.Popen(["systemctl", {"sleep": "suspend", "off": "poweroff"}.get(what, "reboot")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return True
+            except Exception:
+                return False
         if not WIN:
             return False
         try:
@@ -4379,6 +4528,9 @@ class Buddy(Extras):
                 self.veil = None
                 self.veil_cv = None
             return
+        if self.veil is None and self.ov is not None:
+            self.veil = buddy_wl.Veil(self.root, self.ov)
+            self.veil_cv = self.veil.cv
         if self.veil is None:
             v = tk.Toplevel(self.root)
             v.overrideredirect(True)
@@ -5147,6 +5299,9 @@ class Buddy(Extras):
         return out
 
     def bpoly(self, pts, fill, outline, tag, width=0, extra=""):
+        if self.ov is not None:
+            self.batch.append(("polygon", list(pts), fill, outline, tag, width, extra))
+            return
         s = "%s create polygon %s -fill %s -outline %s -tags %s" % (self.cvw, " ".join(["%.1f" % c for c in pts]), fill or "{}", outline or "{}", tag)
         if width:
             s += " -width %d" % width
@@ -5155,6 +5310,9 @@ class Buddy(Extras):
         self.batch.append(s)
 
     def boval(self, x1, y1, x2, y2, fill, outline, tag, extra=""):
+        if self.ov is not None:
+            self.batch.append(("oval", [x1, y1, x2, y2], fill, outline, tag, 0, extra))
+            return
         s = "%s create oval %.1f %.1f %.1f %.1f -fill %s -outline %s -tags %s" % (self.cvw, x1, y1, x2, y2, fill or "{}", outline or "{}", tag)
         if extra:
             s += " " + extra
@@ -5162,7 +5320,10 @@ class Buddy(Extras):
 
     def flush(self):
         if self.batch:
-            self.root.tk.eval("\n".join(self.batch))
+            if self.ov is not None:
+                self.cv.run_batch(self.batch)
+            else:
+                self.root.tk.eval("\n".join(self.batch))
             self.batch = []
 
     def draw_units(self, units, ox, oy, tag, decals=None):
@@ -5530,6 +5691,8 @@ class Buddy(Extras):
         try:
             self.root.mainloop()
         finally:
+            if self.ov is not None:
+                self.ov.close()
             self.unlock_cursor()
             self.helper.close()
             self.stop_tray()

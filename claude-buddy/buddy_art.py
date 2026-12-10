@@ -957,6 +957,11 @@ class Collection:
         self.subs = []
         w = tk.Toplevel(root)
         self.w = w
+        if not WIN:
+            try:
+                w.wm_attributes("-type", "dialog")
+            except Exception:
+                pass
         w.title("%s's Collection" % label)
         w.configure(bg=self.BG)
         w.attributes("-topmost", True)

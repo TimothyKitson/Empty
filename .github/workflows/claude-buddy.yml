@@ -39,3 +39,31 @@ jobs:
         with:
           name: ClaudeBuddy
           path: dist/ClaudeBuddy.exe
+
+  omarchy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install a headless Wayland desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sway xwayland python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 python3-tk python3-pil
+      - name: Smoke test Omarchy Buddy on Wayland
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          chmod 700 "$XDG_RUNTIME_DIR"
+          printf 'output HEADLESS-1 resolution 1600x900\nxwayland enable\n' > "$RUNNER_TEMP/sway.conf"
+          WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman sway -c "$RUNNER_TEMP/sway.conf" --unsupported-gpu > "$RUNNER_TEMP/sway.log" 2>&1 &
+          for i in $(seq 60); do ls "$XDG_RUNTIME_DIR"/wayland-* >/dev/null 2>&1 && break; sleep 0.5; done
+          export WAYLAND_DISPLAY=$(basename "$(ls "$XDG_RUNTIME_DIR"/wayland-? | head -1)")
+          sleep 1
+          export DISPLAY=:$(ls /tmp/.X11-unix | sed 's/^X//' | sort -n | tail -1)
+          echo "wayland $WAYLAND_DISPLAY x $DISPLAY"
+          BUDDY_REQUIRE_WL=1 /usr/bin/python3 claude-buddy/smoke_test.py claude_buddy_dad.pyw
+      - name: Package Omarchy Buddy
+        run: bash claude-buddy/omarchy/package.sh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OmarchyBuddy
+          path: dist/OmarchyBuddy.tar.gz

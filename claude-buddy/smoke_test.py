@@ -303,6 +303,8 @@ checks = []
 for f in fails:
     checks.append((f, False))
 checks.append(("tray icon started", b.tray is not None or not cb.WIN))
+if os.environ.get("BUDDY_REQUIRE_WL"):
+    checks.append(("wayland overlay", bool(getattr(cb, "WL", False)) and b.cv.find_all() is not None))
 for n in EX:
     checks.append(("play " + n, n in kinds))
 checks.append(("play props cleared", not b.ex_w))

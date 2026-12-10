@@ -1,9 +1,10 @@
 # Buddy & Claude Buddy
 
-Two desktop pets for Windows.
+Desktop pets for Windows, plus a Linux build for Omarchy.
 
 - **Buddy** (`claude_buddy.pyw`, `Buddy.exe`): the original, Claude only.
 - **Claude Buddy** (`claude_buddy_dad.pyw`, `ClaudeBuddy.exe`): a calm Claude made to stay out of the way while you work.
+- **Omarchy Buddy** (`omarchy_buddy.py`, `OmarchyBuddy.tar.gz`): Claude Buddy for Omarchy (Arch Linux with Hyprland).
 
 ## Run it
 
@@ -16,6 +17,22 @@ With Python: `pip install pystray pillow`, then double-click the `.pyw` file. Bo
 **Controls page.** Right-click him and pick "Controls" to see every click, drag and key he reacts to.
 
 Both add themselves to startup the first time. Turn that off with "Start with Windows" in the right-click or tray menu.
+
+## Omarchy Buddy
+
+Download `OmarchyBuddy.tar.gz` from the "Build Claude Buddy" run (Artifacts, OmarchyBuddy), then:
+
+```
+tar xzf OmarchyBuddy.tar.gz
+cd OmarchyBuddy
+./install.sh
+```
+
+The installer adds anything missing with pacman (python-gobject, python-cairo, gtk3, gtk-layer-shell, tk, python-pillow, mpv), copies him to `~/.local/share/omarchy-buddy`, adds "Omarchy Buddy" to the app launcher and starts him. `./uninstall.sh` removes him.
+
+On Wayland a Tk window can't be see-through, so `buddy_wl.py` draws him on a transparent gtk-layer-shell overlay instead. It's a stand-in for the Tk canvas the Windows builds draw on, so the same Claude Buddy code runs on both. Clicks only land on Buddy and his things; everywhere else goes through to your windows. The right-click menu is a native GTK menu, and the Controls and Collection windows open as floating Hyprland windows. During a race the overlay takes the keyboard, and Esc gives it back.
+
+He speaks through mpv (or pw-play / paplay), shuts down, restarts and sleeps the computer with systemctl, and follows your mouse through Hyprland's socket. Settings live in `~/.config/omarchy-buddy`. "Start when I log in" writes an autostart entry and an `exec-once` line in `~/.config/hypr/autostart.conf`. The Windows-only extras (fixing your sound, staying quiet on calls, the idle mouse wiggle and the tray icon) are left out.
 
 ## Art and the cBuddy folder
 
